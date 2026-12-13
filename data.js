@@ -1,0 +1,280 @@
+/* Persönliche Daten und Pläne. Alles hier darf geändert werden; die App liest es beim Start. */
+window.FIT = {};
+
+FIT.PROFILE = {
+  age: 33, height: 179, startWeight: 85, sex: 'm',
+  goalLoss: 3.5,                 // kg Fett bis Sommer
+  start: '2026-12-14',           // Montag, Woche 1
+  summer: '2027-06-21',          // Sommeranfang = Ziel
+  weighDay: 4,                   // 0=Mo … 4=Fr: Wiegetag (morgens, nüchtern, nach Toilette)
+  creatineStart: '2026-12-14'
+};
+
+/* Kalorien: Mifflin-St-Jeor (Mann): 10·85 + 6,25·179 − 5·33 + 5 ≈ 1809 kcal Grundumsatz.
+   Bürojob + 3× Studio + Laufen ≈ Faktor 1,45 → ≈ 2620 kcal Erhaltung.
+   Leichtes Defizit (≈ 300 kcal im Schnitt) → ≈ 0,25–0,3 kg pro Woche, Muskeln bleiben, Leistung auch. */
+FIT.TARGETS = {
+  kcalTrain: 2450,   // Tage mit Studio oder Lauf
+  kcalRest: 2150,    // Ruhetage
+  protein: 150,      // g pro Tag (≈ 1,8 g/kg)
+  proteinMin: 130,   // darunter gilt der Tag beim Eiweiß als „knapp“
+  genussShare: 0.10  // 90/10: bis 10 % der Wochenkalorien dürfen Genuss sein
+};
+
+/* Wochenrhythmus. Die App schlägt aber immer die NÄCHSTE offene Einheit vor:
+   fällt ein Termin aus, rutscht er einfach weiter, nichts gilt als „verpasst“. */
+FIT.WEEK = [
+  { d: 0, slot: 'gym',  label: 'Studio abends' },          // Mo
+  { d: 1, slot: 'home', label: 'Mittagspause daheim, 20–25 Min.' }, // Di
+  { d: 2, slot: 'gym',  label: 'Studio nach dem Büro' },   // Mi
+  { d: 3, slot: 'flex', label: 'Ausweichtag oder frei' },  // Do
+  { d: 4, slot: 'run',  label: 'Lauf am Nachmittag' },     // Fr
+  { d: 5, slot: 'gym',  label: 'Studio tagsüber' },        // Sa
+  { d: 6, slot: 'rest', label: 'Frei, gern Spaziergang' }  // So
+];
+
+/* Übungen. kind: w = mit Gewicht, bw = Körpergewicht (Wiederholungen), t = Zeit (Sek.)
+   lo–hi = Wiederholungsbereich. Doppelte Progression: Erst Wiederholungen bis hi in ALLEN Sätzen,
+   dann Gewicht + inc und wieder bei lo anfangen. w = dein bisheriges Arbeitsgewicht. */
+FIT.SESSIONS = {
+  push: {
+    name: 'Push', sub: 'Brust · Schultern · Trizeps · Bauch', color: '#ff7a59',
+    ex: [
+      { id: 'bank', n: 'Bankdrücken Langhantel Flachbank', s: 4, lo: 5, hi: 8, w: 80, inc: 2.5, rest: 150, kind: 'w', main: 1,
+        tip: 'Schulterblätter zusammen und nach unten, Füße fest, Stange zur unteren Brust.',
+        home: { n: 'Liegestütze an Griffen, Füße erhöht', kind: 'bw', lo: 8, hi: 20 } },
+      { id: 'schraeg', n: 'Schrägbankdrücken Kurzhanteln (30°)', s: 3, lo: 8, hi: 12, w: 22.5, inc: 2.5, rest: 120, kind: 'w',
+        home: { n: 'Bodendrücken mit 10-kg-Kurzhantel (einarmig) oder Liegestütze eng', kind: 'bw', lo: 10, hi: 20 } },
+      { id: 'arnold', n: 'Arnold Press sitzend', s: 3, lo: 8, hi: 12, w: 10, inc: 2, rest: 90, kind: 'w',
+        home: { n: 'Arnold Press einarmig, 10-kg-Kurzhantel', kind: 'bw', lo: 8, hi: 15 } },
+      { id: 'seiten', n: 'Seitenheben sitzend mit Kurzhanteln', s: 4, lo: 8, hi: 15, w: 7.5, inc: 1, rest: 60, kind: 'w',
+        tip: 'Langsam ablassen (3 Sek.), Ellbogen führt, nicht schwingen.',
+        home: { n: 'Seitenheben mit Teraband', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'crunch', n: 'Crunches Negativbank', s: 3, lo: 15, hi: 25, w: 0, inc: 0, rest: 60, kind: 'bw',
+        home: { n: 'Crunches auf der Matte, langsam', kind: 'bw', lo: 15, hi: 25 } },
+      { id: 'beinheb', n: 'Beinheben am Gerät', s: 3, lo: 12, hi: 20, w: 0, inc: 0, rest: 60, kind: 'bw',
+        home: { n: 'Hängendes Knieheben in den Bauchschlaufen', kind: 'bw', lo: 8, hi: 15 } },
+      { id: 'pushdown', n: 'Trizepsdrücken am Kabelzug mit Seil', s: 3, lo: 10, hi: 15, w: 11.3, inc: 1.25, rest: 60, kind: 'w',
+        home: { n: 'Trizepsstrecken mit Teraband über Kopf', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'latengP', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 90, kind: 'w',
+        home: { n: 'Ringrudern an den Deckengriffen', kind: 'bw', lo: 8, hi: 15 } }
+    ],
+    stretch: [['Brust-Dehnung gegen die Wand', '2 × 45 Sek.'], ['Dehnung für Brust und Rücken', '60 Sek.'], ['Schulterdehnung', '2 × 30 Sek.'], ['Dehnung des seitlichen Nackens', '2 × 20 Sek.']]
+  },
+  pull: {
+    name: 'Pull', sub: 'Rücken · Bizeps · hintere Schulter', color: '#5ab0ff',
+    ex: [
+      { id: 'klimm', n: 'Klimmzüge mit breitem Obergriff', s: 4, lo: 4, hi: 8, w: 0, inc: 0, rest: 150, kind: 'bw', main: 1,
+        tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht.',
+        home: { n: 'Klimmzüge an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
+      { id: 'dips', n: 'Barrenstütze (Dips)', s: 3, lo: 8, hi: 12, w: 0, inc: 0, rest: 120, kind: 'bw',
+        home: { n: 'Dips in den Schlaufen', kind: 'bw', lo: 6, hi: 12 } },
+      { id: 'latbreit', n: 'Latzug mit breitem Obergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 90, kind: 'w', main: 1,
+        home: { n: 'Latzug mit Teraband (Band oben fixiert)', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'rudern', n: 'Kabelrudern sitzend, breiter Parallelgriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 90, kind: 'w', main: 1,
+        home: { n: 'Kettlebell-Rudern einarmig, 16 kg', kind: 'bw', lo: 10, hi: 15 } },
+      { id: 'face', n: 'Face Pulls am Seilzug stehend', s: 3, lo: 12, hi: 20, w: 32, inc: 2.5, rest: 60, kind: 'w',
+        home: { n: 'Face Pulls mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
+      { id: 'latmasch', n: 'Universal Lat-Pulldown Maschine', s: 3, lo: 8, hi: 12, w: 60, inc: 2.5, rest: 90, kind: 'w',
+        home: { n: 'Ringrudern, Füße weiter vorne', kind: 'bw', lo: 8, hi: 15 } },
+      { id: 'kreuz', n: 'Kabelzug über Kreuz stehend', s: 3, lo: 12, hi: 20, w: 12.5, inc: 1.25, rest: 60, kind: 'w',
+        home: { n: 'Flys mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
+      { id: 'latengL', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 90, kind: 'w',
+        home: { n: 'Bizepscurls mit Curlstange', kind: 'bw', lo: 10, hi: 15 } }
+    ],
+    stretch: [['Dehnung des breiten Rückenmuskels', '45 Sek.'], ['Brust-Dehnung gegen die Wand', '30 Sek.'], ['Schulterdehnung', '15 Sek.'], ['Dehnung für Brust und Rücken', '45 Sek.'], ['Dehnung des seitlichen Nackens', '20 Sek.']]
+  },
+  legs: {
+    name: 'Beine', sub: 'Oberschenkel · Po · Waden', color: '#9be15d',
+    ex: [
+      { id: 'goblet', n: 'Goblet-Kniebeuge', s: 3, lo: 10, hi: 15, w: 25, inc: 2.5, rest: 90, kind: 'w',
+        home: { n: 'Goblet-Kniebeuge mit 16-kg-Kettlebell, 3 Sek. runter', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'lunges', n: 'Gehende Ausfallschritte mit Gewichten', s: 3, lo: 16, hi: 24, w: 20, inc: 2.5, rest: 90, kind: 'w',
+        tip: 'Wiederholungen = Schritte gesamt.',
+        home: { n: 'Ausfallschritte mit Kettlebell', kind: 'bw', lo: 16, hi: 24 } },
+      { id: 'beuger', n: 'Beinbeuger Maschine sitzend', s: 3, lo: 10, hi: 15, w: 45, inc: 2.5, rest: 75, kind: 'w',
+        home: { n: 'Einbeiniges Kreuzheben mit Kettlebell', kind: 'bw', lo: 8, hi: 12 } },
+      { id: 'waden', n: 'Senkrechtes Wadenheben Maschine', s: 3, lo: 15, hi: 25, w: 79, inc: 5, rest: 60, kind: 'w',
+        home: { n: 'Wadenheben einbeinig an der Stufe, mit Kurzhantel', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'hack', n: 'Hackenschmidt-Kniebeuge, breiter Stand', s: 3, lo: 8, hi: 12, w: 100, inc: 5, rest: 150, kind: 'w', main: 1,
+        home: { n: 'Bulgarische Kniebeuge mit Kurzhantel', kind: 'bw', lo: 8, hi: 12 } },
+      { id: 'strecker', n: 'Beinstrecker Maschine', s: 3, lo: 10, hi: 15, w: 52, inc: 2.5, rest: 60, kind: 'w',
+        home: { n: 'Wandsitzen', kind: 't', lo: 40, hi: 75 } },
+      { id: 'rdl', n: 'Rumänisches Kreuzheben (Vorschlag)', s: 3, lo: 8, hi: 12, w: 50, inc: 2.5, rest: 120, kind: 'w', opt: 1,
+        tip: 'Neu von mir: Bisher fehlt eine Übung für die hintere Kette. Hilft auch beim Laufen. Startgewicht bewusst leicht. Im Bearbeiten-Modus entfernbar.',
+        home: { n: 'Kettlebell-Swings', kind: 'bw', lo: 15, hi: 25 } }
+    ],
+    stretch: [['Dehnung des Gluteus Maximus', '30 Sek. je Seite'], ['Dehnung mit gestrecktem Bein', '30 Sek. je Seite'], ['Liegende Gesäßdehnung', '45 Sek.']]
+  }
+};
+FIT.ROTATION = ['push', 'pull', 'legs'];
+
+/* Mittagspause daheim: 20–25 Min. Kettlebell-Zirkel, abwechselnd A/B/C.
+   Wegen des Hustens: Tempo so, dass du überwiegend durch die Nase atmen kannst. */
+FIT.HOME = [
+  { id: 'A', name: 'Zirkel A · Ganzkörper', rounds: 4, note: 'Ohne Pause durch die Liste, dann 90 Sek. Pause.',
+    items: ['12 Kettlebell-Swings (16 kg)', '8 Goblet-Kniebeugen', '10 Liegestütze an Griffen', '10 Ringrudern', '30 Sek. Unterarmstütz'] },
+  { id: 'B', name: 'Zirkel B · Oberkörper & Bauch', rounds: 4, note: 'Jede Übung 40 Sek., 20 Sek. Pause.',
+    items: ['Klimmzüge an den Griffen (oder negativ)', 'Dips in den Schlaufen', 'Curls mit der Curlstange', 'Hängendes Knieheben', 'Face Pulls mit Teraband'] },
+  { id: 'C', name: 'Zirkel C · Beine & Mobilität', rounds: 3, note: 'Ruhig, sauber, Nasenatmung.',
+    items: ['10 Bulgarische Kniebeugen je Bein', '15 Kettlebell-Swings', '10 Ausfallschritte rückwärts je Bein', '8 Welt-größte-Dehnung je Seite', '45 Sek. tiefe Hocke halten'] }
+];
+
+/* Laufen: bis Februar nur „drinbleiben“, ab März Aufbau Richtung Halbmarathon. */
+FIT.RUN_PHASES = [
+  { from: '2026-12-14', to: '2027-02-28', name: 'Dranbleiben', perWeek: 1,
+    text: '1 lockerer Lauf pro Woche, 25–35 Min. Nur so schnell, dass du durch die Nase atmen kannst (Zone 2). Bei Hustenreiz: gehen, nicht kämpfen.',
+    easy: [25, 35], long: null },
+  { from: '2027-03-01', to: '2027-04-30', name: 'Grundlage', perWeek: 2,
+    text: '2 Läufe pro Woche: einer locker 30–40 Min., einer lang. Der lange Lauf wächst jede Woche um ca. 5 Min.',
+    easy: [30, 40], long: [50, 80] },
+  { from: '2027-05-01', to: '2027-06-30', name: 'Halbmarathon-Aufbau', perWeek: 2,
+    text: '2–3 Läufe: locker, lang (bis 100 Min.) und gelegentlich 4 × 5 Min. zügig. Im Studio dafür die Beine nicht am Tag vor dem langen Lauf.',
+    easy: [35, 45], long: [80, 100] }
+];
+
+/* Festtage: zählen nicht in die 90-%-Quote. Genießen ist hier Teil des Plans. */
+FIT.FESTTAGE = {
+  '2026-12-24': 'Heiligabend', '2026-12-25': '1. Weihnachtstag', '2026-12-26': '2. Weihnachtstag',
+  '2026-12-31': 'Silvester', '2027-01-01': 'Neujahr',
+  '2027-03-26': 'Karfreitag', '2027-03-28': 'Ostersonntag', '2027-03-29': 'Ostermontag'
+};
+
+/* Essen: kcal und Eiweiß sind Schätzungen pro Portion. c = Kategorie, g = Genuss. */
+FIT.FOOD_CATS = [
+  ['fav', 'Häufig'], ['fr', 'Frühstück'], ['mi', 'Mittag & Brot'], ['ab', 'Abendessen'], ['pr', 'Eiweiß'], ['sn', 'Snacks & Obst'], ['ge', 'Genuss'], ['ba', 'Getränke']
+];
+FIT.FOODS = [
+  { id: 'kaffee', n: 'Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Gehört zur Basis. Zählt nie als Ausnahme.' },
+  { id: 'kaffee2', n: 'Zweiter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba' },
+  { id: 'muesli', n: 'Müsli: Hafer, Mandelmilch, Leinsamen/Chia, ½ Apfel', k: 340, p: 11, c: 'fr' },
+  { id: 'muesliB', n: 'Müsli wie immer + Banane', k: 430, p: 12, c: 'fr' },
+  { id: 'muesliP', n: 'Eiweiß-Müsli: wie immer + 150 g Skyr oder 1 Messlöffel Whey', k: 450, p: 33, c: 'fr', star: 1,
+    note: 'Dein größter Hebel: +20 g Eiweiß, ohne etwas wegzulassen. Whey einfach in die Mandelmilch rühren.' },
+  { id: 'overnight', n: 'Overnight Oats mit Skyr und Beeren', k: 420, p: 30, c: 'fr' },
+  { id: 'brot1', n: '1 Scheibe Sauerteigbrot mit Butter', k: 190, p: 4, c: 'mi' },
+  { id: 'brotKaese', n: '2 Scheiben Sauerteigbrot mit Käse', k: 460, p: 18, c: 'mi' },
+  { id: 'brotHuett', n: '2 Scheiben Sauerteigbrot mit Hüttenkäse & Gemüse', k: 360, p: 21, c: 'mi', star: 1 },
+  { id: 'brotQuark', n: '2 Scheiben Sauerteigbrot mit Kräuterquark & Gurke', k: 370, p: 24, c: 'mi', star: 1 },
+  { id: 'brotEi', n: '2 Scheiben Sauerteigbrot mit 2 Eiern', k: 400, p: 21, c: 'mi' },
+  { id: 'brotHummus', n: '2 Scheiben Sauerteigbrot mit Hummus', k: 410, p: 13, c: 'mi' },
+  { id: 'reste', n: 'Reste vom Abendessen (halbe Portion)', k: 330, p: 16, c: 'mi' },
+  { id: 'auswaerts', n: 'Essen gehen / Kantine (Schätzung)', k: 850, p: 35, c: 'mi' },
+  { id: 'whey', n: 'Whey-Shake (Rühls Bestes, 30 g in Wasser)', k: 115, p: 23, c: 'pr' },
+  { id: 'iso', n: 'Iso Clear (Rühls Bestes, 25 g)', k: 90, p: 21, c: 'pr', note: 'Süß und frisch: gut gegen Lust auf Süßes.' },
+  { id: 'skyr', n: 'Skyr 250 g mit Beeren', k: 210, p: 27, c: 'pr' },
+  { id: 'quark', n: 'Magerquark 250 g mit Obst', k: 240, p: 30, c: 'pr' },
+  { id: 'huett', n: 'Hüttenkäse 200 g', k: 200, p: 24, c: 'pr' },
+  { id: 'pudding', n: 'Protein-Pudding', k: 150, p: 20, c: 'pr' },
+  { id: 'eier', n: '2 gekochte Eier', k: 155, p: 13, c: 'pr' },
+  { id: 'edamame', n: 'Edamame 150 g', k: 180, p: 17, c: 'pr' },
+  { id: 'apfel', n: 'Apfel', k: 80, p: 0, c: 'sn' },
+  { id: 'banane', n: 'Banane', k: 100, p: 1, c: 'sn' },
+  { id: 'nuesse', n: 'Handvoll Nüsse (30 g)', k: 185, p: 6, c: 'sn' },
+  { id: 'kaese', n: 'Käse zwischendurch (40 g)', k: 150, p: 10, c: 'sn' },
+  { id: 'gemuese', n: 'Gemüsesticks mit Hummus', k: 150, p: 5, c: 'sn' },
+  { id: 'abendV', n: 'Vegetarisches Abendessen (Schätzung)', k: 650, p: 25, c: 'ab' },
+  { id: 'abendF', n: 'Abendessen mit Fleisch (Schätzung)', k: 750, p: 40, c: 'ab' },
+  { id: 'schoki2', n: 'Schokolade, 2–3 Rippen', k: 140, p: 2, c: 'ge', g: 1 },
+  { id: 'schokiH', n: 'Schokolade, halbe Tafel', k: 270, p: 4, c: 'ge', g: 1 },
+  { id: 'nutella', n: 'Nutellabrot', k: 260, p: 5, c: 'ge', g: 1 },
+  { id: 'plaetz', n: 'Plätzchen (3 Stück)', k: 150, p: 2, c: 'ge', g: 1 },
+  { id: 'kuchen', n: 'Kuchen bei Oma (1 Stück)', k: 380, p: 6, c: 'ge', g: 1, note: 'Ausdrücklich erlaubt. Genieß ihn ohne schlechtes Gewissen.' },
+  { id: 'eis', n: 'Eis (2 Kugeln)', k: 220, p: 4, c: 'ge', g: 1 },
+  { id: 'chips', n: 'Chips (Schale, 50 g)', k: 270, p: 3, c: 'ge', g: 1 },
+  { id: 'bier', n: 'Bier 0,5 l', k: 210, p: 2, c: 'ge', g: 1 },
+  { id: 'wein', n: 'Glas Wein', k: 125, p: 0, c: 'ge', g: 1 },
+  { id: 'gluehwein', n: 'Glühwein', k: 230, p: 0, c: 'ge', g: 1 },
+  { id: 'pizza', n: 'Pizza bestellt (ganze)', k: 950, p: 38, c: 'ge', g: 1 }
+];
+
+/* Eiweißreiche Abendessen, überwiegend vegetarisch, 1 Portion. Für zwei kochen = Mengen verdoppeln. */
+FIT.RECIPES = [
+  { id: 'r_linsbolo', n: 'Linsen-Bolognese mit Vollkornnudeln', k: 650, p: 36, min: 30, tag: 'veg',
+    ing: ['80 g Vollkornnudeln', '60 g rote Linsen (trocken)', '200 g passierte Tomaten', '½ Zwiebel, 1 Karotte, Knoblauch', '20 g Parmesan'],
+    steps: 'Zwiebel und Karotte fein würfeln und anbraten, Linsen und Tomaten dazu, 15 Min. köcheln, mit Oregano würzen. Mit den Nudeln und Parmesan servieren.' },
+  { id: 'r_chili', n: 'Chili sin Carne mit Soja-Hack und Reis', k: 620, p: 42, min: 30, tag: 'veg',
+    ing: ['50 g Soja-Granulat (trocken)', '½ Dose Kidneybohnen', '½ Dose Tomaten, Mais, Paprika', '60 g Reis', '2 EL Skyr als Topping'],
+    steps: 'Soja-Granulat in Brühe einweichen und kräftig anbraten. Gemüse, Bohnen, Tomaten und Gewürze (Kreuzkümmel, Paprika, Chili) dazu, 15 Min. köcheln. Mit Reis und Skyr servieren.' },
+  { id: 'r_tofu', n: 'Knuspriger Tofu mit Gemüse und Reis', k: 610, p: 36, min: 25, tag: 'veg',
+    ing: ['200 g Naturtofu', '60 g Reis', 'Brokkoli, Paprika, Frühlingszwiebeln', 'Sojasauce, Ingwer, 1 TL Sesamöl'],
+    steps: 'Tofu ausdrücken, würfeln, in Speisestärke wenden und knusprig braten. Gemüse kurz mitbraten, mit Sojasauce und Ingwer ablöschen, mit Reis servieren.' },
+  { id: 'r_halloumi', n: 'Ofengemüse mit Halloumi und Kichererbsen', k: 690, p: 36, min: 35, tag: 'veg',
+    ing: ['100 g Halloumi', '½ Dose Kichererbsen', 'Süßkartoffel, Zucchini, Paprika, rote Zwiebel', '1 EL Olivenöl', 'Joghurt-Dip (100 g Skyr)'],
+    steps: 'Gemüse und Kichererbsen mit Öl und Gewürzen 25 Min. bei 200 °C backen, Halloumi-Scheiben die letzten 10 Min. dazu. Mit Skyr-Dip essen.' },
+  { id: 'r_shak', n: 'Shakshuka mit Feta und Sauerteigbrot', k: 560, p: 33, min: 25, tag: 'veg',
+    ing: ['3 Eier', '½ Dose Tomaten, 1 Paprika, ½ Zwiebel', '30 g Feta', '1 Scheibe Sauerteigbrot'],
+    steps: 'Paprika und Zwiebel weich braten, Tomaten und Kreuzkümmel dazu, Mulden formen und Eier hineinschlagen. Zugedeckt stocken lassen, Feta drüber, Brot zum Dippen.' },
+  { id: 'r_lachs', n: 'Lachs mit Ofenkartoffeln und Brokkoli', k: 660, p: 40, min: 35, tag: 'fisch',
+    ing: ['150 g Lachsfilet', '250 g Kartoffeln', '200 g Brokkoli', 'Zitrone, Dill, 100 g Kräuterquark'],
+    steps: 'Kartoffelspalten 30 Min. bei 200 °C backen. Lachs die letzten 12–15 Min. dazulegen, Brokkoli dämpfen. Mit Zitrone und Kräuterquark servieren.' },
+  { id: 'r_kabeljau', n: 'Kabeljau auf Linsen-Gemüse', k: 520, p: 46, min: 30, tag: 'fisch',
+    ing: ['150 g Kabeljau', '60 g Beluga-Linsen (trocken)', 'Karotte, Lauch', 'Senf, Zitrone'],
+    steps: 'Linsen 20 Min. garen, Gemüse anschwitzen, mit Senf und Zitrone abschmecken. Fisch in der Pfanne 3–4 Min. je Seite braten und auf die Linsen legen.' },
+  { id: 'r_curry', n: 'Kichererbsen-Spinat-Curry mit Edamame', k: 640, p: 31, min: 25, tag: 'veg',
+    ing: ['½ Dose Kichererbsen', '100 g Edamame', '100 g Spinat', '100 ml leichte Kokosmilch', 'Currypaste, 60 g Reis'],
+    steps: 'Currypaste anrösten, Kokosmilch, Kichererbsen und Edamame 10 Min. köcheln, Spinat unterheben. Mit Reis servieren.' },
+  { id: 'r_wrap', n: 'Bohnen-Wraps mit Hüttenkäse', k: 600, p: 37, min: 15, tag: 'veg',
+    ing: ['2 Vollkorn-Wraps', '½ Dose schwarze Bohnen', '100 g Hüttenkäse', 'Salat, Tomate, Mais, Salsa'],
+    steps: 'Bohnen mit Gewürzen kurz erhitzen und grob zerdrücken. Wraps mit Bohnen, Hüttenkäse und Gemüse füllen und einrollen.' },
+  { id: 'r_kartoffel', n: 'Ofenkartoffel mit Kräuterquark und Salat', k: 520, p: 36, min: 45, tag: 'veg',
+    ing: ['350 g Kartoffeln', '250 g Magerquark mit Kräutern', '1 EL Leinöl', 'großer Salat'],
+    steps: 'Kartoffeln halbieren, 40 Min. bei 200 °C backen. Quark mit Kräutern, Salz und Leinöl verrühren. Mit Salat essen.' },
+  { id: 'r_gnocchi', n: 'Gnocchi-Pfanne mit Spinat, Erbsen und Mozzarella', k: 650, p: 32, min: 20, tag: 'veg',
+    ing: ['250 g Gnocchi', '100 g Erbsen', '100 g Spinat', '125 g Mozzarella light', 'Kirschtomaten'],
+    steps: 'Gnocchi in der Pfanne anbraten, Erbsen und Tomaten dazu, Spinat zusammenfallen lassen. Mozzarella zupfen und kurz schmelzen lassen.' },
+  { id: 'r_pizza', n: 'Sauerteig-Pizza selbst gemacht', k: 760, p: 38, min: 30, tag: 'veg',
+    ing: ['2 dicke Scheiben Sauerteigbrot oder Pizzateig', '125 g Mozzarella', '100 g Hüttenkäse', 'Tomatensauce, Gemüse, Rucola'],
+    steps: 'Brot oder Teig mit Tomatensauce bestreichen, Gemüse, Hüttenkäse und Mozzarella drauf, 10–12 Min. bei 230 °C backen. Mit Rucola belegen.' },
+  { id: 'r_asia', n: 'Asia-Nudeln mit Edamame und Ei', k: 650, p: 35, min: 20, tag: 'veg',
+    ing: ['80 g Udon- oder Vollkornnudeln', '100 g Edamame', '2 Eier', 'Pak Choi, Karotte', 'Sojasauce, Erdnussmus (1 TL)'],
+    steps: 'Nudeln kochen. Gemüse und Edamame anbraten, Eier als Rührei dazu, Nudeln und Sauce aus Sojasauce und Erdnussmus unterschwenken.' },
+  { id: 'r_omelett', n: 'Gemüse-Omelett mit Feta und Brot', k: 530, p: 35, min: 15, tag: 'veg',
+    ing: ['3 Eier + 100 g Hüttenkäse', 'Paprika, Spinat, Pilze', '30 g Feta', '1 Scheibe Sauerteigbrot'],
+    steps: 'Gemüse anbraten, verquirlte Eier mit Hüttenkäse drübergießen, bei mittlerer Hitze stocken lassen, Feta drüber, zusammenklappen.' },
+  { id: 'r_salat', n: 'Bohnen-Feta-Salat mit Sauerteigbrot', k: 580, p: 31, min: 10, tag: 'veg',
+    ing: ['1 Dose weiße Bohnen', '50 g Feta', 'Gurke, Tomate, rote Zwiebel, Petersilie', 'Zitrone, 1 EL Olivenöl', '1 Scheibe Sauerteigbrot'],
+    steps: 'Alles klein schneiden, mit Bohnen, Feta, Zitrone und Öl mischen. Dazu Brot.' }
+];
+
+/* Wenn die Lust auf Süßes kommt: Optionen statt Verbot. */
+FIT.CRAVING = [
+  { t: 'Iso Clear trinken', s: 'Süß, kalt, 21 g Eiweiß. Oft ist die Lust danach weg.', food: 'iso' },
+  { t: 'Skyr mit Kakao und Zimt', s: '1 TL Backkakao + Süßstoff in den Skyr: schmeckt wie Mousse.', food: 'skyr' },
+  { t: '2–3 Rippen bewusst essen', s: 'Hinsetzen, langsam essen, genießen. Zählt ins Genuss-Budget, und das ist okay.', food: 'schoki2' },
+  { t: '10 Minuten abwarten', s: 'Starte den Timer, trink ein Glas Wasser. Ist die Lust danach noch da, gönn dir etwas.', timer: 600 }
+];
+
+/* Nahrungsergänzung, nach Einnahmezeit sortiert. opt = nicht täglich nötig (zählt nicht in den Tagesring). */
+FIT.SUPP_TIMES = [['frueh', 'Zum Frühstück', '🌅'], ['abend', 'Zum Abendessen', '🍽️'], ['schlaf', 'Vor dem Schlafen', '🌙']];
+FIT.SUPPS = [
+  { id: 'crea', n: 'Kreatin', dose: '7 g', at: 'frueh',
+    why: 'Die Uhrzeit ist egal, wichtig ist „jeden Tag“. Morgens ins Müsli oder in den Shake ist am leichtesten zu merken. Auch an Ruhetagen. Viel Wasser dazu trinken. 3–5 g reichen laut Studien auch; 7 g schaden nicht, lagern aber etwas mehr Wasser ein.' },
+  { id: 'omega', n: 'Omega-3 vegan', dose: '350 mg DHA + 180 mg EPA', at: 'abend',
+    why: 'Fettlöslich: mit der Hauptmahlzeit, die etwas Fett enthält, wird es besser aufgenommen. Bei dir ist das meist das Abendessen.' },
+  { id: 'ashwa', n: 'Ashwagandha (KSM-66)', dose: '1 Kapsel', at: 'abend',
+    why: 'Mit einer Mahlzeit verträglicher. Abends, weil es beim Runterkommen helfen soll. Viele machen nach 8–12 Wochen eine Pause von 2–4 Wochen. Bei Schilddrüsen-Themen oder Medikamenten vorher ärztlich abklären.' },
+  { id: 'd3', n: 'Vitamin D3/K2', dose: '1.000 IE (Tropfen)', at: 'abend', opt: 1, season: [10, 3],
+    why: 'Fettlöslich, also auch zum Abendessen. Wichtig vor allem von Oktober bis März, wenn die Sonne in Deutschland kaum reicht. Die App erinnert dich in diesen Monaten täglich, im Sommer bleibt es freiwillig. Wer es genau wissen will: Wert beim Hausarzt messen lassen.' },
+  { id: 'mag', n: 'Magnesium-Bisglycinat', dose: '2 Kapseln (150 mg)', at: 'schlaf',
+    why: 'Ca. 30–60 Min. vor dem Schlafen. Bisglycinat ist magenfreundlich und passt gut zur Entspannung am Abend. Nicht zusammen mit dem Kreatin am Morgen nötig.' }
+];
+
+/* Meilensteine */
+FIT.MILESTONES = [
+  { id: 'first', t: 'Wieder dabei', d: 'Erstes Training in der App', ico: '🏁' },
+  { id: 'w10', t: '10 Einheiten', d: '10 Trainings abgeschlossen', ico: '🔟' },
+  { id: 'w25', t: '25 Einheiten', d: '25 Trainings abgeschlossen', ico: '💪' },
+  { id: 'w50', t: '50 Einheiten', d: '50 Trainings abgeschlossen', ico: '🏆' },
+  { id: 'week3', t: 'Volle Woche', d: '3 Studio-Einheiten in einer Woche', ico: '📅' },
+  { id: 'good4', t: '4 gute Wochen', d: '4 Wochen in Folge mit Wochenziel', ico: '🔥' },
+  { id: 'prot7', t: 'Eiweiß-Profi', d: '7 Tage in Folge Eiweißziel erreicht', ico: '🥚' },
+  { id: 'q90', t: '90 % geschafft', d: 'Eine Woche mit mind. 90 % sinnvoller Ernährung', ico: '🥗' },
+  { id: 'pr', t: 'Neuer Rekord', d: 'Erstes Gewicht über deinem alten Bestwert', ico: '⬆️' },
+  { id: 'bank85', t: 'Bank 85', d: 'Bankdrücken 85 kg für mind. 5 Wiederholungen', ico: '🏋️' },
+  { id: 'klimm8', t: '8 saubere Klimmzüge', d: '8 Wiederholungen in einem Satz', ico: '🧗' },
+  { id: 'run10', t: '10 km', d: 'Ein Lauf über 10 km', ico: '🏃' },
+  { id: 'run15', t: '15 km', d: 'Langer Lauf über 15 km', ico: '🛣️' },
+  { id: 'kg2', t: 'Minus 2 kg', d: 'Gewichtstrend 2 kg unter Start', ico: '📉' },
+  { id: 'goal', t: 'Sommerziel', d: 'Gewichtstrend am Ziel', ico: '☀️' }
+];

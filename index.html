@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fitness">
+<meta name="theme-color" content="#0b0e13" id="mTheme">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Fitness</title>
+<script>(function(){var t='dark';try{var s=JSON.parse(localStorage.getItem('fit-v1')||'{}');if(s&&s.set&&s.set.theme==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f5f8,#0b0e13);
+ --card:light-dark(#ffffff,#141920);
+ --card2:light-dark(#f6f8fb,#1a2029);
+ --ink:light-dark(#10151c,#eef2f6);
+ --mute:light-dark(#536070,#9eabbb);
+ --line:light-dark(#dde3ea,#26303c);
+ --acc:light-dark(#0f8f80,#2dd4bf);
+ --acc-s:light-dark(#0b7a6d,#14b8a6);
+ --acc2:light-dark(#e0f4f1,#12302d);
+ --hot:light-dark(#d4532f,#ff8a65);
+ --hot2:light-dark(#fdebe4,#3a2018);
+ --ok:light-dark(#1d7544,#6fd39a);
+ --ok2:light-dark(#e2f3e9,#142e21);
+ --warn:light-dark(#9a6a00,#f5c451);
+ --warn2:light-dark(#fff4d6,#352a10);
+ --soft:light-dark(#e9edf3,#1d242e);
+ --focus:light-dark(#1d4ed8,#9cc0ff);
+ --glass:light-dark(rgb(255 255 255/.75),rgb(20 25 32/.75));
+ --glass-b:light-dark(rgb(16 21 28/.08),rgb(255 255 255/.08));
+ --shadow:light-dark(0 1px 2px rgb(16 21 28/.06),0 1px 0 rgb(255 255 255/.03) inset);
+ --shadow-l:light-dark(0 12px 32px -12px rgb(16 21 28/.25),0 16px 40px -12px rgb(0 0 0/.6));
+ --r:22px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;
+ background:radial-gradient(1100px 480px at 90% -10%,light-dark(rgb(20 184 166/.10),rgb(20 184 166/.16)),transparent 60%),radial-gradient(900px 400px at -10% 0%,light-dark(rgb(255 122 89/.06),rgb(255 122 89/.10)),transparent 60%),var(--bg);background-attachment:fixed;
+ padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.2;margin:0}h2{font-size:19px;font-weight:800;letter-spacing:-.01em}h3{font-size:16px;font-weight:800}
+p{margin:6px 0 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+a{color:var(--acc)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--glass-b);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin:14px 0}
+.btn{display:grid;place-items:center;background:linear-gradient(180deg,#2bc4b0,var(--acc-s));color:#04201c;font-weight:800;padding:0 20px;width:100%;font-size:17px;min-height:52px;border-radius:16px;text-decoration:none;text-align:center;box-shadow:0 8px 20px -10px rgb(20 184 166/.7),0 1px 0 rgb(255 255 255/.25) inset;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:none;border:1px solid var(--glass-b);min-height:46px;font-size:16px}
+.btn.hot{background:linear-gradient(180deg,#ff9471,#f06a43);color:#2a0d03;box-shadow:0 8px 20px -10px rgb(240 106 67/.7)}
+.btn.sm{min-height:40px;font-size:14px;padding:0 14px;width:auto;border-radius:12px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sb{justify-content:space-between}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mute{color:var(--mute);font-size:14px}
+.tiny{font-size:12px;color:var(--mute)}
+.hide{display:none!important}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--soft);white-space:nowrap}
+.pill.acc{background:var(--acc2);color:var(--acc)}.pill.hot{background:var(--hot2);color:var(--hot)}.pill.warn{background:var(--warn2);color:var(--warn)}.pill.ok{background:var(--ok2);color:var(--ok)}
+.bar{height:10px;border-radius:10px;background:var(--soft);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--acc-s),#5eead4)}
+.bar.hot i{background:linear-gradient(90deg,#f06a43,#ffb199)}
+.bar.over i{background:linear-gradient(90deg,#e0a800,#f5c451)}
+.bar .mk{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.5}
+.fld{display:grid;gap:6px;margin:12px 0}
+.fld label{font-size:14px;font-weight:700;color:var(--mute)}
+.fld input,.fld textarea,.fld select,.inp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2);font-size:16px;min-height:44px;width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.chk input{width:22px;height:22px;accent-color:var(--acc-s);flex:none;margin-top:1px}
+.banner{background:var(--acc2);border:1px solid var(--glass-b);border-radius:18px;padding:12px 14px;margin:14px 0;font-size:14px;line-height:1.45}
+.banner.hot{background:var(--hot2)}.banner.warn{background:var(--warn2)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px;margin:10px -2px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;background:var(--soft);font-size:14px;font-weight:700;color:var(--mute);border:1px solid transparent}
+.seg button[aria-pressed=true]{background:var(--acc2);color:var(--acc);border-color:var(--acc)}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .grow{flex:1}
+.x{min-width:40px;min-height:40px;border-radius:12px;background:var(--soft);font-size:18px;line-height:1;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+header{position:sticky;top:0;z-index:15;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-bottom:1px solid var(--glass-b);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+header .date{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.02em}
+header h1{font-size:21px;font-weight:800;letter-spacing:-.01em}
+#hSub{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menuBtn{background:var(--soft);border:1px solid var(--glass-b);border-radius:99px;min-width:44px;padding:0 14px;font-size:13px;font-weight:800;flex:none}
+
+/* nav */
+nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),520px);padding:6px;border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-b);box-shadow:var(--shadow-l);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;z-index:20}
+nav a{display:grid;place-items:center;min-height:56px;padding:6px 2px;border-radius:22px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:700;transition:background .15s,color .15s}
+nav a svg{width:22px;height:22px;margin-bottom:1px}
+nav a[aria-current=page]{background:var(--acc2);color:var(--acc)}
+
+/* today */
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring{width:112px;height:112px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05}
+.ring .c b{font-size:30px;font-weight:800}.ring .c span{font-size:12px;color:var(--mute)}
+.nextlbl{font-size:12px;color:var(--acc);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+#nextTitle{font-size:21px;font-weight:800;margin:2px 0 4px;letter-spacing:-.01em}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.stepc{border:1px solid var(--glass-b);background:var(--card2);border-radius:18px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.stepc .no{width:40px;height:40px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:19px}
+.stepc.cur{border:1.5px solid var(--acc);box-shadow:0 10px 28px -16px rgb(20 184 166/.8);background:light-dark(#fff,#18202a)}
+.stepc.done{background:var(--ok2);border-color:transparent}
+.stepc.done .no{background:var(--ok);color:light-dark(#fff,#0b0e13)}
+.stepc h3{font-size:17px}
+.stepc p{margin:4px 0 0;font-size:15px}
+.stepc .acts{display:grid;gap:8px;margin-top:12px}
+.stepc .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mini{margin-top:10px;display:grid;gap:8px}
+.mini .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.dots div{border-radius:12px;background:var(--soft);padding:6px 2px;text-align:center;font-size:11px;color:var(--mute);font-weight:700;min-height:58px;display:grid;align-content:space-between}
+.dots div b{font-size:18px;line-height:1.2;font-weight:400}
+.dots div.on{background:var(--acc2);color:var(--acc)}
+.dots div.t{outline:2px solid var(--ink);outline-offset:1px}
+.dots div.sick{background:var(--warn2);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.stat{background:var(--card2);border:1px solid var(--glass-b);border-radius:18px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.15;font-weight:800}
+.stat span{font-size:12px;color:var(--mute)}
+
+/* training */
+.sess{border:1px solid var(--glass-b);background:var(--card2);border-radius:18px;margin-top:10px;overflow:hidden}
+.sess summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}
+.sess summary::-webkit-details-marker{display:none}
+.sess .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sess ol{margin:0;padding:0 14px 14px 34px;font-size:14px}
+.sess ol li{padding:3px 0}
+.exc{border:1px solid var(--glass-b);background:var(--card2);border-radius:18px;padding:14px;margin-top:12px}
+.exc.donex{border-color:var(--ok)}
+.exc h3{font-size:16px}
+.setr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center;margin-top:8px}
+.setr .n{font-weight:800;color:var(--mute);text-align:center}
+.setr input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:center;font-size:18px;font-weight:700}
+.setr .ck{min-height:46px;border-radius:12px;background:var(--soft);font-size:20px;font-weight:800}
+.setr.ok .ck{background:var(--ok);color:light-dark(#fff,#0b0e13)}
+.setr.ok input{border-color:transparent;background:var(--ok2)}
+.sethead{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;font-size:11px;color:var(--mute);font-weight:800;text-align:center;margin-top:10px;text-transform:uppercase;letter-spacing:.05em}
+#player{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding-bottom:160px}
+#player .top{position:sticky;top:0;z-index:2;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--glass-b);padding-top:env(safe-area-inset-top)}
+#player .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;padding-bottom:10px}
+#restBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),520px);z-index:45;background:var(--card);border:1.5px solid var(--acc);border-radius:22px;box-shadow:var(--shadow-l);padding:12px 14px;display:flex;align-items:center;gap:12px}
+#restBar b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:84px}
+#restBar.end{border-color:var(--hot);background:var(--hot2)}
+.tipx{font-size:13px;color:var(--mute);margin-top:6px}
+.plateau{font-size:13px;margin-top:8px;background:var(--warn2);color:var(--warn);border-radius:10px;padding:6px 10px}
+.counter{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0}
+.counter b{font-size:44px;font-weight:800;min-width:90px;text-align:center}
+.counter button{width:56px;height:56px;border-radius:18px;background:var(--soft);font-size:26px;font-weight:800}
+
+/* food */
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daynav button{min-width:44px;background:var(--soft);border-radius:14px;font-size:20px}
+.daynav b{font-size:17px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.food{border:1px solid var(--glass-b);background:var(--card2);border-radius:16px;padding:10px 12px;text-align:left;display:grid;gap:4px;align-content:start;min-height:84px;position:relative}
+.food .nm{font-size:14px;font-weight:700;line-height:1.3}
+.food .mt{font-size:12px;color:var(--mute)}
+.food.g{background:var(--hot2)}
+.food.star::after{content:"★";position:absolute;top:6px;right:8px;color:var(--acc);font-size:13px}
+.rec{border:1px solid var(--glass-b);background:var(--card2);border-radius:18px;margin-top:10px}
+.rec summary{list-style:none;padding:14px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.rec summary::-webkit-details-marker{display:none}
+.rec .body{padding:0 14px 14px}
+.rec ul{margin:6px 0;padding-left:18px;font-size:14px}
+
+/* progress */
+.chart{width:100%;height:180px;display:block;margin-top:10px}
+.chart text{fill:var(--mute);font:600 10px Manrope,system-ui}
+.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ms div{border-radius:16px;background:var(--card2);border:1px solid var(--glass-b);padding:10px 6px;text-align:center;font-size:12px;opacity:.45}
+.ms div.got{opacity:1;border-color:var(--acc)}
+.ms b{display:block;font-size:24px}
+.wk{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.wk:first-child{border-top:0}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgb(5 7 12/.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:49}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:90vh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;border:1px solid var(--glass-b);border-bottom:0;box-shadow:0 -16px 40px rgb(0 0 0/.35);z-index:50;padding:28px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--line)}
+.sheet>*{max-width:600px;margin-left:auto;margin-right:auto}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:60;font-size:15px;font-weight:700;max-width:92vw;text-align:center;display:flex;gap:12px;align-items:center}
+.toast button{min-height:30px;color:var(--acc);font-weight:800;padding:0 4px}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:12px 0 4px;border-radius:16px;background:var(--card2);border:1px solid var(--glass-b);cursor:pointer}
+.swrow span{font-weight:700}
+.sw{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;border-radius:32px;background:var(--line);border:0;margin:0;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.3);transition:transform .2s}
+.sw:checked{background:var(--acc-s)}
+.sw:checked::after{transform:translateX(20px)}
+.bigico{width:72px;height:72px;border-radius:22px;background:var(--acc2);display:grid;place-items:center;font-size:36px;margin:0 auto}
+.pnav{display:flex;gap:6px;overflow-x:auto;margin:14px 0 0;scrollbar-width:none}
+.pnav a{flex:none;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700}
+section{scroll-margin-top:80px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div><div class="date" id="hDate">&nbsp;</div><h1 id="hTitle">Fitness</h1><div id="hSub">&nbsp;</div></div>
+  <button id="menuBtn" aria-label="Profil öffnen">Profil</button>
+ </div>
+</header>
+
+<main class="wrap" id="v-heute">
+ <div id="hBanners"></div>
+ <div id="reviewHost"></div>
+ <section class="card">
+  <div class="today">
+   <div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120" id="ringSvg"></svg><div class="c"><div><b id="ringN">0/4</b><br><span>heute</span></div></div></div>
+   <div><div class="nextlbl" id="nextLbl">Dein nächster Schritt</div><h2 id="nextTitle">&nbsp;</h2><div class="mute" id="nextSub"></div></div>
+  </div>
+  <ol class="steps" id="steps"></ol>
+ </section>
+ <section class="card" id="weekCard"></section>
+ <section class="card">
+  <div class="row sb"><div><h3>Lust auf Süßes?</h3><p class="mute">Kein Verbot, nur ein kurzer Moment zum Entscheiden.</p></div><button class="btn hot sm" id="cravBtn">Optionen</button></div>
+ </section>
+</main>
+
+<main class="wrap hide" id="v-training">
+ <section class="card" id="trHero"></section>
+ <label class="swrow" for="homeSw"><span>Heute daheim trainieren<br><span class="tiny" style="font-weight:600">Ersetzt die Übungen durch Varianten für deine Ausrüstung</span></span><input type="checkbox" class="sw" role="switch" id="homeSw"></label>
+ <section class="card"><div class="row sb"><h2>Deine Einheiten</h2><button class="btn ghost sm" id="editEx">Bearbeiten</button></div><div id="sessList"></div></section>
+ <section class="card" id="homeCard"></section>
+ <section class="card" id="runCard"></section>
+ <section class="card"><h2>Letzte Einheiten</h2><ul class="list" id="woList"></ul></section>
+</main>
+
+<main class="wrap hide" id="v-essen">
+ <section class="card">
+  <div class="daynav"><button id="fPrev" aria-label="Vorheriger Tag">‹</button><b id="fDay"></b><button id="fNext" aria-label="Nächster Tag">›</button></div>
+  <div class="mini" id="fTotals"></div>
+  <ul class="list" id="fLog"></ul>
+ </section>
+ <section class="card">
+  <div class="row sb"><h2>Eintragen</h2><button class="btn ghost sm" id="fOwn">+ Eigenes</button></div>
+  <div class="seg" id="fCats" role="group" aria-label="Kategorien"></div>
+  <div class="fgrid" id="fGrid"></div>
+ </section>
+ <section class="card"><h2>Abendessen-Ideen</h2><p class="mute">Eiweißreich, überwiegend vegetarisch, 1 Portion. Antippen für Zutaten.</p><div id="recList"></div></section>
+ <section class="card" id="genussCard"></section>
+</main>
+
+<main class="wrap hide" id="v-fortschritt">
+ <section class="card" id="wtCard"></section>
+ <section class="card"><h2>Kraft</h2><div class="seg" id="exSeg"></div><svg class="chart" id="exChart" role="img" aria-label="Kraftverlauf"></svg><div id="exTable"></div></section>
+ <section class="card" id="runStats"></section>
+ <section class="card"><h2>Wochen</h2><p class="mute">Gute Woche = 3 Krafteinheiten, Eiweiß an mind. 4 Tagen, mind. 90 % sinnvoll gegessen. Kranke Tage zählen nicht dagegen.</p><div id="wkList"></div></section>
+ <section class="card"><h2>Meilensteine</h2><div class="ms" id="msGrid"></div></section>
+</main>
+
+<main class="wrap hide" id="v-profil">
+ <section class="card" id="pTop"></section>
+ <div class="pnav"><a href="#p-ziele" data-jump>Ziele</a><a href="#p-supp" data-jump>Nahrungsergänzung</a><a href="#p-pause" data-jump>Krank &amp; Pause</a><a href="#p-fest" data-jump>Festtage</a><a href="#p-bk" data-jump>Sicherung</a><a href="#p-info" data-jump>So rechnet die App</a></div>
+ <section class="card" id="p-ziele">
+  <h2>Ziele &amp; Einstellungen</h2>
+  <div class="two"><div class="fld"><label for="sKT">kcal Trainingstag</label><input id="sKT" type="number" inputmode="numeric"></div><div class="fld"><label for="sKR">kcal Ruhetag</label><input id="sKR" type="number" inputmode="numeric"></div></div>
+  <div class="two"><div class="fld"><label for="sP">Eiweiß pro Tag (g)</label><input id="sP" type="number" inputmode="numeric"></div><div class="fld"><label for="sWD">Wiegetag</label><select id="sWD"><option value="0">Montag</option><option value="1">Dienstag</option><option value="2">Mittwoch</option><option value="3">Donnerstag</option><option value="4">Freitag</option><option value="5">Samstag</option><option value="6">Sonntag</option></select></div></div>
+  <div class="two"><div class="fld"><label for="sGoal">Zielgewicht (Trend, kg)</label><input id="sGoal" type="number" step="0.1" inputmode="decimal"></div><div class="fld"><label for="sStart">Planstart (Montag)</label><input id="sStart" type="date"></div></div>
+  <label class="swrow" for="sTheme"><span>Helles Design</span><input type="checkbox" class="sw" role="switch" id="sTheme"></label>
+  <button class="btn" id="sSave" style="margin-top:12px">Speichern</button>
+  <button class="btn ghost" id="sIntro" style="margin-top:10px">Einführung noch einmal zeigen</button>
+ </section>
+ <section class="card" id="p-supp">
+  <h2>Nahrungsergänzung</h2>
+  <p class="mute">Erscheint im Tagesplan zum passenden Zeitpunkt. Schalter aus = nicht mehr abfragen. Allgemeine Hinweise, keine medizinische Beratung.</p>
+  <div id="suppOut"></div>
+ </section>
+ <section class="card" id="p-pause">
+  <h2>Krank &amp; Pause</h2>
+  <p class="mute">Bist du krank oder angeschlagen, schalte die Pause ein. Dann zählt nichts gegen dich: keine offenen Einheiten, keine kaputte Serie. Nach 5 oder mehr Pausentagen startet die nächste Einheit automatisch mit 90 % der Gewichte.</p>
+  <div id="pauseOut"></div>
+ </section>
+ <section class="card" id="p-fest">
+  <h2>Festtage &amp; Ausnahmetage</h2>
+  <p class="mute">An diesen Tagen wird genossen, sie zählen nicht in die 90-%-Quote. Trag eigene dazu ein, z. B. Geburtstage.</p>
+  <ul class="list" id="festList"></ul>
+  <div class="two" style="margin-top:10px"><input class="inp" type="date" id="festD" aria-label="Datum"><input class="inp" id="festN" placeholder="Anlass" aria-label="Anlass"></div>
+  <button class="btn ghost" id="festAdd" style="margin-top:10px">Ausnahmetag hinzufügen</button>
+ </section>
+ <section class="card" id="p-bk">
+  <h2>Sicherung</h2>
+  <p class="mute">Deine Daten liegen nur auf diesem iPhone. Speichere einmal pro Woche eine Sicherung, am besten in iCloud Drive. Löschst du die App vom Home-Bildschirm, ist der Stand sonst weg.</p>
+  <p class="mute" id="bkLast"></p>
+  <div class="two" style="margin-top:12px"><button class="btn" id="bkSave">Sicherung speichern</button><label class="btn ghost">Sicherung laden<input type="file" id="bkFile" accept=".json,.txt" class="hide"></label></div>
+  <button class="btn ghost" id="bkCopy" style="margin-top:10px">Als Text kopieren</button>
+  <div class="fld"><label for="bkText">Oder Sicherungstext einfügen</label><textarea id="bkText" rows="3"></textarea><button class="btn ghost" id="bkPaste">Eingefügten Text laden</button></div>
+ </section>
+ <section class="card" id="p-info">
+  <h2>So rechnet die App</h2>
+  <div id="infoTxt" class="mute"></div>
+ </section>
+</main>
+
+<nav aria-label="Bereiche">
+ <a href="#heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Heute</a>
+ <a href="#training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Training</a>
+ <a href="#essen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0zM8 4c0 2 2 2 2 4M13 3c0 2 2 2 2 4"/></svg>Essen</a>
+ <a href="#fortschritt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg>Fortschritt</a>
+ <a href="#profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</a>
+</nav>
+
+<div id="player" class="hide"></div>
+<div id="restBar" class="hide"></div>
+<div id="sheetHost"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
