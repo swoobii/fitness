@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.11';
+const VERSION = '2026-12-14.12';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -814,27 +814,50 @@ function shopSheet() {
   };
 }
 function builderSheet() {
-  const sel = new Set();
+  // Jeder Baustein hat eine Grundmenge (aus dem Namen, z. B. „(60 g roh)“) oder zählt in Portionen; Menge frei anpassbar.
+  const items = FIT.BUILDER.flatMap(g => g.items.map((it, j) => {
+    const m = it[0].match(/\((?:[^)]*?\s)?(\d+)\s*(g|ml)\b/), half = /\(½\)/.test(it[0]);
+    const base = m ? +m[1] : half ? 0.5 : 1, unit = m ? m[2] : 'Port.';
+    return { key: g.id + j, n: it[0].replace(/ \(.*\)$/, ''), full: it[0], k: it[1], p: it[2], base, unit, step: unit === 'g' ? (base >= 100 ? 25 : 10) : unit === 'ml' ? 50 : 0.5 };
+  }));
+  const amt = new Map(); // key -> Menge
+  const calc = i => { const f = amt.get(i.key) / i.base; return { k: i.k * f, p: i.p * f }; };
+  const fmtA = i => i.unit === 'Port.' ? nf(amt.get(i.key)) + (amt.get(i.key) === 1 ? ' Portion' : ' Portionen') : nf(amt.get(i.key)) + ' ' + i.unit;
   const draw = () => {
-    const items = FIT.BUILDER.flatMap(g => g.items.map((it, j) => ({ key: g.id + j, n: it[0], k: it[1], p: it[2], g: g.id })));
-    const chosen = items.filter(i => sel.has(i.key)), k = chosen.reduce((a, i) => a + i.k, 0), p = chosen.reduce((a, i) => a + i.p, 0);
-    $('#bdSum').innerHTML = chosen.length ? `<b>${kc(k)} kcal · ${p} g Eiweiß</b><div class="tiny">${chosen.map(i => esc(i.n.replace(/ \(.*\)$/, ''))).join(' + ')}</div>` : '<span class="tiny">Wähle Bausteine aus. Mehrfachauswahl ist erlaubt.</span>';
+    const chosen = items.filter(i => amt.has(i.key));
+    const k = chosen.reduce((a, i) => a + calc(i).k, 0), p = Math.round(chosen.reduce((a, i) => a + calc(i).p, 0));
+    $('#bdList').innerHTML = chosen.map(i => `<div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(i.n)}</b><div class="tiny">${kc(calc(i).k)} kcal · ${nf(calc(i).p, 0)} g Eiweiß</div></div>
+      <button class="x" data-bdstep="${i.key}|-1" aria-label="weniger">−</button><input class="inp" data-bdamt="${i.key}" inputmode="decimal" value="${nf(amt.get(i.key))}" style="width:70px;text-align:center;padding:6px" aria-label="Menge ${esc(i.n)}"><span class="tiny" style="width:34px">${i.unit}</span><button class="x" data-bdstep="${i.key}|1" aria-label="mehr">+</button></div>`).join('');
+    $('#bdSum').innerHTML = chosen.length ? `<b>${kc(k)} kcal · ${p} g Eiweiß</b><div class="tiny">${chosen.map(i => esc(i.n) + ' ' + esc(fmtA(i))).join(' + ')}</div>` : '<span class="tiny">Wähle Bausteine aus und passe darunter die Menge an.</span>';
     $('#bdGo').disabled = !chosen.length;
-    $$('[data-bk]').forEach(b => b.setAttribute('aria-pressed', sel.has(b.dataset.bk)));
-    return { chosen, k, p };
+    $$('[data-bk]').forEach(b => b.setAttribute('aria-pressed', amt.has(b.dataset.bk)));
+    return { chosen, k: Math.round(k), p };
   };
-  openSheet(`<h2>🧩 Baukasten</h2><p class="mute">Stell dein Gericht aus Bausteinen zusammen, je eine normale Portion.</p>
+  openSheet(`<h2>🧩 Baukasten</h2><p class="mute">Bausteine antippen, dann unten die Menge anpassen.</p>
   ${FIT.BUILDER.map(g => `<h3 style="margin-top:12px">${esc(g.t)}</h3><div class="seg" style="flex-wrap:wrap">${g.items.map((it, j) => `<button data-bk="${g.id + j}" aria-pressed="false">${esc(it[0])}<span class="tiny" style="margin-left:6px">${it[2]} g</span></button>`).join('')}</div>`).join('')}
+  <div id="bdList" style="margin-top:12px"></div>
   <div class="banner" id="bdSum" style="position:sticky;bottom:0"></div>
   <div class="two"><select class="inp" id="bdCat"><option value="ab">Abendessen</option><option value="mi">Mittag</option><option value="fr">Frühstück</option></select><input class="inp" id="bdName" placeholder="Name (freiwillig)"></div>
   <label class="chk"><input type="checkbox" id="bdSave"><span>Als eigenes Gericht speichern (erscheint dann in der Kategorie)</span></label>
   <button class="btn" id="bdGo" disabled>Eintragen</button>`);
-  $('.sheet').addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; sel.has(b.dataset.bk) ? sel.delete(b.dataset.bk) : sel.add(b.dataset.bk); draw(); });
+  const sh = $('.sheet');
+  sh.addEventListener('click', e => {
+    const b = e.target.closest('[data-bk]');
+    if (b) { const i = items.find(x => x.key === b.dataset.bk); amt.has(i.key) ? amt.delete(i.key) : amt.set(i.key, i.base); draw(); return; }
+    const st = e.target.closest('[data-bdstep]');
+    if (st) { const [key, dir] = st.dataset.bdstep.split('|'), i = items.find(x => x.key === key); const v = Math.max(0, +(amt.get(key) + i.step * +dir).toFixed(2)); if (v <= 0) amt.delete(key); else amt.set(key, v); draw(); }
+  });
+  sh.addEventListener('change', e => {
+    const inp = e.target.closest('[data-bdamt]'); if (!inp) return;
+    const v = parseFloat(String(inp.value).replace(',', '.'));
+    if (v > 0 && v < 5000) amt.set(inp.dataset.bdamt, v); else if (v === 0) amt.delete(inp.dataset.bdamt);
+    draw();
+  });
   $('#bdCat').value = new Date().getHours() < 11 ? 'fr' : new Date().getHours() < 16 ? 'mi' : 'ab';
   draw();
   $('#bdGo').onclick = () => {
     const { chosen, k, p } = draw(); if (!chosen.length) return;
-    const n = $('#bdName').value.trim() || chosen.map(i => i.n.replace(/ \(.*\)$/, '')).join(' + ');
+    const n = $('#bdName').value.trim() || chosen.map(i => i.n + (i.unit === 'Port.' ? (amt.get(i.key) !== 1 ? ' ×' + nf(amt.get(i.key)) : '') : ' ' + nf(amt.get(i.key)) + ' ' + i.unit)).join(' + ');
     const f = { id: 'bk_' + Date.now().toString(36), n, k, p, c: $('#bdCat').value, bk: 1 };
     if ($('#bdSave').checked) { const mf = { id: 'my_' + Date.now().toString(36), n, k, p, c: f.c, my: 1 }; S.myFoods.push(mf); addFood(fDate, mf); } else addFood(fDate, f);
     closeSheet(); renderAll(); toast(`${n.length > 40 ? n.slice(0, 40) + '…' : n} eingetragen`);

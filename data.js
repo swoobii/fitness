@@ -214,6 +214,7 @@ FIT.FOODS = [
   { id: 'kuchen', n: 'Kuchen bei Oma (1 Stück)', k: 380, p: 6, c: 'ge', g: 1, note: 'Ausdrücklich erlaubt. Genieß ihn ohne schlechtes Gewissen.' },
   { id: 'eis', n: 'Eis (2 Kugeln)', k: 220, p: 4, c: 'ge', g: 1, warn: 'Hat bei dir schon Schwummrigkeit ausgelöst. Lieber nach einer Mahlzeit.' },
   { id: 'gebaeck', n: 'Croissant / Pastel de Nata', k: 280, p: 5, c: 'ge', g: 1, warn: 'Hat bei dir schon Schwummrigkeit ausgelöst, v. a. auf nüchternen Magen. Lieber nach einer Mahlzeit.' },
+  { id: 'ayran', n: 'Ayran (250 ml)', k: 90, p: 5, c: 'ba' },
   { id: 'oatlyGlas', n: 'Glas Oatly Haferdrink (250 ml)', k: 115, p: 3, c: 'ba' },
   { id: 'chips', n: 'Chips (Schale, 50 g)', k: 270, p: 3, c: 'ge', g: 1 },
   { id: 'bier', n: 'Bier 0,5 l', k: 210, p: 2, c: 'ge', g: 1, alc: 1 },
