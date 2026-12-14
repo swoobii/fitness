@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.14';
+const VERSION = '2026-12-14.15';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -133,8 +133,24 @@ function weekFood(d) {
   }
   return { budget, g, tot, quote: tot ? 1 - g / tot : null, protDays, logged };
 }
+/* Bestandteile: jedes Gericht besteht aus Teilen mit Menge; kcal/Eiweiß skalieren mit der Menge. */
+const UNIT_STEP = (u, b) => u === 'g' ? (b >= 100 ? 25 : 10) : u === 'ml' ? (b > 150 ? 50 : 25) : u === 'Portion' || u === 'EL' ? 0.5 : (b < 1 ? 0.5 : 1);
+const mkPart = (n, base, unit, k, p, amt) => ({ n, base, unit, k, p, amt: amt ?? base });
+function partsOf(f) {
+  const P = FIT.PARTS[f.id];
+  if (P) return P.map(a => mkPart(...a));
+  if (f.parts) return f.parts.map(x => ({ ...x }));
+  const m = String(f.n).match(/(\d+)\s*(g|ml)\b/);
+  return [m ? mkPart(f.n.replace(/\s*\(?\d+\s*(g|ml)\)?/, '').trim() || f.n, +m[1], m[2], f.k, f.p) : mkPart(f.n, 1, 'Portion', f.k, f.p)];
+}
+const partKP = x => ({ k: x.k * x.amt / x.base, p: x.p * x.amt / x.base });
+function sumParts(L) { let k = 0, p = 0; for (const x of L) { const v = partKP(x); k += v.k; p += v.p; } return { k: Math.round(k), p: Math.round(p) }; }
+const fmtAmt = x => nf(x.amt) + ' ' + (x.unit === 'Stück' || x.unit === 'Portion' || x.unit === 'Scheibe' || x.unit === 'Tasse' ? (x.amt === 1 ? x.unit : ({ Stück: 'Stück', Portion: 'Portionen', Scheibe: 'Scheiben', Tasse: 'Tassen' })[x.unit]) : x.unit);
+// Katalogwerte an die Summe der Bestandteile angleichen, damit Liste und Eintrag übereinstimmen
+for (const f of [...FIT.FOODS, ...FIT.RECIPES]) if (FIT.PARTS[f.id]) Object.assign(f, sumParts(partsOf(f)));
 function addFood(d, f, x = 1) {
-  (S.food[d] = S.food[d] || []).push({ id: f.id, n: f.n, k: f.k, p: f.p, g: f.g ? 1 : 0, x, t: Date.now(), ...(f.bk ? { c: f.c } : {}) });
+  const parts = partsOf(f), kp = sumParts(parts);
+  (S.food[d] = S.food[d] || []).push({ id: f.id, n: f.n, k: kp.k, p: kp.p, parts, g: f.g ? 1 : 0, x, t: Date.now(), ...(f.bk ? { c: f.c } : {}) });
   S.fav[f.id] = (S.fav[f.id] || 0) + 1;
   save();
 }
@@ -755,7 +771,7 @@ function renderEssen() {
   $('#gapHost').innerHTML = d === today() && new Date().getHours() >= 15 ? gapHTML(d) : '';
   renderPlan();
   const L = dayFood(d);
-  $('#fLog').innerHTML = L.length ? L.map((f, i) => `<li><div class="grow"><b style="font-size:15px">${f.x !== 1 ? nf(f.x) + ' × ' : ''}${esc(f.n)}</b><div class="tiny">${kc(f.k * f.x)} kcal · ${Math.round(f.p * f.x)} g Eiweiß${f.g ? ' · Genuss' : ''}</div></div><button class="x" data-fedit="${i}" aria-label="Menge ändern oder löschen">⋯</button></li>`).join('') : '<li class="mute">Noch nichts eingetragen. Unten antippen.</li>';
+  $('#fLog').innerHTML = L.length ? L.map((f, i) => `<li><div class="grow"><b style="font-size:15px">${f.x !== 1 ? nf(f.x) + ' × ' : ''}${esc(f.n)}</b>${f.parts && f.parts.length > 1 && f.edited ? `<div class="tiny">${f.parts.map(x => esc(x.n) + ' ' + esc(fmtAmt(x))).join(' · ')}</div>` : ''}<div class="tiny">${kc(f.k * f.x)} kcal · ${Math.round(f.p * f.x)} g Eiweiß${f.g ? ' · Genuss' : ''}</div></div><button class="x" data-fedit="${i}" aria-label="Mengen bearbeiten oder löschen">✎</button></li>`).join('') : '<li class="mute">Noch nichts eingetragen. Unten antippen.</li>';
   const cats = FIT.FOOD_CATS;
   $('#fCats').innerHTML = cats.map(([k, l]) => `<button aria-pressed="${k === fCat}" data-cat="${k}">${l}</button>`).join('');
   let list;
@@ -817,13 +833,16 @@ function shopSheet() {
     try { await navigator.clipboard.writeText(txt); toast('Liste kopiert'); } catch (e) { toast('Teilen nicht möglich'); }
   };
 }
-function builderSheet() {
-  // Jeder Baustein hat eine Grundmenge (aus dem Namen, z. B. „(60 g roh)“) oder zählt in Portionen; Menge frei anpassbar.
-  const items = FIT.BUILDER.flatMap(g => g.items.map((it, j) => {
+function builderItems() {
+  return FIT.BUILDER.flatMap(g => g.items.map((it, j) => {
     const m = it[0].match(/\((?:[^)]*?\s)?(\d+)\s*(g|ml)\b/), half = /\(½\)/.test(it[0]);
     const base = m ? +m[1] : half ? 0.5 : 1, unit = m ? m[2] : 'Port.';
     return { key: g.id + j, n: it[0].replace(/ \(.*\)$/, ''), full: it[0], k: it[1], p: it[2], base, unit, step: unit === 'g' ? (base >= 100 ? 25 : 10) : unit === 'ml' ? 50 : 0.5 };
   }));
+}
+function builderSheet() {
+  // Jeder Baustein hat eine Grundmenge (aus dem Namen, z. B. „(60 g roh)“) oder zählt in Portionen; Menge frei anpassbar.
+  const items = builderItems();
   const amt = new Map(); // key -> Menge
   const calc = i => { const f = amt.get(i.key) / i.base; return { k: i.k * f, p: i.p * f }; };
   const fmtA = i => i.unit === 'Port.' ? nf(amt.get(i.key)) + (amt.get(i.key) === 1 ? ' Portion' : ' Portionen') : nf(amt.get(i.key)) + ' ' + i.unit;
@@ -870,20 +889,52 @@ function builderSheet() {
   $('#bdGo').onclick = () => {
     const { chosen, k, p } = draw(); if (!chosen.length) return;
     const n = $('#bdName').value.trim() || chosen.map(i => i.n + (i.unit === 'Port.' ? (amt.get(i.key) !== 1 ? ' ×' + nf(amt.get(i.key)) : '') : ' ' + nf(amt.get(i.key)) + ' ' + i.unit)).join(' + ');
-    const f = { id: 'bk_' + Date.now().toString(36), n, k, p, c: $('#bdCat').value, bk: 1 };
-    if ($('#bdSave').checked) { const mf = { id: 'my_' + Date.now().toString(36), n, k, p, c: f.c, my: 1 }; S.myFoods.push(mf); addFood(fDate, mf); } else addFood(fDate, f);
+    const parts = chosen.map(i => { const a = amt.get(i.key), v = calc(i); return mkPart(i.n, a, i.unit === 'Port.' ? 'Portion' : i.unit, Math.round(v.k), Math.round(v.p * 10) / 10); });
+    const f = { id: 'bk_' + Date.now().toString(36), n, k, p, parts, c: $('#bdCat').value, bk: 1 };
+    if ($('#bdSave').checked) { const mf = { id: 'my_' + Date.now().toString(36), n, k, p, parts, c: f.c, my: 1 }; S.myFoods.push(mf); addFood(fDate, mf); } else addFood(fDate, f);
     closeSheet(); renderAll(); toast(`${n.length > 40 ? n.slice(0, 40) + '…' : n} eingetragen`);
   };
 }
 function foodEditSheet(i) {
   const f = dayFood(fDate)[i]; if (!f) return;
-  openSheet(`<h2>${esc(f.n)}</h2><p class="mute">${kc(f.k)} kcal · ${f.p} g Eiweiß pro Portion</p>
-  <div class="seg" id="xSeg">${[0.5, 1, 1.5, 2, 3].map(x => `<button aria-pressed="${f.x === x}" data-x="${x}">${nf(x)} ×</button>`).join('')}</div>
-  <label class="chk"><input type="checkbox" id="fIntol" ${(S.intol || {})[f.id] ? 'checked' : ''}><span>Nicht gut vertragen (z. B. schwummrig, Hitze, Unruhe). Die App warnt dich beim nächsten Mal.</span></label>
-  <button class="btn ghost" id="fDel" style="margin-top:12px">Löschen</button>`);
-  $('#fIntol').onchange = () => { S.intol = S.intol || {}; if ($('#fIntol').checked) S.intol[f.id] = today(); else delete S.intol[f.id]; save(); renderEssen(); };
-  $('#xSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.x = +b.dataset.x; save(); closeSheet(); renderAll(); };
+  // Alte Einträge (ohne Teile oder mit Faktor „2 ×“) einmalig in Mengen umrechnen
+  if (!f.parts) { const src = foodById(f.id) || f; f.parts = partsOf(src); }
+  if ((f.x || 1) !== 1) { f.parts = f.parts.map(x => ({ ...x, amt: +(x.amt * f.x).toFixed(2) })); f.x = 1; }
+  { const kp = sumParts(f.parts); f.k = kp.k; f.p = kp.p; save(); }
+  const upd = () => { const kp = sumParts(f.parts); f.k = kp.k; f.p = kp.p; f.edited = 1; save(); draw(); };
+  const draw = () => {
+    const kp = sumParts(f.parts);
+    $('#feTot').innerHTML = `<b>${kc(kp.k)} kcal · ${kp.p} g Eiweiß</b>`;
+    $('#feList').innerHTML = f.parts.map((x, j) => { const v = partKP(x); return `<div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(x.n)}</b><div class="tiny">${kc(v.k)} kcal · ${nf(v.p, 0)} g Eiweiß</div></div>
+      <button class="x" data-fes="${j}|-1" aria-label="weniger" style="min-width:36px">−</button><div style="display:grid;justify-items:center;width:62px"><input class="inp" data-fea="${j}" inputmode="decimal" value="${nf(x.amt)}" style="width:62px;text-align:center;padding:6px;min-height:38px" aria-label="Menge ${esc(x.n)} in ${esc(x.unit)}"><span class="tiny" style="line-height:1.2">${esc(x.unit)}</span></div><button class="x" data-fes="${j}|1" aria-label="mehr" style="min-width:36px">+</button><button data-fer="${j}" aria-label="${esc(x.n)} entfernen" style="min-width:28px;min-height:38px;color:var(--mute);font-size:16px">✕</button></div>`; }).join('') || '<p class="tiny">Keine Bestandteile mehr. Füge unten etwas hinzu oder lösche den Eintrag.</p>';
+  };
+  openSheet(`<h2>${esc(f.n)}</h2><div id="feTot" class="mute"></div>
+  <p class="tiny" style="margin-top:4px">Passe die Mengen einzeln an, z. B. mehr Leberkäse, weniger Kartoffeln. Änderungen werden sofort gespeichert.</p>
+  <div id="feList" style="margin-top:6px"></div>
+  <input class="inp" id="feSearch" type="search" placeholder="+ Zutat hinzufügen (suchen)" autocomplete="off" style="margin-top:12px">
+  <div id="feRes" class="seg" style="flex-wrap:wrap"></div>
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="fIntol" ${(S.intol || {})[f.id] ? 'checked' : ''}><span>Nicht gut vertragen (z. B. schwummrig, Hitze, Unruhe). Die App warnt dich beim nächsten Mal.</span></label>
+  <button class="btn ghost" id="fDel" style="margin-top:12px">Eintrag löschen</button>`);
+  draw();
+  const sh = $('.sheet'), BI = builderItems();
+  sh.addEventListener('click', e => {
+    const st = e.target.closest('[data-fes]');
+    if (st) { const [j, dir] = st.dataset.fes.split('|').map(Number), x = f.parts[j]; x.amt = Math.max(0, +(x.amt + UNIT_STEP(x.unit, x.base) * dir).toFixed(2)); if (!x.amt) f.parts.splice(j, 1); upd(); return; }
+    const rm = e.target.closest('[data-fer]');
+    if (rm) { f.parts.splice(+rm.dataset.fer, 1); upd(); return; }
+    const ad = e.target.closest('[data-feadd]');
+    if (ad) { const it = BI.find(x => x.key === ad.dataset.feadd); f.parts.push(mkPart(it.n, it.base, it.unit === 'Port.' ? 'Portion' : it.unit, it.k, it.p)); $('#feSearch').value = ''; $('#feRes').innerHTML = ''; upd(); }
+  });
+  sh.addEventListener('change', e => {
+    const inp = e.target.closest('[data-fea]'); if (!inp) return;
+    const v = parseFloat(String(inp.value).replace(',', '.')), x = f.parts[+inp.dataset.fea];
+    if (v > 0 && v < 5000) x.amt = v; else if (v === 0) f.parts.splice(+inp.dataset.fea, 1);
+    upd();
+  });
+  $('#feSearch').oninput = () => { const q = norm($('#feSearch').value.trim()); $('#feRes').innerHTML = q ? BI.filter(x => norm(x.full).includes(q)).slice(0, 8).map(x => `<button data-feadd="${x.key}" aria-pressed="false">${esc(x.full)}</button>`).join('') || '<span class="tiny">Nichts gefunden</span>' : ''; };
+  $('#fIntol').onchange = () => { S.intol = S.intol || {}; if ($('#fIntol').checked) S.intol[f.id] = today(); else delete S.intol[f.id]; save(); };
   $('#fDel').onclick = () => { dayFood(fDate).splice(i, 1); save(); closeSheet(); renderAll(); };
+  $('#sheetX').onclick = $('#scrim').onclick = () => { closeSheet(); renderAll(); };
 }
 function ownFoodSheet() {
   openSheet(`<h2>Eigenes Essen anlegen</h2><p class="mute">Schätzen reicht. Es erscheint danach in der gewählten Kategorie.</p>
