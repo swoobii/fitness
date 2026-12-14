@@ -259,10 +259,14 @@ FIT.SUPPS = [
     why: 'Morgens oder mittags mit etwas Fett (Leinsamen/Chia im Müsli, Käsebrot). Abends genommen kann Vitamin D bei manchen den Schlaf stören (Melatonin). Von Oktober bis März im Tagesring, im Sommer freiwillig. Laut deinem Gemini-Chat ist bei 1.000 IE ein extra K2 nicht nötig, schadet in den Tropfen aber auch nicht.' },
   { id: 'omega', n: 'Omega-3 vegan (Algenöl)', dose: '1 Kapsel · 180 mg EPA + 350 mg DHA', at: 'abend',
     why: 'Fettlöslich, also zur Hauptmahlzeit mit etwas Fett. Bei dir meist das Abendessen. In deinem Gemini-Chat ging es um 1–2 g EPA+DHA pro Tag; die Tagesdosis des Herstellers sind 2 Kapseln (~1 g). Ob du auf 2 gehst, entscheidest du, im Zweifel mit Hausarzt oder Apotheke.' },
-  { id: 'ashwa', n: 'Ashwagandha (KSM-66)', dose: 'max. 1 Kapsel', at: 'abend', cycle: [56, 21],
-    why: 'Abends zum Essen, hilft beim Runterfahren. Wichtig aus deinem Gemini-Chat: nicht mehr als 1 Kapsel, in Zyklen nehmen (die App plant 8 Wochen Einnahme, 3 Wochen Pause), nicht regelmäßig mit Alkohol kombinieren. Bei ungewöhnlicher Müdigkeit, Juckreiz, dunklem Urin, hellem Stuhl oder gelblichen Augen sofort absetzen und ärztlich abklären. Bei Schilddrüsen-Themen ebenfalls vorher abklären.' },
-  { id: 'mag', n: 'Magnesium-Bisglycinat', dose: '2 Kapseln (150 mg)', at: 'schlaf',
-    why: '30–60 Min. vor dem Schlafen. In deinem Gemini-Chat wurden 200–300 mg abends als sinnvoll genannt; an Tagen mit viel Stress, viel Schwitzen, hartem Training oder bei einem Infekt kannst du eine 3. Kapsel nehmen. Wirst du davon eher unruhig statt ruhig, Dosis wieder senken.' }
+  { id: 'ashwa', n: 'Ashwagandha (KSM-66)', dose: '1 Kapsel', at: 'frueh', cycle: [56, 21], cyc: 'ashwa',
+    why: 'Bei 2 Kapseln täglich: eine zum Frühstück, eine zum Abendessen, so wie in vielen Studien aufgeteilt. Ashwagandha macht nicht wach, morgens ist also kein Problem. Hinweis: Studien nutzen meist 300–600 mg Extrakt pro Tag; in deinem Gemini-Chat stand bei 500-mg-Kapseln „max. 1 Kapsel“. Prüf auf der Packung, wie viel eine Kapsel enthält. In Zyklen nehmen (8 Wochen an, 3 Wochen Pause), nicht regelmäßig mit Alkohol. Nimmst du Medikamente, kurz mit Arzt oder Apotheke abklären.' },
+  { id: 'ashwa2', n: 'Ashwagandha (KSM-66)', dose: '1 Kapsel', at: 'abend', cycle: [56, 21], cyc: 'ashwa',
+    why: 'Zweite Kapsel zum Abendessen, unterstützt das Runterfahren. Gleicher Zyklus wie die Morgen-Kapsel (8 Wochen an, 3 Wochen Pause), nicht mit Alkohol.' },
+  { id: 'mag1', n: 'Magnesium-Bisglycinat', dose: '1 Kapsel (75 mg)', at: 'frueh',
+    why: 'Aufgeteilt auf morgens und abends ist gut verträglich und hält den Spiegel gleichmäßiger. Bisglycinat macht tagsüber nicht müde. Merkst du morgens eher Unruhe oder Druck im Kopf, nimm beide Kapseln abends.' },
+  { id: 'mag', n: 'Magnesium-Bisglycinat', dose: '1 Kapsel (75 mg)', at: 'schlaf',
+    why: '30–60 Min. vor dem Schlafen. In deinem Gemini-Chat wurden 200–300 mg am Tag als sinnvoll genannt; mit 2 Kapseln liegst du bei 150 mg. An Tagen mit viel Stress, Schwitzen oder hartem Training ist abends eine Kapsel mehr möglich.' }
 ];
 
 /* Meilensteine */

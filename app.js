@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.2';
+const VERSION = '2026-12-14.3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -147,7 +147,7 @@ function suppList(d) {
     if (s.season) { const [a, b] = s.season; optNow = !(a <= b ? mo >= a && mo <= b : mo >= a || mo <= b); }
     let cyc = null;
     if (s.cycle) {
-      const st = (S.set.cycStart || {})[s.id] || P.start, day = dayNum(d) - dayNum(st), len = s.cycle[0] + s.cycle[1];
+      const st = (S.set.cycStart || {})[s.cyc || s.id] || P.start, day = dayNum(d) - dayNum(st), len = s.cycle[0] + s.cycle[1];
       if (day >= 0) { const pos = day % len; cyc = pos < s.cycle[0] ? { on: 1, wk: Math.floor(pos / 7) + 1, of: Math.ceil(s.cycle[0] / 7), left: s.cycle[0] - pos } : { on: 0, until: addD(d, len - pos) }; }
     }
     return { ...s, optNow: optNow || (cyc && !cyc.on), cyc };
@@ -254,7 +254,7 @@ function renderHeute() {
     const nextT = FIT.SUPP_TIMES.find(([k]) => req.some(s => s.at === k && !taken[s.id]));
     items.push({ k: 'sup', ico: '💊', h: 'Nahrungsergänzung', done: nT === req.length,
       p: nT === req.length ? 'Alles für heute genommen.' : `${nT} von ${req.length} genommen${nextT ? ' · als Nächstes: ' + nextT[1].split(' (')[0].toLowerCase() : ''}.`,
-      extra: FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.cyc ? (s.cyc.on ? ` · Woche ${s.cyc.wk}/${s.cyc.of}` : ` · Pause bis ${dShort(s.cyc.until)}`) : s.optNow ? ' · freiwillig' : ''}${s.id === 'ashwa' && dayFood(d).some(f => (foodById(f.id) || {}).alc) ? ' · heute mit Alkohol: lieber auslassen' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('') });
+      extra: FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.cyc ? (s.cyc.on ? ` · Woche ${s.cyc.wk}/${s.cyc.of}` : ` · Pause bis ${dShort(s.cyc.until)}`) : s.optNow ? ' · freiwillig' : ''}${s.cyc === 'ashwa' && s.at === 'abend' && dayFood(d).some(f => (foodById(f.id) || {}).alc) ? ' · heute mit Alkohol: lieber auslassen' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('') });
   }
   // 4 Wiegen
   if (wd(d) === +S.set.weighDay) {
@@ -500,7 +500,6 @@ function runSheet(rt) {
   <div class="fld"><label for="rDate">Datum</label><input id="rDate" type="date" value="${d}"></div>
   <div class="seg" id="rFeel"><button aria-pressed="true" data-f="1">😌 Leicht</button><button aria-pressed="false" data-f="2">🙂 Okay</button><button aria-pressed="false" data-f="3">😮‍💨 Hart</button></div>
   <label class="chk"><input type="checkbox" id="rNose" checked><span>Überwiegend durch die Nase geatmet</span></label>
-  <label class="chk"><input type="checkbox" id="rCough"><span>Husten oder Atemprobleme bemerkt</span></label>
   <button class="btn" id="rSave">Speichern</button>`);
   let rtv = rt || 'easy', feel = 1;
   $('#rtSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; rtv = b.dataset.rt; $$('#rtSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
@@ -508,10 +507,10 @@ function runSheet(rt) {
   $('#rSave').onclick = () => {
     const min = parseInt($('#rMin').value), km = parseFloat(String($('#rKm').value).replace(',', '.')) || 0, date = $('#rDate').value || d;
     if (!(min > 0)) return toast('Bitte Minuten eintragen');
-    S.wo.push({ type: 'run', date, min, km, rt: rtv, feel, nose: $('#rNose').checked ? 1 : 0, cough: $('#rCough').checked ? 1 : 0 });
+    S.wo.push({ type: 'run', date, min, km, rt: rtv, feel, nose: $('#rNose').checked ? 1 : 0, });
     S.wo.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
     save(); closeSheet(); checkMs(); renderAll();
-    toast($('#rCough') && $('#rCough').checked ? 'Gespeichert. Beim nächsten Mal noch ruhiger laufen.' : 'Lauf gespeichert 🏃');
+    toast('Lauf gespeichert 🏃');
   };
 }
 function homeSheet(id) {
@@ -723,9 +722,9 @@ function renderProfil() {
   <p><b>90/10:</b> Bis zu 10 % der Wochenkalorien sind Genuss. Festtage zählen nicht mit. Kaffee mit Hafermilch ist Basis, kein Genuss.</p>
   <p><b>Training:</b> Doppelte Progression. Schaffst du in allen Sätzen das obere Ende des Wiederholungsbereichs, steigt das Gewicht um eine Stufe. Bleibt eine Übung 3 Einheiten ohne Fortschritt, meldet die App ein Plateau und bietet einen Neustart mit 10 % weniger an. In den Wochen ${DELOAD.join(', ')} ist Entlastung.</p>
   <p><b>Gewicht:</b> 1× pro Woche wiegen, die App glättet die Werte zu einem Trend. Kreatin (${FIT.SUPPS[0].dose}) lagert in den ersten 3 Wochen 1–2 kg Wasser ein; Kalorien-Vorschläge kommen frühestens 5 Wochen nach dem Start.</p>
-  <p><b>Nahrungsergänzung:</b> Kreatin und D3/K2 zum Frühstück (D3 abends kann den Schlaf stören), Omega-3 und Ashwagandha zum Abendessen, Magnesium vor dem Schlafen. Ashwagandha läuft in Zyklen (8 Wochen an, 3 Wochen Pause), max. 1 Kapsel, nicht mit Alkohol.</p>
+  <p><b>Nahrungsergänzung:</b> Kreatin und D3/K2 zum Frühstück (D3 abends kann den Schlaf stören), Omega-3 und Ashwagandha zum Abendessen, Magnesium vor dem Schlafen. Ashwagandha und Magnesium je 1 Kapsel morgens und abends. Ashwagandha läuft in Zyklen (8 Wochen an, 3 Wochen Pause), nicht mit Alkohol.</p>
   <p><b>Aus deinen Gemini-Chats übernommen:</b> Kaffee erst nach dem Frühstück, nicht nüchtern. Süßes lieber direkt nach einer Mahlzeit statt allein (vermeidet Zucker-Absturz, Schwitzen, Unruhe). Eis und Gebäck wie Croissants oder Pastel de Nata haben bei dir schon Schwummrigkeit ausgelöst, Hafermilch und normales Brot verträgst du. Eiweiß überwiegend pflanzlich und aus Milchprodukten, rotes und verarbeitetes Fleisch selten, Alkohol selten. Sport wirkt bei dir gegen Unruhe nach Kaffee. Du läufst schon 60 Min. am Stück, deshalb startet der Laufplan bei 30–45 Min.</p>
-  <p><b>Laufen:</b> Wegen des Hustens bestimmt die Nasenatmung das Tempo. Kommt der Husten bei Belastung wieder, lass es ärztlich abklären.</p>
+  <p><b>Laufen:</b> Wegen des Hustens bestimmt die Nasenatmung das Tempo.</p>
   <p class="tiny">App-Version ${VERSION}. Alle kcal-Werte sind Schätzungen.</p>`;
 }
 function saveSettings() {
