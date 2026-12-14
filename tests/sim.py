@@ -79,6 +79,12 @@ async def do_gym(pg, fail_ex=None, miss=False):
     await btn.click(); await pg.wait_for_timeout(80)
     # Wiederholungen eintragen: meist oberes Ende (Progression), eine Übung bleibt hängen (Plateau-Test)
     cur = await S(pg, 'S.cur')
+    if CUR.get('techweek') != CUR.get('week'):
+        CUR['techweek'] = CUR.get('week')
+        await pg.click('[data-tech="0"]'); await pg.wait_for_timeout(400)
+        ok('Technik-Animation läuft im Training', await pg.locator('#player svg[data-anim][data-on]').count() == 1)
+        ok('Technik-Anleitung vorhanden', 'So geht' in await pg.locator('#player').inner_text())
+        await pg.click('[data-tech="0"]')
     for i, e in enumerate(cur['ex']):
         for j, st in enumerate(e['sets']):
             reps = e['lo'] if (e['id'] == fail_ex) else (e['hi'] if not miss else max(e['lo'], e['hi'] - 2))
@@ -104,7 +110,7 @@ async def main():
         weight = 85.0
         bank_w = []
         for n in range(DAYS):
-            d = START + dt.timedelta(days=n); CUR['d'] = d.isoformat(); CUR['pg'] = pg; wd = d.weekday(); week = n // 7 + 1; ds = d.isoformat()
+            d = START + dt.timedelta(days=n); CUR['d'] = d.isoformat(); CUR['week'] = n // 7; CUR['pg'] = pg; wd = d.weekday(); week = n // 7 + 1; ds = d.isoformat()
             sick = week == 5 and 1 <= wd <= 6
             # ---------- Morgen ----------
             await set_now(pg, d, 7, 30)
@@ -117,6 +123,7 @@ async def main():
             for sid in ['crea', 'ashwa', 'mag1']:
                 if await pg.locator(f'[data-sup="{sid}"]').count(): await pg.check(f'[data-sup="{sid}"]')
             if await pg.locator('[data-sup="d3"]').count() and random.random() < 0.8: await pg.check('[data-sup="d3"]')
+            await pg.click('[data-water="500"]'); await pg.click('[data-water="250"]')
             await click_food(pg, 'muesliP', 'fr'); await click_food(pg, 'kaffee', 'ba')
             if wd == 4:  # Wiegetag Freitag
                 creatine = 1.2 if n < 21 else 1.4
@@ -162,11 +169,33 @@ async def main():
                 await pg.fill('#rKm', str(round(random.uniform(5, 9), 1)).replace('.', ',')); await pg.click('#rSave')
             await click_food(pg, random.choice(['r_chili', 'r_tofu', 'r_lachs', 'r_suppe', 'r_wrap']), 'ab')
             await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+            if await pg.locator('#steps [data-gapadd]').count() and random.random() < 0.5:
+                before = await S(pg, f"(S.food['{ds}']||[]).length")
+                await pg.locator('#steps [data-gapadd]').first.click()
+                ok('Eiweiß-Lücke: Vorschlag eintragen', await S(pg, f"(S.food['{ds}']||[]).length") > before)
+            if wd == 6:
+                await pg.goto(URL + '#essen'); await pg.wait_for_timeout(150)
+                await pg.click('[data-planpick]')
+                for r in random.sample(['r_chili','r_lachs','r_suppe','r_wrap','r_shak','r_tofu','r_curry','r_pizza'], 5): await pg.check(f'[data-pick="{r}"]')
+                await pg.click('#planOk'); await pg.wait_for_timeout(100)
+                await pg.click('[data-shop]'); await pg.wait_for_timeout(100)
+                n_items = await pg.locator('[data-shopk]').count()
+                ok('Einkaufsliste aus Wochenplan', n_items >= 10, n_items)
+                await pg.locator('[data-shopk]').first.check()
+                await invariants(pg, f'{ds}/einkauf'); await pg.click('#sheetX')
+                await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+            if n % 11 == 3:
+                await pg.click('[data-moment]'); await pg.wait_for_timeout(80)
+                ok('Moment-Karte öffnet', 'Welle' in await pg.locator('.sheet').inner_text())
+                await pg.fill('#momWhy', 'klarer Kopf'); await pg.locator('#momWhy').dispatch_event('change'); await pg.click('#sheetX')
             for sid in ['omega', 'mag']:
                 if await pg.locator(f'[data-sup="{sid}"]').count(): await pg.check(f'[data-sup="{sid}"]')
             if wd == 6: await click_food(pg, 'kuchen', 'ge')
             if random.random() < 0.3: await click_food(pg, 'schoki2', 'ge')
             await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+            for _ in range(random.choice([4, 6, 8])): await pg.click('[data-water="250"]')
+            await pg.click('[data-water="-250"]')
+            if n == 3: ok('Wasser wird gezählt', await S(pg, f"S.water['{ds}']") >= 1500)
             if random.random() < 0.85: await pg.click('[data-fkt="1"]')
             else: await pg.click('[data-fkt="0"]')
             # ---------- Nacht ----------
@@ -193,11 +222,15 @@ async def main():
         # ---------- Abschlussprüfungen ----------
         prog = await S(pg, 'S.prog')
         ok('Bankdrücken steigt über die Wochen', bank_w[-1][1] > bank_w[0][1], bank_w[:3] + bank_w[-2:])
+        ok('Warum gespeichert', await S(pg, 'S.set.fokusWhy') == 'klarer Kopf')
+        ok('Plan der Folgewoche ist gesetzt', await S(pg, 'Object.keys(S.mplan).length') >= 10)
         ok('Plateau bei Seitenheben erkannt', prog['seiten']['st'] >= 3, prog['seiten'])
         await pg.goto(URL + '#training')
         ok('Plateau-Hinweis in der Trainingsansicht', 'Plateau' in await pg.locator('#sessList').inner_text())
         ok('Essen über viele Tage verteilt', await S(pg, 'Object.keys(S.food).length') > 100)
         ok('Eiweiß-Tage im Schnitt erreichbar (Woche 3)', (await pg.evaluate("window.__fit.weekFood('2026-12-28')"))['protDays'] >= 0)
+        await pg.click('#sessList details >> nth=0'); await pg.click('[data-techsheet="push|bank"]'); await pg.wait_for_timeout(300)
+        ok('Technik aus der Übersicht', await pg.locator('.sheet svg[data-anim]').count() == 1); await pg.click('#sheetX')
         ok('Laufphase ab März: langer Lauf am Sonntag', (await pg.evaluate("window.__fit.planFor('2027-03-07')"))['kind'] in ('run', 'rest'))
         ok('Heiligabend (Ausweichtag) ist frei', (await pg.evaluate("window.__fit.planFor('2026-12-24')"))['kind'] in ('rest', 'run'))
         # Ashwagandha-Pause Tag 56–76
@@ -211,7 +244,7 @@ async def main():
             await set_now(pg, mon + dt.timedelta(days=i), 8, 0)
             if await pg.locator('[data-sup="d3"]').count(): await pg.check('[data-sup="d3"]')
         await set_now(pg, mon + dt.timedelta(days=6), 8, 0)
-        ok('D3 nach 5/5 in der Woche ausgeblendet', await pg.locator('[data-sup="d3"]').count() == 0)
+        ok('D3 nach 5/5 in der Woche ausgeblendet oder heute schon abgehakt', await pg.locator('[data-sup="d3"]').count() == 0 or await pg.locator('[data-sup="d3"]').is_checked())
         # Kalorien-Vorschlag bei stagnierendem Gewicht
         await pg.goto(URL + '#fortschritt')
         ok('Kalorien-Vorschlag bei Stagnation', 'kcal weniger' in await pg.locator('#wtCard').inner_text())

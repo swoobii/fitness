@@ -187,6 +187,13 @@ nav a[aria-current=page]{background:var(--acc2);color:var(--acc)}
 .breath.in{transform:scale(1)}
 .night{background:#05070b!important;color:#c9b8a6}
 .night .mute,.night .tiny{color:#8a7d70}
+.tech{margin-top:10px;background:var(--card);border:1px solid var(--glass-b);border-radius:16px;padding:10px 12px}
+.tech svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.tech .bd line{stroke:var(--ink);stroke-linecap:round}.tech .hd{fill:none;stroke:var(--ink);stroke-width:3}
+.tech .pr line{stroke:var(--mute);stroke-linecap:round}.tech .pr circle{fill:var(--mute)}.tech .gr{stroke:var(--line);stroke-width:2}
+.tech .wt{fill:var(--acc)}.tech .wtl{stroke:var(--acc);stroke-width:4;stroke-linecap:round}
+.tech ol,.tech ul{margin:6px 0 0;padding-left:20px;font-size:14px}.tech li{margin:3px 0}
+.tech .lbl{text-align:center;font-size:12px;color:var(--acc);font-weight:700;min-height:16px}
 .fk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
 .fk button{min-height:40px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:700;color:var(--mute);padding:2px}
 .fk button.y{background:var(--acc2);color:var(--acc)}.fk button.n{background:var(--card2);color:var(--mute);opacity:.6}
@@ -235,6 +242,7 @@ section{scroll-margin-top:80px}
   </div>
   <ol class="steps" id="steps"></ol>
  </section>
+ <section class="card" id="waterCard"></section>
  <section class="card" id="weekCard"></section>
  <section class="card" id="sleepCard"></section>
  <section class="card" id="fokusCard"></section>
@@ -256,6 +264,7 @@ section{scroll-margin-top:80px}
  <section class="card">
   <div class="daynav"><button id="fPrev" aria-label="Vorheriger Tag">‹</button><b id="fDay"></b><button id="fNext" aria-label="Nächster Tag">›</button></div>
   <div class="mini" id="fTotals"></div>
+  <div id="gapHost"></div>
   <ul class="list" id="fLog"></ul>
  </section>
  <section class="card">
@@ -263,6 +272,7 @@ section{scroll-margin-top:80px}
   <div class="seg" id="fCats" role="group" aria-label="Kategorien"></div>
   <div class="fgrid" id="fGrid"></div>
  </section>
+ <section class="card" id="planCard"></section>
  <section class="card"><h2>Abendessen-Ideen</h2><p class="mute">Eiweißreich, überwiegend vegetarisch, 1 Portion. Antippen für Zutaten.</p><div id="recList"></div></section>
  <section class="card" id="genussCard"></section>
 </main>
@@ -283,6 +293,7 @@ section{scroll-margin-top:80px}
   <div class="two"><div class="fld"><label for="sKT">kcal Trainingstag</label><input id="sKT" type="number" inputmode="numeric"></div><div class="fld"><label for="sKR">kcal Ruhetag</label><input id="sKR" type="number" inputmode="numeric"></div></div>
   <div class="two"><div class="fld"><label for="sP">Eiweiß pro Tag (g)</label><input id="sP" type="number" inputmode="numeric"></div><div class="fld"><label for="sWD">Wiegetag</label><select id="sWD"><option value="0">Montag</option><option value="1">Dienstag</option><option value="2">Mittwoch</option><option value="3">Donnerstag</option><option value="4">Freitag</option><option value="5">Samstag</option><option value="6">Sonntag</option></select></div></div>
   <div class="two"><div class="fld"><label for="sGoal">Zielgewicht (Trend, kg)</label><input id="sGoal" type="text" inputmode="decimal"></div><div class="fld"><label for="sStart">Planstart (Montag)</label><input id="sStart" type="date"></div></div>
+  <div class="fld"><label for="sWater">Wasser pro Tag in Litern (Trainingstage +0,5 l)</label><input id="sWater" type="text" inputmode="decimal"></div>
   <div class="fld"><label for="sWake">Feste Aufstehzeit (auch am Wochenende ±1 Std.)</label><input id="sWake" type="time"></div>
   <label class="swrow" for="sFokus"><span>Fokus-Karte auf „Heute“ zeigen</span><input type="checkbox" class="sw" role="switch" id="sFokus"></label>
   <label class="swrow" for="sTheme"><span>Helles Design</span><input type="checkbox" class="sw" role="switch" id="sTheme"></label>
@@ -332,8 +343,9 @@ section{scroll-margin-top:80px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-14.6"></script>
-<script src="app.js?v=2026-12-14.6"></script>
+<script src="data.js?v=2026-12-14.8"></script>
+<script src="anim.js?v=2026-12-14.8"></script>
+<script src="app.js?v=2026-12-14.8"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

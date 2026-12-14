@@ -41,7 +41,6 @@ FIT.SESSIONS = {
     name: 'Push', sub: 'Brust · Schultern · Trizeps · Bauch', color: '#ff7a59',
     ex: [
       { id: 'bank', n: 'Bankdrücken Langhantel Flachbank', s: 4, lo: 5, hi: 8, w: 80, inc: 2.5, rest: 150, kind: 'w', main: 1,
-        tip: 'Schulterblätter zusammen und nach unten, Füße fest, Stange zur unteren Brust.',
         home: { n: 'Liegestütze an Griffen, Füße erhöht', kind: 'bw', lo: 8, hi: 20 } },
       { id: 'schraeg', n: 'Schrägbankdrücken Kurzhanteln (30°)', s: 3, lo: 8, hi: 12, w: 22.5, inc: 2.5, rest: 120, kind: 'w',
         home: { n: 'Bodendrücken mit 10-kg-Kurzhantel (einarmig) oder Liegestütze eng', kind: 'bw', lo: 10, hi: 20 } },
@@ -283,6 +282,57 @@ FIT.SLEEP = {
     'Schlaf lässt sich nicht erzwingen. Je mehr man es versucht, desto wacher wird man. Der Trick ist, es nicht mehr zu versuchen.',
     'Der morgige Tag wird auch nach einer kurzen Nacht machbar. Das hast du bestimmt schon öfter erlebt.'
   ]
+};
+
+/* Technik: Animation (Bewegungsmuster aus anim.js) + Ausführung + typische Fehler.
+   Schlüssel = Übungs-ID; Home-Varianten mit Präfix h_. */
+FIT.TECH = {
+  bank: { anim: 'bench', how: ['Auf der Bank: Schulterblätter zusammen und nach unten ziehen, Füße fest am Boden, Po bleibt auf der Bank.', 'Stange kontrolliert zur unteren Brust senken, Unterarme dabei senkrecht.', 'Kraftvoll hochdrücken, leicht Richtung Gesicht, oben nicht ganz durchstrecken.'], err: ['Ellbogen 90° zur Seite abspreizen (besser 45–70°, schont die Schulter)', 'Stange auf der Brust abfedern lassen'] },
+  schraeg: { anim: 'incline', how: ['Bank auf ca. 30°, Kurzhanteln über der oberen Brust.', 'Ellbogen leicht unter Schulterhöhe ablassen, bis du eine Dehnung in der Brust spürst.', 'Im leichten Bogen hochdrücken, oben nicht zusammenklacken.'], err: ['Bank zu steil (dann arbeitet vor allem die Schulter)', 'Hohlkreuz und Po hebt ab'] },
+  arnold: { anim: 'ohp', how: ['Aufrecht sitzen, Hanteln vor der Brust, Handflächen zu dir.', 'Beim Hochdrücken die Hände nach außen drehen, oben zeigen die Handflächen nach vorn.', 'Auf dem gleichen Weg langsam zurück.'], err: ['Ins Hohlkreuz fallen, Bauch fest lassen', 'Mit Schwung aus den Beinen'] },
+  seiten: { anim: 'lateral', how: ['Arme leicht gebeugt, Oberkörper minimal nach vorn.', 'Ellbogen führen die Bewegung, seitlich bis Schulterhöhe heben.', '3 Sekunden ablassen, unten nicht ablegen.'], err: ['Schwung holen', 'Schultern zu den Ohren ziehen'] },
+  crunch: { anim: 'crunch', how: ['Füße einhaken, Hände an die Schläfen oder vor der Brust kreuzen.', 'Wirbel für Wirbel einrollen, Bauch fest, ausatmen.', 'Langsam zurückrollen, nicht ganz ablegen.'], err: ['Am Nacken ziehen', 'Mit Schwung aus dem Hüftbeuger hochreißen'] },
+  beinheb: { anim: 'legraise', how: ['Rücken fest ans Polster, Unterarme auf die Polster.', 'Knie Richtung Brust ziehen und das Becken am Ende leicht einrollen.', 'Langsam absenken, ohne zu pendeln.'], err: ['Beine fallen lassen und Schwung holen', 'Hohlkreuz am Polster'] },
+  pushdown: { anim: 'pushdown', how: ['Aufrecht, Oberkörper leicht vorgelehnt, Ellbogen fest an der Seite.', 'Seil nach unten drücken, unten die Enden nach außen ziehen.', 'Langsam zurück, Ellbogen bleiben dabei an Ort und Stelle.'], err: ['Ellbogen wandern nach vorn', 'Oberkörper wippt mit'] },
+  latengP: { anim: 'latpull', how: ['Untergriff schulterbreit, Knie fest unter dem Polster.', 'Brust raus, Stange zur oberen Brust ziehen, Ellbogen nach unten und hinten.', 'Oben ganz lang werden lassen, bis du den Rücken gedehnt spürst.'], err: ['Weit nach hinten lehnen und reißen', 'Nur mit den Armen ziehen'] },
+  latengL: { anim: 'latpull', how: ['Untergriff schulterbreit, Knie fest unter dem Polster.', 'Brust raus, Stange zur oberen Brust ziehen, Ellbogen nach unten und hinten.', 'Oben ganz lang werden lassen, bis du den Rücken gedehnt spürst.'], err: ['Weit nach hinten lehnen und reißen', 'Nur mit den Armen ziehen'] },
+  klimm: { anim: 'pullup', how: ['Aus dem ruhigen Hang zuerst die Schulterblätter nach unten ziehen.', 'Brust zur Stange ziehen, bis das Kinn darüber ist.', 'Kontrolliert ganz nach unten, jede Wiederholung aus dem vollen Hang.'], err: ['Schwung aus den Beinen (Kipping)', 'Halbe Wiederholungen'] },
+  dips: { anim: 'dips', how: ['Im Stütz Schultern weg von den Ohren, Oberkörper leicht nach vorn.', 'Absenken, bis die Oberarme etwa waagerecht sind.', 'Hochdrücken, oben nicht durchknallen.'], err: ['Zu tief mit nach vorn rollenden Schultern', 'Schultern hochziehen'] },
+  latbreit: { anim: 'latpull', how: ['Breiter Obergriff, leicht zurücklehnen, Brust raus.', 'Stange vor dem Kopf zur oberen Brust ziehen, Ellbogen nach unten.', 'Oben ganz strecken und die Dehnung im Rücken spüren.'], err: ['Stange in den Nacken ziehen', 'Mit dem Oberkörper reißen'] },
+  rudern: { anim: 'row', how: ['Aufrecht sitzen, Knie leicht gebeugt, Brust raus.', 'Griff zum Bauch ziehen und die Schulterblätter zusammenführen.', 'Langsam nach vorn, die Schultern dürfen dabei mitgehen.'], err: ['Mit dem Oberkörper vor und zurück schwingen', 'Rundrücken'] },
+  face: { anim: 'facepull', how: ['Seil auf Gesichtshöhe, Daumen zeigen nach hinten.', 'Zur Stirn ziehen und dabei die Hände nach außen auseinander ziehen, Ellbogen hoch.', 'Kurz halten, langsam zurück.'], err: ['Zu schwer, dann wird es eine Ruderbewegung', 'Ellbogen sacken nach unten'] },
+  latmasch: { anim: 'latpull', how: ['Sitz so einstellen, dass die Griffe gerade erreichbar sind.', 'Griffe nach unten zur Brust ziehen, Ellbogen Richtung Hüfte.', 'Oben lang werden lassen.'], err: ['Schultern zu den Ohren', 'Halbe Bewegung'] },
+  kreuz: { anim: 'cross', how: ['Kabel oben, ein kleiner Schritt nach vorn, Arme leicht gebeugt.', 'Im Bogen vor dem Körper nach unten zusammenführen, Brust anspannen.', 'Langsam zurück bis in eine angenehme Dehnung.'], err: ['Arme beugen und drücken statt Bogen', 'Zu weit nach hinten in die Schulter'] },
+  goblet: { anim: 'squat', how: ['Gewicht eng vor der Brust, Füße etwas breiter als schulterbreit.', 'Hüfte nach hinten und unten, Knie zeigen in Richtung Zehen, Brust aufrecht.', 'So tief wie sauber möglich, dann über die ganze Fußsohle hochdrücken.'], err: ['Knie fallen nach innen', 'Fersen heben ab'] },
+  lunges: { anim: 'lunge', how: ['Großer Schritt nach vorn, Oberkörper aufrecht.', 'Hinteres Knie fast bis zum Boden, vorderes Knie über der Fußmitte.', 'Über die vordere Ferse hochdrücken und weitergehen.'], err: ['Zu kleiner Schritt, Knie schiebt weit über die Zehen', 'Oberkörper kippt nach vorn'] },
+  beuger: { anim: 'legcurl', how: ['Polster über der Ferse, Oberschenkel fest fixiert.', 'Fersen Richtung Po ziehen, kurz halten.', 'Langsam zurück, nicht abprallen lassen.'], err: ['Hüfte hebt ab', 'Zu schnell zurück'] },
+  waden: { anim: 'calf', how: ['Fußballen auf der Kante, Knie fast gestreckt.', 'Ganz tief in die Dehnung, 1 Sekunde halten.', 'Ganz hoch auf die Zehen, kurz halten.'], err: ['Wippen ohne volle Bewegung', 'Knie beugen und mitschieben'] },
+  hack: { anim: 'hack', how: ['Rücken ganz ans Polster, Füße breit und etwas weiter vorn.', 'So tief, wie der untere Rücken am Polster bleibt.', 'Über die ganze Fußsohle hochdrücken, oben nicht durchstrecken.'], err: ['Knie fallen nach innen', 'Po löst sich unten vom Polster'] },
+  strecker: { anim: 'legext', how: ['Rücken an die Lehne, Polster vorn am Schienbein.', 'Beine strecken und oben 1 Sekunde fest anspannen.', 'Langsam ablassen.'], err: ['Mit Schwung hochkicken', 'Po hebt vom Sitz ab'] },
+  rdl: { anim: 'rdl', how: ['Stange nah an den Beinen, Knie leicht gebeugt.', 'Hüfte nach hinten schieben, Rücken gerade, bis du hinten am Oberschenkel eine Dehnung spürst.', 'Hüfte nach vorn bringen und aufrichten, oben Po anspannen.'], err: ['Rundrücken', 'Zu einer Kniebeuge werden (Knie zu stark beugen)'] },
+  h_bank: { anim: 'pushup', how: ['Hände auf den Liegestützgriffen, Füße erhöht, Körper bildet eine Linie.', 'Brust zwischen die Griffe absenken, Ellbogen schräg nach hinten.', 'Hochdrücken, Bauch und Po bleiben fest.'], err: ['Hüfte hängt durch', 'Nur halbe Bewegung'] },
+  h_schraeg: { anim: 'floorpress', how: ['Auf dem Rücken, Knie aufgestellt, Kurzhantel über der Brust.', 'Ablassen, bis der Oberarm den Boden berührt.', 'Hochdrücken, Seite wechseln.'], err: ['Ellbogen auf den Boden knallen lassen'] },
+  h_arnold: { anim: 'ohp', how: ['Aufrecht, Hantel vor der Schulter, Handfläche zu dir.', 'Hochdrücken und dabei nach außen drehen.', 'Langsam zurück, Seite wechseln.'], err: ['Ins Hohlkreuz fallen'] },
+  h_seiten: { anim: 'lateral', how: ['Auf das Band stellen, Enden in den Händen, Arme leicht gebeugt.', 'Seitlich bis Schulterhöhe heben.', 'Langsam ablassen.'], err: ['Schultern hochziehen'] },
+  h_crunch: { anim: 'floorcrunch', how: ['Auf dem Rücken, Knie aufgestellt.', 'Langsam einrollen, ausatmen.', 'Langsam zurück.'], err: ['Am Nacken ziehen'] },
+  h_beinheb: { anim: 'hanglegraise', how: ['Arme in den Bauchschlaufen, ruhig hängen.', 'Knie Richtung Brust, Becken einrollen.', 'Langsam ablassen, nicht pendeln.'], err: ['Schwung holen'] },
+  h_pushdown: { anim: 'ohtri', how: ['Band unter dem Fuß, Ende hinter dem Kopf.', 'Arme nach oben strecken, Ellbogen zeigen nach vorn-oben.', 'Langsam hinter den Kopf zurück.'], err: ['Ellbogen weit nach außen'] },
+  h_latengP: { anim: 'ringrow', how: ['Griffe auf Brusthöhe, Körper schräg, gerade wie ein Brett.', 'Brust zu den Griffen ziehen, Schulterblätter zusammen.', 'Langsam zurück. Je flacher, desto schwerer.'], err: ['Hüfte knickt ein'] },
+  h_klimm: { anim: 'pullup', how: ['An den Deckengriffen hängen, Schultern aktiv nach unten.', 'Hochziehen, bis die Hände auf Brusthöhe sind.', 'Langsam ganz runter. Zu schwer? Nur langsam ablassen (negativ).'], err: ['Pendeln an den losen Griffen'] },
+  h_dips: { anim: 'dips', how: ['Im Stütz in den Schlaufen, Arme eng am Körper halten.', 'Absenken, bis die Oberarme etwa waagerecht sind.', 'Hochdrücken. Die Schlaufen wackeln, also langsam.'], err: ['Arme rutschen nach außen'] },
+  h_latbreit: { anim: 'latpull', how: ['Band oben fixiert, kniend oder sitzend.', 'Enden zur oberen Brust ziehen, Ellbogen nach unten.', 'Langsam zurück.'], err: ['Mit dem Oberkörper ziehen'] },
+  h_rudern: { anim: 'kbrow', how: ['Eine Hand auf Stuhl oder Knie, Rücken gerade.', 'Kettlebell Richtung Hüfte ziehen, Ellbogen nah am Körper.', 'Langsam ablassen, Seite wechseln.'], err: ['Oberkörper aufdrehen'] },
+  h_face: { anim: 'facepull', how: ['Band auf Gesichtshöhe fixieren.', 'Zur Stirn ziehen, Hände nach außen.', 'Langsam zurück.'], err: ['Ellbogen sacken ab'] },
+  h_latmasch: { anim: 'ringrow', how: ['Wie Ringrudern, aber Füße weiter vorn, also flacher.', 'Brust zu den Griffen ziehen.', 'Langsam zurück.'], err: ['Hüfte knickt ein'] },
+  h_kreuz: { anim: 'cross', how: ['Band hinter dem Rücken, Enden in den Händen.', 'Im Bogen vor dem Körper zusammenführen.', 'Langsam zurück.'], err: ['Arme beugen und drücken'] },
+  h_latengL: { anim: 'curl', how: ['Aufrecht, Curlstange im Untergriff, Ellbogen am Körper.', 'Stange zu den Schultern beugen.', 'Langsam ablassen.'], err: ['Mit dem Rücken schwingen'] },
+  h_goblet: { anim: 'squat', how: ['Kettlebell an den Hörnern vor der Brust.', '3 Sekunden runter, Knie Richtung Zehen.', 'Kraftvoll hoch.'], err: ['Fersen heben ab'] },
+  h_lunges: { anim: 'lunge', how: ['Kettlebell vor der Brust oder an der Seite.', 'Großer Schritt, hinteres Knie fast zum Boden.', 'Hochdrücken, Seite wechseln.'], err: ['Knie fällt nach innen'] },
+  h_beuger: { anim: 'rdl', how: ['Auf einem Bein, Kettlebell in der Gegenhand.', 'Hüfte nach hinten kippen, freies Bein geht gerade nach hinten.', 'Aufrichten, Po anspannen.'], err: ['Hüfte dreht sich auf'] },
+  h_waden: { anim: 'calf', how: ['Einbeinig auf einer Stufe, Hantel in einer Hand, mit der anderen festhalten.', 'Tief in die Dehnung, dann ganz hoch.', 'Kurz oben halten.'], err: ['Wippen statt voller Bewegung'] },
+  h_hack: { anim: 'split', how: ['Hinterer Fuß auf Stuhl oder Sofa, vorderer Fuß weit vorn.', 'Senkrecht nach unten, bis das hintere Knie fast den Boden berührt.', 'Über die vordere Ferse hochdrücken.'], err: ['Vorderer Fuß zu nah am Stuhl'] },
+  h_strecker: { anim: 'wallsit', how: ['Rücken an die Wand, Knie im rechten Winkel.', 'Halten, ruhig durch die Nase atmen.', 'Langsam hochschieben.'], err: ['Knie fallen nach innen'] },
+  h_rdl: { anim: 'swing', how: ['Kettlebell zwischen den Beinen, Hüfte nach hinten wie beim Kreuzheben.', 'Explosiv die Hüfte nach vorn bringen, die Arme schwingen nur mit bis Brusthöhe.', 'Kettlebell zurückfallen lassen und wieder in die Hüfte abfangen.'], err: ['Aus den Armen heben', 'Rundrücken unten'] }
 };
 
 /* Meilensteine */

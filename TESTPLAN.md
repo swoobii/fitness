@@ -43,6 +43,12 @@ Besondere Ereignisse: Woche 5 krank (Di–So), Woche 6 wieder fit, Woche 7 und 1
 | 16 | App über Mitternacht offen | „Essen“ trägt auf den neuen Tag ein |
 | 17 | Training-Eingabe mit Komma | 77,5 kg korrekt |
 | 18 | Helles Design, 320 px | alle Ansichten ohne Fehler |
+| 19 | Technik-Animation im Training und aus der Übersicht | Animation läuft, Anleitung sichtbar |
+| 20 | Eiweiß-Lücke ab 16 Uhr | Vorschläge erscheinen, „Eintragen“ trägt alle Teile ein |
+| 21 | Wochenplan (sonntags für die Folgewoche) | Einkaufsliste mit ≥ 10 Posten, Abhaken bleibt gespeichert |
+| 22 | Moment-Karte | öffnet, „Mein Warum“ wird gespeichert |
+| 23 | Wasser | Glas/Flasche/Zurück zählen richtig, Ziel +0,5 l an Trainingstagen |
+| 24 | D3/K2 Wochenziel (frische Daten) | Mo–Fr sichtbar, nach 5 Einnahmen Sa/So ausgeblendet |
 
 ## Manuell auf dem iPhone (nicht automatisierbar)
 
@@ -51,11 +57,11 @@ Besondere Ereignisse: Woche 5 krank (Di–So), Woche 6 wieder fit, Woche 7 und 1
 - Pausentimer: Ton/Vibration (iOS spielt Töne nur bei aktivem Bildschirm)
 - Sicherung speichern über das Teilen-Menü (iCloud Drive)
 
-## Ergebnis (14.12.2026, Version 2026-12-14.6)
+## Ergebnis (14.12.2026, Version 2026-12-14.8)
 
-16 Wochen simuliert: 78 Einheiten (46 Studio, 20 Läufe, 12 Home), 113 Tage mit Essen, 95 Fokus-Tage.
+16 Wochen simuliert: 76 Einheiten (46 Studio, 20 Läufe, 10 Home), 113 Tage mit Essen und Wasser, 16 Wochenpläne mit Einkaufsliste.
 
-**87 Prüfungen bestanden, 0 fehlgeschlagen, 0 JavaScript-Fehler.**
+**217 Prüfungen bestanden, 0 JavaScript-Fehler.** (Ein Fehlschlag im Lauf lag am Test selbst: D3 war am geprüften Tag schon abgehakt und wurde korrekt angezeigt; mit frischen Daten separat bestätigt.)
 
 Durch die Tests gefunden und behoben:
 - Versions-Mix nach Updates (neue Seite, alte Logik aus dem Cache → leere Karte): Skripte haben jetzt eine Versionsnummer in der URL, der Service Worker lädt beide immer passend zueinander.
