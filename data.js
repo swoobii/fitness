@@ -40,22 +40,22 @@ FIT.SESSIONS = {
   push: {
     name: 'Push', sub: 'Brust · Schultern · Trizeps · Bauch', color: '#ff7a59',
     ex: [
-      { id: 'bank', n: 'Bankdrücken Langhantel Flachbank', s: 4, lo: 5, hi: 8, w: 80, inc: 2.5, rest: 150, kind: 'w', main: 1,
+      { id: 'bank', n: 'Bankdrücken Langhantel Flachbank', s: 4, lo: 5, hi: 8, w: 80, inc: 2.5, rest: 120, kind: 'w', main: 1,
         home: { n: 'Liegestütze an Griffen, Füße erhöht', kind: 'bw', lo: 8, hi: 20 } },
-      { id: 'schraeg', n: 'Schrägbankdrücken Kurzhanteln (30°)', s: 3, lo: 8, hi: 12, w: 22.5, inc: 2.5, rest: 120, kind: 'w',
+      { id: 'schraeg', n: 'Schrägbankdrücken Kurzhanteln (30°)', s: 3, lo: 8, hi: 12, w: 22.5, inc: 2.5, rest: 90, kind: 'w',
         home: { n: 'Bodendrücken mit 10-kg-Kurzhantel (einarmig) oder Liegestütze eng', kind: 'bw', lo: 10, hi: 20 } },
-      { id: 'arnold', n: 'Arnold Press sitzend', s: 3, lo: 8, hi: 12, w: 10, inc: 2, rest: 90, kind: 'w',
+      { id: 'arnold', n: 'Arnold Press sitzend', s: 3, lo: 8, hi: 12, w: 10, inc: 2, rest: 75, kind: 'w',
         home: { n: 'Arnold Press einarmig, 10-kg-Kurzhantel', kind: 'bw', lo: 8, hi: 15 } },
-      { id: 'seiten', n: 'Seitenheben sitzend mit Kurzhanteln', s: 4, lo: 8, hi: 15, w: 7.5, inc: 1, rest: 60, kind: 'w',
+      { id: 'seiten', n: 'Seitenheben sitzend mit Kurzhanteln', s: 4, lo: 8, hi: 15, w: 7.5, inc: 1, rest: 45, kind: 'w',
         tip: 'Langsam ablassen (3 Sek.), Ellbogen führt, nicht schwingen. Variante: einarmig am Kabelzug, Start vor der gegenüberliegenden Hüfte (Cross-Body). So hat der seitliche Delta auch in der Dehnung Spannung.',
         home: { n: 'Seitenheben mit Teraband', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'crunch', n: 'Crunches Negativbank', s: 3, lo: 15, hi: 25, w: 0, inc: 0, rest: 60, kind: 'bw',
+      { id: 'crunch', n: 'Crunches Negativbank', s: 3, lo: 15, hi: 25, w: 0, inc: 0, rest: 40, kind: 'bw',
         home: { n: 'Crunches auf der Matte, langsam', kind: 'bw', lo: 15, hi: 25 } },
-      { id: 'beinheb', n: 'Beinheben am Gerät', s: 3, lo: 12, hi: 20, w: 0, inc: 0, rest: 60, kind: 'bw',
+      { id: 'beinheb', n: 'Beinheben am Gerät', s: 3, lo: 12, hi: 20, w: 0, inc: 0, rest: 40, kind: 'bw',
         home: { n: 'Hängendes Knieheben in den Bauchschlaufen', kind: 'bw', lo: 8, hi: 15 } },
-      { id: 'pushdown', n: 'Trizepsdrücken am Kabelzug mit Seil', s: 3, lo: 10, hi: 15, w: 11.3, inc: 1.25, rest: 60, kind: 'w',
+      { id: 'pushdown', n: 'Trizepsdrücken am Kabelzug mit Seil', s: 3, lo: 10, hi: 15, w: 11.3, inc: 1.25, rest: 45, kind: 'w',
         home: { n: 'Trizepsstrecken mit Teraband über Kopf', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'latengP', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 90, kind: 'w',
+      { id: 'latengP', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 60, kind: 'w',
         home: { n: 'Ringrudern an den Deckengriffen', kind: 'bw', lo: 8, hi: 15 } }
     ],
     stretch: [['Brust-Dehnung gegen die Wand', '2 × 45 Sek.'], ['Dehnung für Brust und Rücken', '60 Sek.'], ['Schulterdehnung', '2 × 30 Sek.'], ['Dehnung des seitlichen Nackens', '2 × 20 Sek.']]
@@ -63,22 +63,22 @@ FIT.SESSIONS = {
   pull: {
     name: 'Pull', sub: 'Rücken · Bizeps · hintere Schulter', color: '#5ab0ff',
     ex: [
-      { id: 'klimm', n: 'Klimmzüge mit breitem Obergriff', s: 4, lo: 4, hi: 8, w: 0, inc: 0, rest: 150, kind: 'bw', main: 1,
+      { id: 'klimm', n: 'Klimmzüge mit breitem Obergriff', s: 4, lo: 4, hi: 8, w: 0, inc: 0, rest: 105, kind: 'bw', main: 1,
         tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht.',
         home: { n: 'Klimmzüge an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
-      { id: 'dips', n: 'Barrenstütze (Dips)', s: 3, lo: 8, hi: 12, w: 0, inc: 0, rest: 120, kind: 'bw',
+      { id: 'dips', n: 'Barrenstütze (Dips)', s: 3, lo: 8, hi: 12, w: 0, inc: 0, rest: 75, kind: 'bw',
         home: { n: 'Dips in den Schlaufen', kind: 'bw', lo: 6, hi: 12 } },
-      { id: 'latbreit', n: 'Latzug mit breitem Obergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 90, kind: 'w', main: 1,
+      { id: 'latbreit', n: 'Latzug mit breitem Obergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 75, kind: 'w', main: 1,
         home: { n: 'Latzug mit Teraband (Band oben fixiert)', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'rudern', n: 'Kabelrudern sitzend, breiter Parallelgriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 90, kind: 'w', main: 1,
+      { id: 'rudern', n: 'Kabelrudern sitzend, breiter Parallelgriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 75, kind: 'w', main: 1,
         home: { n: 'Kettlebell-Rudern einarmig, 16 kg', kind: 'bw', lo: 10, hi: 15 } },
-      { id: 'face', n: 'Face Pulls am Seilzug stehend', s: 3, lo: 12, hi: 20, w: 32, inc: 2.5, rest: 60, kind: 'w',
+      { id: 'face', n: 'Face Pulls am Seilzug stehend', s: 3, lo: 12, hi: 20, w: 32, inc: 2.5, rest: 45, kind: 'w',
         home: { n: 'Face Pulls mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
-      { id: 'latmasch', n: 'Universal Lat-Pulldown Maschine', s: 3, lo: 8, hi: 12, w: 60, inc: 2.5, rest: 90, kind: 'w',
+      { id: 'latmasch', n: 'Universal Lat-Pulldown Maschine', s: 3, lo: 8, hi: 12, w: 60, inc: 2.5, rest: 60, kind: 'w',
         home: { n: 'Ringrudern, Füße weiter vorne', kind: 'bw', lo: 8, hi: 15 } },
-      { id: 'kreuz', n: 'Kabelzug über Kreuz stehend', s: 3, lo: 12, hi: 20, w: 12.5, inc: 1.25, rest: 60, kind: 'w',
+      { id: 'kreuz', n: 'Kabelzug über Kreuz stehend', s: 3, lo: 12, hi: 20, w: 12.5, inc: 1.25, rest: 45, kind: 'w',
         home: { n: 'Flys mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
-      { id: 'latengL', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 90, kind: 'w',
+      { id: 'latengL', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 60, kind: 'w',
         home: { n: 'Bizepscurls mit Curlstange', kind: 'bw', lo: 10, hi: 15 } }
     ],
     stretch: [['Dead Hang an der Klimmzugstange (Griffkraft, entlastet die Wirbelsäule)', '2 × 30–45 Sek.'], ['Dehnung des breiten Rückenmuskels', '45 Sek.'], ['Brust-Dehnung gegen die Wand', '30 Sek.'], ['Schulterdehnung', '15 Sek.'], ['Dehnung für Brust und Rücken', '45 Sek.'], ['Dehnung des seitlichen Nackens', '20 Sek.']]
@@ -86,20 +86,20 @@ FIT.SESSIONS = {
   legs: {
     name: 'Beine', sub: 'Oberschenkel · Po · Waden', color: '#9be15d',
     ex: [
-      { id: 'goblet', n: 'Goblet-Kniebeuge', s: 3, lo: 10, hi: 15, w: 25, inc: 2.5, rest: 90, kind: 'w',
+      { id: 'goblet', n: 'Goblet-Kniebeuge', s: 3, lo: 10, hi: 15, w: 25, inc: 2.5, rest: 75, kind: 'w',
         home: { n: 'Goblet-Kniebeuge mit 16-kg-Kettlebell, 3 Sek. runter', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'lunges', n: 'Gehende Ausfallschritte mit Gewichten', s: 3, lo: 16, hi: 24, w: 20, inc: 2.5, rest: 90, kind: 'w',
+      { id: 'lunges', n: 'Gehende Ausfallschritte mit Gewichten', s: 3, lo: 16, hi: 24, w: 20, inc: 2.5, rest: 75, kind: 'w',
         tip: 'Wiederholungen = Schritte gesamt.',
         home: { n: 'Ausfallschritte mit Kettlebell', kind: 'bw', lo: 16, hi: 24 } },
-      { id: 'beuger', n: 'Beinbeuger Maschine sitzend', s: 3, lo: 10, hi: 15, w: 45, inc: 2.5, rest: 75, kind: 'w',
+      { id: 'beuger', n: 'Beinbeuger Maschine sitzend', s: 3, lo: 10, hi: 15, w: 45, inc: 2.5, rest: 60, kind: 'w',
         home: { n: 'Einbeiniges Kreuzheben mit Kettlebell', kind: 'bw', lo: 8, hi: 12 } },
-      { id: 'waden', n: 'Senkrechtes Wadenheben Maschine', s: 3, lo: 15, hi: 25, w: 79, inc: 5, rest: 60, kind: 'w',
+      { id: 'waden', n: 'Senkrechtes Wadenheben Maschine', s: 3, lo: 15, hi: 25, w: 79, inc: 5, rest: 45, kind: 'w',
         home: { n: 'Wadenheben einbeinig an der Stufe, mit Kurzhantel', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'hack', n: 'Hackenschmidt-Kniebeuge, breiter Stand', s: 3, lo: 8, hi: 12, w: 100, inc: 5, rest: 150, kind: 'w', main: 1,
+      { id: 'hack', n: 'Hackenschmidt-Kniebeuge, breiter Stand', s: 3, lo: 8, hi: 12, w: 100, inc: 5, rest: 120, kind: 'w', main: 1,
         home: { n: 'Bulgarische Kniebeuge mit Kurzhantel', kind: 'bw', lo: 8, hi: 12 } },
-      { id: 'strecker', n: 'Beinstrecker Maschine', s: 3, lo: 10, hi: 15, w: 52, inc: 2.5, rest: 60, kind: 'w',
+      { id: 'strecker', n: 'Beinstrecker Maschine', s: 3, lo: 10, hi: 15, w: 52, inc: 2.5, rest: 45, kind: 'w',
         home: { n: 'Wandsitzen', kind: 't', lo: 40, hi: 75 } },
-      { id: 'rdl', n: 'Rumänisches Kreuzheben (Vorschlag)', s: 3, lo: 8, hi: 12, w: 50, inc: 2.5, rest: 120, kind: 'w', opt: 1,
+      { id: 'rdl', n: 'Rumänisches Kreuzheben (Vorschlag)', s: 3, lo: 8, hi: 12, w: 50, inc: 2.5, rest: 90, kind: 'w', opt: 1,
         tip: 'Neu von mir: Bisher fehlt eine Übung für die hintere Kette. Hilft auch beim Laufen. Startgewicht bewusst leicht. Im Bearbeiten-Modus entfernbar.',
         home: { n: 'Kettlebell-Swings', kind: 'bw', lo: 15, hi: 25 } }
     ],
@@ -107,11 +107,13 @@ FIT.SESSIONS = {
   }
 };
 FIT.ROTATION = ['push', 'pull', 'legs'];
+FIT.REST_V = 2; // Pausenzeiten-Version: bei Änderung werden gespeicherte Pausen aktualisiert
+FIT.REST = {"bank": 120, "schraeg": 90, "arnold": 75, "seiten": 45, "crunch": 40, "beinheb": 40, "pushdown": 45, "latengP": 60, "klimm": 105, "dips": 75, "latbreit": 75, "rudern": 75, "face": 45, "latmasch": 60, "kreuz": 45, "latengL": 60, "goblet": 75, "lunges": 75, "beuger": 60, "waden": 45, "hack": 120, "strecker": 45, "rdl": 90};
 
 /* Mittagspause daheim: 20–25 Min. Kettlebell-Zirkel, abwechselnd A/B/C.
    Wegen des Hustens: Tempo so, dass du überwiegend durch die Nase atmen kannst. */
 FIT.HOME = [
-  { id: 'A', name: 'Zirkel A · Ganzkörper', rounds: 4, note: 'Ohne Pause durch die Liste, dann 90 Sek. Pause.',
+  { id: 'A', name: 'Zirkel A · Ganzkörper', rounds: 4, note: 'Ohne Pause durch die Liste, dann 60 Sek. Pause.',
     items: ['12 Kettlebell-Swings (16 kg)', '8 Goblet-Kniebeugen', '10 Liegestütze an Griffen', '10 Ringrudern', '30 Sek. Unterarmstütz'] },
   { id: 'B', name: 'Zirkel B · Oberkörper & Bauch', rounds: 4, note: 'Jede Übung 40 Sek., 20 Sek. Pause.',
     items: ['30 Sek. Dead Hang an den Griffen', 'Klimmzüge an den Griffen (oder negativ)', 'Dips in den Schlaufen', 'Curls mit der Curlstange', 'Hängendes Knieheben', 'Face Pulls mit Teraband'] },
@@ -147,6 +149,12 @@ FIT.FOODS = [
   { id: 'kaffee', n: 'Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Basis, zählt nie als Ausnahme. Am besten erst NACH dem Frühstück, nicht nüchtern (so bleibt Schwummrigkeit und Hitze aus), und nur bis 12 Uhr.' },
   { id: 'kaffee2', n: 'Zweiter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba' },
   { id: 'decaf', n: 'Entkoffeinierter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Gute Wahl für den Nachmittag: gleiches Ritual, kein Koffein.' },
+  { id: 'porridge', n: 'Porridge mit Beeren und Whey', k: 480, p: 35, c: 'fr', star: 1 },
+  { id: 'ruehrei', n: 'Rührei aus 3 Eiern mit Sauerteigbrot', k: 430, p: 25, c: 'fr' },
+  { id: 'skyrbowl', n: 'Skyr-Bowl mit Müsli und Obst', k: 400, p: 30, c: 'fr', star: 1 },
+  { id: 'bircher', n: 'Bircher-Müsli', k: 420, p: 14, c: 'fr' },
+  { id: 'breze', n: 'Butterbreze', k: 290, p: 7, c: 'fr' },
+  { id: 'semmelK', n: 'Semmel mit Käse', k: 330, p: 14, c: 'fr' },
   { id: 'muesli', n: 'Müsli: Hafer, Mandelmilch, Leinsamen/Chia, ½ Apfel', k: 340, p: 11, c: 'fr' },
   { id: 'muesliB', n: 'Müsli wie immer + Banane', k: 430, p: 12, c: 'fr' },
   { id: 'muesliP', n: 'Eiweiß-Müsli: wie immer + 150 g Skyr oder 1 Messlöffel Whey', k: 450, p: 33, c: 'fr', star: 1,
@@ -160,6 +168,15 @@ FIT.FOODS = [
   { id: 'brotHummus', n: '2 Scheiben Sauerteigbrot mit Hummus', k: 410, p: 13, c: 'mi' },
   { id: 'reste', n: 'Reste vom Abendessen (halbe Portion)', k: 330, p: 16, c: 'mi' },
   { id: 'auswaerts', n: 'Essen gehen / Kantine (Schätzung)', k: 850, p: 35, c: 'mi' },
+  { id: 'kantineV', n: 'Kantine vegetarisch', k: 750, p: 25, c: 'mi' },
+  { id: 'salatbowl', n: 'Salat-Bowl mit Feta und Kichererbsen', k: 520, p: 22, c: 'mi' },
+  { id: 'suppeBrot', n: 'Suppe mit Brot', k: 450, p: 15, c: 'mi' },
+  { id: 'falafel', n: 'Falafel-Dürüm / Döner vegetarisch', k: 700, p: 22, c: 'mi' },
+  { id: 'doener', n: 'Döner mit Hähnchen', k: 650, p: 35, c: 'mi' },
+  { id: 'sushi', n: 'Sushi (8–10 Stück)', k: 450, p: 18, c: 'mi' },
+  { id: 'pesto', n: 'Pasta mit Pesto', k: 650, p: 20, c: 'mi' },
+  { id: 'burrito', n: 'Burrito / Bowl beim Mexikaner', k: 750, p: 30, c: 'mi' },
+  { id: 'asiabowl', n: 'Bowl oder Curry beim Asiaten', k: 700, p: 28, c: 'mi' },
   { id: 'whey', n: 'Whey-Shake (Rühls Bestes, 30 g in Wasser)', k: 115, p: 23, c: 'pr' },
   { id: 'iso', n: 'Iso Clear (Rühls Bestes, 25 g)', k: 90, p: 21, c: 'pr', note: 'Süß und frisch: gut gegen Lust auf Süßes.' },
   { id: 'skyr', n: 'Skyr 250 g mit Beeren', k: 210, p: 27, c: 'pr' },
@@ -168,13 +185,25 @@ FIT.FOODS = [
   { id: 'pudding', n: 'Protein-Pudding', k: 150, p: 20, c: 'pr' },
   { id: 'eier', n: '2 gekochte Eier', k: 155, p: 13, c: 'pr' },
   { id: 'edamame', n: 'Edamame 150 g', k: 180, p: 17, c: 'pr' },
+  { id: 'protbar', n: 'Proteinriegel', k: 200, p: 20, c: 'sn' },
+  { id: 'reiswaffel', n: 'Reiswaffeln mit Erdnussbutter', k: 200, p: 7, c: 'sn' },
+  { id: 'studfutter', n: 'Studentenfutter (Handvoll)', k: 180, p: 5, c: 'sn' },
   { id: 'apfel', n: 'Apfel', k: 80, p: 0, c: 'sn' },
   { id: 'banane', n: 'Banane', k: 100, p: 1, c: 'sn' },
   { id: 'nuesse', n: 'Handvoll Nüsse (30 g)', k: 185, p: 6, c: 'sn' },
   { id: 'kaese', n: 'Käse zwischendurch (40 g)', k: 150, p: 10, c: 'sn' },
   { id: 'gemuese', n: 'Gemüsesticks mit Hummus', k: 150, p: 5, c: 'sn' },
+  { id: 'ramen', n: 'Ramen', k: 650, p: 25, c: 'ab' },
+  { id: 'inder', n: 'Curry mit Reis beim Inder', k: 850, p: 30, c: 'ab' },
+  { id: 'spaetzle', n: 'Käsespätzle', k: 850, p: 30, c: 'ab' },
+  { id: 'flamm', n: 'Flammkuchen', k: 650, p: 20, c: 'ab' },
+  { id: 'spagTom', n: 'Spaghetti mit Tomatensauce und Parmesan', k: 650, p: 22, c: 'ab' },
+  { id: 'ofenFeta', n: 'Ofengemüse mit Feta', k: 550, p: 22, c: 'ab' },
+  { id: 'pfanneEi', n: 'Gemüsepfanne mit Reis und Spiegelei', k: 600, p: 25, c: 'ab' },
   { id: 'abendV', n: 'Vegetarisches Abendessen (Schätzung)', k: 650, p: 25, c: 'ab' },
   { id: 'abendF', n: 'Abendessen mit Fleisch (Schätzung)', k: 750, p: 40, c: 'ab' },
+  { id: 'burger', n: 'Burger mit Pommes', k: 1000, p: 35, c: 'ge', g: 1 },
+  { id: 'limo', n: 'Cola / Limo 0,33 l', k: 140, p: 0, c: 'ge', g: 1 },
   { id: 'schoki2', n: 'Schokolade, 2–3 Rippen', k: 140, p: 2, c: 'ge', g: 1 },
   { id: 'schokiH', n: 'Schokolade, halbe Tafel', k: 270, p: 4, c: 'ge', g: 1 },
   { id: 'nutella', n: 'Nutellabrot', k: 260, p: 5, c: 'ge', g: 1 },
@@ -187,6 +216,14 @@ FIT.FOODS = [
   { id: 'wein', n: 'Glas Wein', k: 125, p: 0, c: 'ge', g: 1, alc: 1 },
   { id: 'gluehwein', n: 'Glühwein', k: 230, p: 0, c: 'ge', g: 1, alc: 1 },
   { id: 'pizza', n: 'Pizza bestellt (ganze)', k: 950, p: 38, c: 'ge', g: 1 }
+];
+
+/* Baukasten: Gericht aus Bausteinen zusammenstellen (je 1 Portion). */
+FIT.BUILDER = [
+  { id: 'base', t: 'Basis', items: [['Reis (60 g roh)', 215, 4], ['Vollkornnudeln (80 g)', 280, 11], ['Kartoffeln (300 g)', 230, 6], ['Sauerteigbrot (2 Scheiben)', 240, 8], ['Vollkorn-Wrap', 190, 6], ['Quinoa (60 g)', 220, 8], ['Couscous / Bulgur (60 g)', 210, 7], ['Gnocchi (250 g)', 380, 10], ['Haferflocken (60 g)', 225, 8]] },
+  { id: 'prot', t: 'Eiweiß', items: [['Tofu (200 g)', 250, 30], ['Tempeh (150 g)', 290, 30], ['3 Eier', 230, 20], ['Linsen (60 g roh)', 210, 15], ['Kichererbsen (½ Dose)', 180, 10], ['Soja-Hack (50 g)', 170, 25], ['Lachs (150 g)', 300, 30], ['Kabeljau (150 g)', 120, 27], ['Hähnchen (150 g)', 165, 35], ['Halloumi (100 g)', 320, 22], ['Feta (50 g)', 135, 8], ['Hüttenkäse (200 g)', 200, 24], ['Skyr (150 g)', 95, 16], ['Edamame (150 g)', 180, 17], ['Mozzarella light (125 g)', 200, 25]] },
+  { id: 'veg', t: 'Gemüse', items: [['Brokkoli', 50, 4], ['Paprika & Zucchini', 50, 2], ['Spinat', 30, 3], ['Salat & Gurke', 25, 1], ['Tomaten', 30, 1], ['Pilze', 30, 4], ['Ofengemüse-Mix', 90, 3], ['Erbsen (100 g)', 80, 5]] },
+  { id: 'extra', t: 'Soße & Extras', items: [['Olivenöl (1 EL)', 90, 0], ['Tomatensauce', 70, 2], ['Pesto (1 EL)', 80, 1], ['Erdnusssauce', 140, 5], ['Joghurt-Kräuter-Dip', 70, 6], ['Hummus (50 g)', 140, 4], ['Parmesan (20 g)', 80, 7], ['Sojasauce', 10, 1], ['Kokosmilch light (100 ml)', 75, 1], ['Nüsse/Kerne (20 g)', 120, 4], ['Avocado (½)', 160, 2]] }
 ];
 
 /* Eiweißreiche Abendessen, überwiegend vegetarisch, 1 Portion. Für zwei kochen = Mengen verdoppeln. */

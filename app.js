@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.8';
+const VERSION = '2026-12-14.10';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,6 +47,8 @@ function load(o) {
     for (const [k, v] of Object.entries(FIT.SESSIONS)) S.sess[k] = v.ex.map(e => JSON.parse(JSON.stringify(e)));
   }
   for (const k of FIT.ROTATION) for (const e of S.sess[k]) initProg(e);
+  if ((S.restV || 1) < (FIT.REST_V || 1)) { for (const k of FIT.ROTATION) for (const e of S.sess[k]) if (FIT.REST[e.id]) e.rest = FIT.REST[e.id]; S.restV = FIT.REST_V; }
+  if (!Array.isArray(S.shopX)) S.shopX = [];
 }
 function initProg(e) {
   if (S.prog[e.id]) return;
@@ -131,7 +133,7 @@ function weekFood(d) {
   return { budget, g, tot, quote: tot ? 1 - g / tot : null, protDays, logged };
 }
 function addFood(d, f, x = 1) {
-  (S.food[d] = S.food[d] || []).push({ id: f.id, n: f.n, k: f.k, p: f.p, g: f.g ? 1 : 0, x, t: Date.now() });
+  (S.food[d] = S.food[d] || []).push({ id: f.id, n: f.n, k: f.k, p: f.p, g: f.g ? 1 : 0, x, t: Date.now(), ...(f.bk ? { c: f.c } : {}) });
   S.fav[f.id] = (S.fav[f.id] || 0) + 1;
   save();
 }
@@ -141,7 +143,7 @@ const GAP_SNACKS = ['skyr', 'quark', 'huett', 'whey', 'iso', 'pudding', 'eier', 
 function proteinGap(d) {
   const t = dayTot(d), gap = Math.round(S.set.protein - t.p), left = kcalTarget(d) - t.k;
   if (gap < 10) return null;
-  const hadDinner = dayFood(d).some(f => { const x = foodById(f.id); return x && x.c === 'ab'; });
+  const hadDinner = dayFood(d).some(f => { const x = foodById(f.id); return f.c === 'ab' || (x && x.c === 'ab'); });
   const planned = (S.mplan[monday(d)] || {}).r || [];
   const dinners = hadDinner ? [] : FIT.RECIPES.map(r => ({ ...r, c: 'ab' }));
   const snacks = GAP_SNACKS.map(foodById).filter(Boolean).filter(f => !(S.intol || {})[f.id]);
@@ -162,7 +164,7 @@ function proteinGap(d) {
 }
 function gapHTML(d) {
   const g = proteinGap(d); if (!g) return '';
-  return `<div class="banner" style="margin:10px 0 0"><b>Dir fehlen heute noch ${g.gap} g Eiweiß.</b> ${g.hadDinner ? 'Ein Snack reicht:' : 'Passende Kombis fürs Abendessen:'}
+  return `<div class="banner" style="margin:10px 0 0"><b>Dir fehlen heute noch ${g.gap} g Eiweiß.</b> ${g.hadDinner ? 'Mit einem Snack aufholen:' : 'Passende Kombis fürs Abendessen:'}
   ${g.sug.map(s => `<div class="row sb" style="margin-top:8px;flex-wrap:nowrap"><span style="font-size:14px">${s.c.map(x => esc(x.n.split(':')[0])).join(' + ')} <span class="tiny">· +${s.p} g · ${kc(s.k)} kcal${s.p < g.gap - 10 ? ` · danach fehlen noch ${g.gap - s.p} g` : ''}</span></span><button class="btn sm" data-gapadd="${s.c.map(x => x.id).join(',')}" style="flex:none">Eintragen</button></div>`).join('')}</div>`;
 }
 
@@ -585,7 +587,7 @@ function renderPlayer() {
   $('#player').innerHTML = `<div class="top"><div class="wrap"><div><div class="tiny">${doneSets}/${allSets} Sätze${c.deload ? ' · Entlastung' : ''}</div><h2>${esc(c.name)}</h2></div><button class="btn ghost sm" id="plMin">Minimieren</button></div></div>
   <div class="wrap">
   ${c.ex.map((e, i) => { const fin = e.sets.every(s => s.ok); return `<div class="exc ${fin ? 'donex' : ''}"><div class="row sb"><h3>${i + 1}. ${esc(e.n)}</h3>${fin ? '<span class="pill ok">✓</span>' : ''}</div>
-    <div class="tiny">Ziel: ${e.sets.length} × ${e.lo}–${e.hi}${e.kind === 't' ? ' Sek.' : ''}${e.last ? ' · Letztes Mal: ' + esc(e.last) : ''}</div>
+    <div class="tiny">Ziel: ${e.sets.length} × ${e.lo}–${e.hi}${e.kind === 't' ? ' Sek.' : ''} · Pause ${e.rest >= 60 ? Math.floor(e.rest / 60) + ':' + pad2(e.rest % 60) + ' Min.' : e.rest + ' Sek.'}${e.last ? ' · Letztes Mal: ' + esc(e.last) : ''}</div>
     ${e.note ? `<div class="tipx">${esc(e.note)}</div>` : ''}
     <button class="btn ghost sm" data-tech="${i}" style="margin-top:8px;min-height:34px">${e.showTech ? 'Technik ausblenden' : '▶ Technik ansehen'}</button>
     ${e.showTech ? techHTML(e.id, c.home, e.tip) : ''}
@@ -615,7 +617,7 @@ function playerClick(e) {
   if (b.dataset.ok) {
     const [i, j] = b.dataset.ok.split('|').map(Number), s = c.ex[i].sets[j];
     s.ok = s.ok ? 0 : 1; save(); renderPlayer();
-    if (s.ok) { const last = c.ex[i].sets.every(x => x.ok); startRest(last ? Math.min(90, c.ex[i].rest) : c.ex[i].rest, last ? 'Nächste Übung' : 'Nächster Satz'); }
+    if (s.ok) { const last = c.ex[i].sets.every(x => x.ok); startRest(last ? Math.min(60, c.ex[i].rest) : c.ex[i].rest, last ? 'Nächste Übung' : 'Nächster Satz'); }
   }
   if (b.dataset.tech) { const ex = c.ex[+b.dataset.tech]; ex.showTech = !ex.showTech; const y = window.scrollY, sc = $('#player').scrollTop; renderPlayer(); $('#player').scrollTop = sc; return; }
   if (b.dataset.addset) { const ex = c.ex[+b.dataset.addset], l = ex.sets[ex.sets.length - 1]; ex.sets.push({ w: l.w, r: l.r, ok: 0 }); save(); renderPlayer(); }
@@ -672,7 +674,7 @@ function tickRest() {
   if (left <= 0 && !rest.beeped) { rest.beeped = true; beep(); }
   if (left < -30) return stopRest();
   const a = Math.abs(left);
-  el.innerHTML = `<b>${left < 0 ? '+' : ''}${Math.floor(a / 60)}:${pad2(a % 60)}</b><div style="flex:1"><div style="font-weight:800">${left > 0 ? 'Pause' : 'Los geht\'s!'}</div><div class="tiny">${esc(rest.lbl)}</div></div><button class="btn ghost sm" data-rest="30">+30</button><button class="btn ghost sm" data-rest="0">Weiter</button>`;
+  el.innerHTML = `<b>${left < 0 ? '+' : ''}${Math.floor(a / 60)}:${pad2(a % 60)}</b><div style="flex:1"><div style="font-weight:800">${left > 0 ? 'Pause' : 'Los geht\'s!'}</div><div class="tiny">${esc(rest.lbl)}</div></div><button class="btn ghost sm" data-rest="-15" style="padding:0 10px">−15</button><button class="btn ghost sm" data-rest="15" style="padding:0 10px">+15</button><button class="btn ghost sm" data-rest="0">Weiter</button>`;
 }
 
 /* Lauf, Home-Zirkel, Anderes */
@@ -703,7 +705,7 @@ function homeSheet(id) {
   <div class="counter"><button id="hMinus" aria-label="Runde weniger">−</button><div style="text-align:center"><b id="hR">0</b><div class="tiny">von ${c.rounds} Runden</div></div><button id="hPlus" aria-label="Runde geschafft">+</button></div>
   <button class="btn" id="hSave">Fertig &amp; speichern</button>`);
   const upd = () => { $('#hR').textContent = r; };
-  $('#hPlus').onclick = () => { r++; upd(); if (r < c.rounds) startRest(c.id === 'A' ? 90 : 60, 'Nächste Runde'); };
+  $('#hPlus').onclick = () => { r++; upd(); if (r < c.rounds) startRest(c.id === 'A' ? 60 : 45, 'Nächste Runde'); };
   $('#hMinus').onclick = () => { r = Math.max(0, r - 1); upd(); };
   $('#hSave').onclick = () => { S.wo.push({ type: 'home', c: c.id, date: today(), rounds: r || c.rounds, dur: 22 }); S.homeIdx = (FIT.HOME.indexOf(c) + 1) % FIT.HOME.length; save(); stopRest(); closeSheet(); checkMs(); renderAll(); toast('Home-Zirkel gespeichert'); };
 }
@@ -748,6 +750,7 @@ function renderEssen() {
   $('#fDay').textContent = d === today() ? 'Heute' : d === addD(today(), -1) ? 'Gestern' : dLong(d);
   $('#fNext').disabled = d >= today();
   $('#fTotals').innerHTML = (fd ? `<div class="banner hot" style="margin:0">🎉 ${esc(fd)}: zählt nicht in die 90-%-Quote.</div>` : '') + bar('Eiweiß', t.p, S.set.protein, 'g') + bar(`Kalorien (${isTrainDay(d) ? 'Trainingstag' : 'Ruhetag'})`, t.k, kt, 'kcal') + (t.g ? `<div class="tiny">davon Genuss: ${kc(t.g)} kcal</div>` : '');
+  { const n = shopOpen(); $('#shopTop').innerHTML = `🛒 Einkaufsliste${n ? ` <span class="pill acc">${n}</span>` : ''}`; }
   $('#gapHost').innerHTML = d === today() && new Date().getHours() >= 15 ? gapHTML(d) : '';
   renderPlan();
   const L = dayFood(d);
@@ -789,17 +792,52 @@ function planPickSheet() {
   $('#planN').onclick = e => { const b = e.target.closest('button'); if (!b) return; P.n = +b.dataset.n; $$('#planN button').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); };
   $('#planOk').onclick = () => { P.r = $$('[data-pick]').filter(x => x.checked).map(x => x.dataset.pick); save(); closeSheet(); renderAll(); if (P.r.length) toast(`${P.r.length} Abendessen geplant`); };
 }
+function shopOpen() { const m = planWeek(), got = S.shop[m] || {}; return shopList(m).filter(i => !got[i.k]).length + S.shopX.filter(x => !x.d).length; }
 function shopSheet() {
   const m = planWeek(), items = shopList(m), got = S.shop[m] = S.shop[m] || {};
   const row = i => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-shopk="${esc(i.k)}" ${got[i.k] ? 'checked' : ''}><span style="${got[i.k] ? 'text-decoration:line-through;color:var(--mute)' : ''}">${esc(i.label)}</span></label>`;
   const main = items.filter(i => !i.pantry), pantry = items.filter(i => i.pantry);
-  openSheet(`<h2>Einkaufsliste</h2><p class="mute">Für ${(S.mplan[m] || {}).n === 1 ? '1 Person' : '2 Personen'}, Woche ab ${dShort(m)} Abgehaktes bleibt gespeichert.</p>
-  ${main.map(row).join('')}${pantry.length ? `<h3 style="margin-top:14px">Vorrat prüfen</h3>${pantry.map(row).join('')}` : ''}
+  const xrow = (x, i) => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-shopx="${i}" ${x.d ? 'checked' : ''}><span style="${x.d ? 'text-decoration:line-through;color:var(--mute)' : ''}">${esc(x.t)}</span></label>`;
+  openSheet(`<h2>🛒 Einkaufsliste</h2>
+  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="inp" id="shopNew" placeholder="Eigenen Posten hinzufügen" style="flex:1"><button class="btn sm" id="shopAdd">+</button></div>
+  ${S.shopX.map(xrow).join('')}
+  ${S.shopX.some(x => x.d) ? '<button class="btn ghost sm" id="shopClean" style="margin:4px 0 6px">Erledigte entfernen</button>' : ''}
+  ${items.length ? `<h3 style="margin-top:14px">Aus dem Wochenplan</h3><p class="tiny">Für ${(S.mplan[m] || {}).n === 1 ? '1 Person' : '2 Personen'}, Woche ab ${dShort(m)}</p>${main.map(row).join('')}${pantry.length ? `<h3 style="margin-top:14px">Vorrat prüfen</h3>${pantry.map(row).join('')}` : ''}` : '<p class="tiny" style="margin-top:12px">Wählst du im Wochenplan Abendessen aus, kommen die Zutaten automatisch dazu.</p>'}
   <button class="btn" id="shopShare" style="margin-top:12px">Liste teilen</button>`);
+  const addX = () => { const t = $('#shopNew').value.trim(); if (!t) return; S.shopX.push({ t, d: 0 }); save(); shopSheet(); renderAll(); setTimeout(() => $('#shopNew') && $('#shopNew').focus(), 50); };
+  $('#shopAdd').onclick = addX; $('#shopNew').onkeydown = e => { if (e.key === 'Enter') addX(); };
+  if ($('#shopClean')) $('#shopClean').onclick = () => { S.shopX = S.shopX.filter(x => !x.d); save(); shopSheet(); renderAll(); };
   $('#shopShare').onclick = async () => {
-    const txt = 'Einkaufsliste\n' + items.filter(i => !got[i.k]).map(i => '• ' + i.label).join('\n');
+    const txt = 'Einkaufsliste\n' + [...S.shopX.filter(x => !x.d).map(x => x.t), ...items.filter(i => !got[i.k]).map(i => i.label)].map(t => '• ' + t).join('\n');
     try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(txt); toast('Liste kopiert'); } catch (e) { toast('Teilen nicht möglich'); }
+  };
+}
+function builderSheet() {
+  const sel = new Set();
+  const draw = () => {
+    const items = FIT.BUILDER.flatMap(g => g.items.map((it, j) => ({ key: g.id + j, n: it[0], k: it[1], p: it[2], g: g.id })));
+    const chosen = items.filter(i => sel.has(i.key)), k = chosen.reduce((a, i) => a + i.k, 0), p = chosen.reduce((a, i) => a + i.p, 0);
+    $('#bdSum').innerHTML = chosen.length ? `<b>${kc(k)} kcal · ${p} g Eiweiß</b><div class="tiny">${chosen.map(i => esc(i.n.replace(/ \(.*\)$/, ''))).join(' + ')}</div>` : '<span class="tiny">Wähle Bausteine aus. Mehrfachauswahl ist erlaubt.</span>';
+    $('#bdGo').disabled = !chosen.length;
+    $$('[data-bk]').forEach(b => b.setAttribute('aria-pressed', sel.has(b.dataset.bk)));
+    return { chosen, k, p };
+  };
+  openSheet(`<h2>🧩 Baukasten</h2><p class="mute">Stell dein Gericht aus Bausteinen zusammen, je eine normale Portion.</p>
+  ${FIT.BUILDER.map(g => `<h3 style="margin-top:12px">${esc(g.t)}</h3><div class="seg" style="flex-wrap:wrap">${g.items.map((it, j) => `<button data-bk="${g.id + j}" aria-pressed="false">${esc(it[0])}<span class="tiny" style="margin-left:6px">${it[2]} g</span></button>`).join('')}</div>`).join('')}
+  <div class="banner" id="bdSum" style="position:sticky;bottom:0"></div>
+  <div class="two"><select class="inp" id="bdCat"><option value="ab">Abendessen</option><option value="mi">Mittag</option><option value="fr">Frühstück</option></select><input class="inp" id="bdName" placeholder="Name (freiwillig)"></div>
+  <label class="chk"><input type="checkbox" id="bdSave"><span>Als eigenes Gericht speichern (erscheint dann in der Kategorie)</span></label>
+  <button class="btn" id="bdGo" disabled>Eintragen</button>`);
+  $('.sheet').addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; sel.has(b.dataset.bk) ? sel.delete(b.dataset.bk) : sel.add(b.dataset.bk); draw(); });
+  $('#bdCat').value = new Date().getHours() < 11 ? 'fr' : new Date().getHours() < 16 ? 'mi' : 'ab';
+  draw();
+  $('#bdGo').onclick = () => {
+    const { chosen, k, p } = draw(); if (!chosen.length) return;
+    const n = $('#bdName').value.trim() || chosen.map(i => i.n.replace(/ \(.*\)$/, '')).join(' + ');
+    const f = { id: 'bk_' + Date.now().toString(36), n, k, p, c: $('#bdCat').value, bk: 1 };
+    if ($('#bdSave').checked) { const mf = { id: 'my_' + Date.now().toString(36), n, k, p, c: f.c, my: 1 }; S.myFoods.push(mf); addFood(fDate, mf); } else addFood(fDate, f);
+    closeSheet(); renderAll(); toast(`${n.length > 40 ? n.slice(0, 40) + '…' : n} eingetragen`);
   };
 }
 function foodEditSheet(i) {
@@ -1031,7 +1069,7 @@ document.addEventListener('click', e => {
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
-  if (ds.rest != null) { if (!rest) return; if (+ds.rest) rest.end = Math.max(rest.end, Date.now()) + 30000; else stopRest(); tickRest(); return; }
+  if (ds.rest != null) { if (!rest) return; const v = +ds.rest; if (v) { rest.end = Math.max(rest.end, Date.now()) + v * 1000; rest.beeped = rest.end <= Date.now(); } else stopRest(); tickRest(); return; }
   if (ds.start) return startSession(ds.start);
   if (ds.resume != null) return openPlayer();
   if (ds.run) return runSheet(ds.run);
@@ -1071,6 +1109,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.sup) { const d = today(); const day = S.day[d] = S.day[d] || {}; day.sup = { ...(day.sup || {}), [t.dataset.sup]: t.checked ? 1 : 0 }; save(); renderAll(); }
+  if (t.dataset.shopx) { const x = S.shopX[+t.dataset.shopx]; if (x) { x.d = t.checked ? 1 : 0; save(); t.nextElementSibling.style.cssText = t.checked ? 'text-decoration:line-through;color:var(--mute)' : ''; renderAll(); } return; }
   if (t.dataset.shopk) { const m = planWeek(); (S.shop[m] = S.shop[m] || {})[t.dataset.shopk] = t.checked ? 1 : 0; save(); t.nextElementSibling.style.cssText = t.checked ? 'text-decoration:line-through;color:var(--mute)' : ''; renderPlan(); return; }
   if (t.dataset.slev) { const d = today(); const e2 = S.sleep[d] = S.sleep[d] || {}; e2.ev = { ...(e2.ev || {}), [t.dataset.slev]: t.checked ? 1 : 0 }; save(); }
   if (t.dataset.supoff) { S.set.supOff[t.dataset.supoff] = t.checked ? 0 : 1; save(); renderAll(); }
@@ -1083,6 +1122,8 @@ $('#cravBtn').onclick = cravingSheet;
 $('#fPrev').onclick = () => { fDate = addD(fDate, -1); fToday = false; renderEssen(); };
 $('#fNext').onclick = () => { if (fDate < today()) { fDate = addD(fDate, 1); fToday = fDate === today(); renderEssen(); } };
 $('#fOwn').onclick = ownFoodSheet;
+$('#fBuild').onclick = builderSheet;
+$('#shopTop').onclick = shopSheet;
 $('#sSave').onclick = saveSettings;
 $('#sIntro').onclick = () => { location.hash = '#heute'; onboarding(0); };
 $('#festAdd').onclick = () => { const d = $('#festD').value, n = $('#festN').value.trim() || 'Ausnahmetag'; if (!d) return toast('Bitte ein Datum wählen'); S.fest[d] = n; save(); renderAll(); toast('Ausnahmetag eingetragen'); };

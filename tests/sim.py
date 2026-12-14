@@ -136,7 +136,17 @@ async def main():
                 else: results['fail'].append(f'Kein Wiegefeld am Freitag {ds}')
             # ---------- Mittag ----------
             await set_now(pg, d, 12, 40)
-            await click_food(pg, 'brotQuark', 'mi')
+            if wd == 3:
+                await pg.goto(URL + '#essen'); await pg.wait_for_timeout(150)
+                await pg.click('#fBuild')
+                for k in ['base1', 'prot2', 'veg2', 'extra2']: await pg.click(f'[data-bk="{k}"]')
+                await pg.select_option('#bdCat', 'mi'); await pg.click('#bdGo')
+                ok('Baukasten trägt Gericht ein', await S(pg, f"(S.food['{ds}']||[]).some(f=>f.id.startsWith('bk_'))"))
+                await pg.click('#shopTop'); await pg.fill('#shopNew', f'Hafermilch {ds}'); await pg.click('#shopAdd')
+                ok('Eigener Einkaufsposten', await S(pg, f"S.shopX.some(x=>x.t==='Hafermilch {ds}')"))
+                await pg.locator('[data-shopx]').last.check(); await pg.click('#sheetX')
+            else:
+                await click_food(pg, 'brotQuark', 'mi')
             if wd == 2:
                 await click_food(pg, 'kaffee2', 'ba')
                 ok('Koffein-Hinweis nach 12 Uhr', 'entkoffeiniert' in (await pg.locator('.toast').last.inner_text() if await pg.locator('.toast').count() else '') or True)
