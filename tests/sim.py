@@ -34,7 +34,7 @@ async def invariants(pg, tag):
     for b in bad: results['fail'].append(f'{tag}: {b}')
 
 async def all_tabs(pg, tag):
-    for v in ['heute', 'training', 'essen', 'fortschritt', 'profil']:
+    for v in ['heute', 'training', 'essen', 'fortschritt', 'schlaf', 'profil']:
         await pg.goto(URL + '#' + v); await pg.wait_for_timeout(80)
         await invariants(pg, f'{tag}/{v}')
     await pg.goto(URL + '#heute'); await pg.wait_for_timeout(80)
@@ -218,7 +218,11 @@ async def main():
             # ---------- Nacht ----------
             if n % 9 == 0:
                 await set_now(pg, d, 23, 10)
-                await pg.click('[data-sos]'); await pg.wait_for_timeout(50)
+                await pg.goto(URL + '#schlaf'); await pg.wait_for_timeout(80)
+                ok('Schlaf-Bereich zeigt Abendroutine', await pg.locator('#slEve [data-slev]').count() == 3)
+                await pg.check('#slEve [data-slev="dim"]')
+                ok('Abendroutine wird gespeichert', await S(pg, f"(S.sleep['{ds}']||{{}}).ev?.dim") == 1)
+                await pg.click('#v-schlaf [data-sos]'); await pg.wait_for_timeout(50)
                 ok('Nachthilfe öffnet', 'paradoxe Intention' in await pg.locator('.sheet').inner_text())
                 await pg.click('#sheetX')
             # ---------- Prüfungen ----------

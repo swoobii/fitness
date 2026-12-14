@@ -38,7 +38,7 @@ FIT.WEEK = [
    dann Gewicht + inc und wieder bei lo anfangen. w = dein bisheriges Arbeitsgewicht. */
 FIT.SESSIONS = {
   push: {
-    name: 'Push', sub: 'Brust · Schultern · Trizeps · Bauch', color: '#ff7a59',
+    name: 'Push', sub: 'Brust · Schultern · Trizeps · Bauch', color: 'var(--hot)',
     ex: [
       { id: 'bank', n: 'Bankdrücken Langhantel Flachbank', s: 4, lo: 5, hi: 8, w: 80, inc: 2.5, rest: 120, kind: 'w', main: 1,
         home: { n: 'Liegestütze an Griffen, Füße erhöht', kind: 'bw', lo: 8, hi: 20 } },
@@ -61,7 +61,7 @@ FIT.SESSIONS = {
     stretch: [['Brust-Dehnung gegen die Wand', '2 × 45 Sek.'], ['Dehnung für Brust und Rücken', '60 Sek.'], ['Schulterdehnung', '2 × 30 Sek.'], ['Dehnung des seitlichen Nackens', '2 × 20 Sek.']]
   },
   pull: {
-    name: 'Pull', sub: 'Rücken · Bizeps · hintere Schulter', color: '#5ab0ff',
+    name: 'Pull', sub: 'Rücken · Bizeps · hintere Schulter', color: 'var(--lav)',
     ex: [
       { id: 'klimm', n: 'Klimmzüge mit breitem Obergriff', s: 4, lo: 4, hi: 8, w: 0, inc: 0, rest: 105, kind: 'bw', main: 1,
         tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht.',
@@ -84,7 +84,7 @@ FIT.SESSIONS = {
     stretch: [['Dead Hang an der Klimmzugstange (Griffkraft, entlastet die Wirbelsäule)', '2 × 30–45 Sek.'], ['Dehnung des breiten Rückenmuskels', '45 Sek.'], ['Brust-Dehnung gegen die Wand', '30 Sek.'], ['Schulterdehnung', '15 Sek.'], ['Dehnung für Brust und Rücken', '45 Sek.'], ['Dehnung des seitlichen Nackens', '20 Sek.']]
   },
   legs: {
-    name: 'Beine', sub: 'Oberschenkel · Po · Waden', color: '#9be15d',
+    name: 'Beine', sub: 'Oberschenkel · Po · Waden', color: 'var(--acc)',
     ex: [
       { id: 'goblet', n: 'Goblet-Kniebeuge', s: 3, lo: 10, hi: 15, w: 25, inc: 2.5, rest: 75, kind: 'w',
         home: { n: 'Goblet-Kniebeuge mit 16-kg-Kettlebell, 3 Sek. runter', kind: 'bw', lo: 12, hi: 20 } },

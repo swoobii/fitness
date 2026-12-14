@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.16';
+const VERSION = '2026-12-14.17';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -337,13 +337,19 @@ function setHeader() {
   const d = today();
   $('#hDate').textContent = dLong(d);
   const w = weekNo(d);
-  $('#hSub').textContent = w >= 1 ? `Woche ${w} · ${phaseName(d)} · noch ${weeksLeft()} Wochen bis Sommer` : `Start am ${dShort(S.set.start)} · noch ${weeksLeft()} Wochen bis Sommer`;
-  const titles = { heute: 'Heute', training: 'Training', essen: 'Essen', fortschritt: 'Fortschritt', profil: 'Profil' };
+  const chips = [w >= 1 ? `Woche ${w} · ${phaseName(d)}` : `Start am ${dShort(S.set.start)}`, `Sommer in ${weeksLeft()} Wochen`];
+  $('#hSub').innerHTML = route === 'heute' ? chips.map(c => `<span class="pill">${esc(c)}</span>`).join('') : '';
+  const hr = new Date().getHours(), greet = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend';
+  const titles = { heute: greet, training: 'Training', essen: 'Essen', fortschritt: 'Fortschritt', schlaf: 'Schlaf', profil: 'Profil' };
   $('#hTitle').textContent = titles[route];
+  const mt = $('#mTheme'); if (mt) mt.content = S.set.theme === 'light' ? '#F5F4FA' : '#1A1D2B';
 }
-function ringSvg(f) {
-  const r = 52, c = 2 * Math.PI * r;
-  return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c * f} ${c}"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#5eead4"/></linearGradient></defs>`;
+/* Drei Tagesringe (außen → innen); rs = [{f, col, bg}] */
+function ringSvg(rs) {
+  return rs.map((x, i) => {
+    const r = 58 - i * 15, c = 2 * Math.PI * r, f = clamp(x.f || 0, 0, 1);
+    return `<circle cx="66" cy="66" r="${r}" fill="none" stroke="var(${x.bg})" stroke-width="12"/>` + (f > 0 ? `<circle cx="66" cy="66" r="${r}" fill="none" stroke="var(${x.col})" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.max(c * f, 0.1)} ${c}"/>` : '');
+  }).join('');
 }
 const SESS_ICO = { push: '🏋️', pull: '🧗', legs: '🦵', home: '🏠', run: '🏃', other: '⚡' };
 
@@ -385,10 +391,17 @@ function renderHeute() {
     const v = S.wt[d];
     items.push({ k: 'wt', ico: '⚖️', h: 'Wiegetag', done: v != null, p: v != null ? `${nf(v)} kg eingetragen.` : 'Morgens, nüchtern, nach der Toilette. Eine Zahl, kein Urteil.', act: v != null ? '' : `<div class="row"><input class="inp" id="wtIn" type="text" inputmode="decimal" autocomplete="off" placeholder="kg" style="flex:1"><button class="btn sm" id="wtSave">Speichern</button></div>` });
   }
-  const ringItems = items.filter(i => i.k !== 'wt');
-  const nDone = ringItems.filter(i => i.ring ?? i.done).length;
-  $('#ringSvg').innerHTML = ringSvg(nDone / ringItems.length);
-  $('#ringN').textContent = `${nDone}/${ringItems.length}`;
+  // Ringe: Bewegung · Eiweiß · Ergänzung (ohne Ergänzung: Wasser)
+  const supI = items.find(i => i.k === 'sup'), pMin = ev.pMin || S.set.protein;
+  let r3;
+  if (supI) { const tk = (S.day[d] && S.day[d].sup) || {}, rq = sl.filter(s => !s.optNow), n = rq.filter(s => tk[s.id]).length; r3 = { f: rq.length ? n / rq.length : 1, col: '--hot', bg: '--hot2', l: 'Ergänzung', v: `${n} <small>von ${rq.length}</small>` }; }
+  else { const wv = S.water[d] || 0, wg = waterGoal(d); r3 = { f: wv / wg, col: '--hot', bg: '--hot2', l: 'Wasser', v: `${nf(wv / 1000, 1)} <small>/ ${nf(wg / 1000, 1)} l</small>` }; }
+  const mv = items[0], rings = [
+    { f: mv.done ? 1 : 0, col: '--acc', bg: '--acc2', l: 'Bewegung', v: esc(p.kind === 'sick' ? 'Pause' : moved ? (wos.length > 1 ? wos.length + ' Einheiten' : woTitle(wos[0]).split(' ·')[0]) + ' ✓' : mv.done ? 'Erholung' : 'offen') },
+    { f: t.p / pMin, col: '--lav', bg: '--lav2', l: 'Eiweiß', v: `${kc(t.p)} <small>/ ${kc(pMin)} g</small>` }, r3];
+  $('#ringSvg').innerHTML = ringSvg(rings);
+  $('#ringSvg').setAttribute('aria-label', rings.map(r => r.l + ' ' + Math.round(clamp(r.f, 0, 1) * 100) + ' %').join(', '));
+  $('#ringLeg').innerHTML = rings.map(r => `<div><i style="background:var(${r.col})"></i><div><span>${r.l}</span><b>${r.v}</b></div></div>`).join('');
   const cur = items.find(i => !i.done);
   $('#nextLbl').textContent = cur ? 'Dein nächster Schritt' : 'Heute geschafft';
   $('#nextTitle').textContent = cur ? cur.h : 'Alles erledigt 🎉';
@@ -453,26 +466,40 @@ const waterGoal = d => (S.set.water || 2500) + (isTrainDay(d) ? 500 : 0);
 function renderWater() {
   const d = today(), v = S.water[d] || 0, g = waterGoal(d), f = v / g;
   $('#waterCard').innerHTML = `<div class="row sb"><h3>💧 Wasser</h3><span class="tiny">${nf(v / 1000, 2)} / ${nf(g / 1000, 1)} l</span></div>
-  <div class="bar" style="margin-top:10px"><i style="width:${clamp(f, 0, 1) * 100}%;background:linear-gradient(90deg,#3b82f6,#7dd3fc)"></i></div>
+  <div class="bar sky" style="margin-top:10px"><i style="width:${clamp(f, 0, 1) * 100}%"></i></div>
   <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost sm" data-water="250" style="flex:1">🥛 +250 ml</button><button class="btn ghost sm" data-water="500" style="flex:1">🍶 +500 ml</button><button class="x" data-water="-250" aria-label="250 ml zurücknehmen">−</button></div>
   <p class="tiny" style="margin-top:8px">${f >= 1 ? 'Ziel erreicht. Ab jetzt einfach nach Durst trinken.' : isTrainDay(d) ? 'Trainingstag: +0,5 l eingeplant. Mit Kreatin ist genug Wasser besonders wichtig.' : 'Wasser und ungesüßter Tee zählen. Ein Glas zu jeder Mahlzeit macht schon viel aus.'}</p>`;
 }
 
 /* Schlaf (KVT-I-Bausteine): kein Messen, keine Punkte. Nur Routine und Hilfe in der Nacht. */
-function renderSleep() {
-  const el = $('#sleepCard'), d = today(), h = new Date().getHours(), sl = S.sleep[d], ev = (S.sleep[d] || {}).ev || {};
-  let body = '';
-  if (h >= 4 && h < 12 && !(sl && sl.q)) {
-    body = `<p class="mute">Kurz und grob, ohne Nachrechnen: Wie war die Nacht?</p>
+function sleepMorningQ(d) {
+  return `<p class="mute">Kurz und grob, ohne Nachrechnen: Wie war die Nacht?</p>
     <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><button class="btn ghost sm" data-slq="1">Zäh</button><button class="btn ghost sm" data-slq="2">Geht so</button><button class="btn ghost sm" data-slq="3">Gut</button></div>
     <p class="tiny" style="margin-top:10px">Egal wie sie war: Steh zu deiner festen Zeit auf (${esc(S.set.wake)}), auch nach einer zähen Nacht. Das ist der wichtigste Anker für die nächste.</p>`;
-  } else if (h >= 4 && h < 17) {
-    const msg = sl && sl.q === 1 ? 'Nach einer zähen Nacht: kein Mittagsschlaf über 20 Min., nicht früher ins Bett. Bewegung und Tageslicht helfen am meisten.' : 'Bewegung und Tageslicht tagsüber machen abends müde.';
-    body = `<p class="mute">${h >= FIT.SLEEP.caffeineCutoff ? '☕ Koffein-Grenze erreicht: ab jetzt entkoffeiniert.' : `☕ Koffein bis ${FIT.SLEEP.caffeineCutoff} Uhr.`} ${msg}</p>`;
-  } else {
-    body = `<p class="mute">Abendroutine, kein Pflichtprogramm:</p>` + FIT.SLEEP.evening.map(x => `<label class="chk"><input type="checkbox" data-slev="${x.id}" ${ev[x.id] ? 'checked' : ''}><span><b>${esc(x.t)}</b>${x.id === 'park' ? ` <button class="btn ghost sm" data-park style="min-height:30px;padding:0 10px;margin-left:4px">Öffnen</button>` : ''}<br><span class="tiny">${esc(x.s)}</span></span></label>`).join('');
+}
+const caffeineLine = h => h >= FIT.SLEEP.caffeineCutoff ? '☕ Koffein-Grenze erreicht: ab jetzt entkoffeiniert.' : `☕ Koffein bis ${FIT.SLEEP.caffeineCutoff} Uhr.`;
+function eveningList(ev) {
+  return FIT.SLEEP.evening.map(x => `<label class="chk"><input type="checkbox" data-slev="${x.id}" ${ev[x.id] ? 'checked' : ''}><span style="flex:1"><b>${esc(x.t)}</b><span class="tiny">${esc(x.s)}</span>${x.id === 'park' ? `<button class="btn ghost sm" data-park style="margin-top:8px">Gedanken-Zettel öffnen</button>` : ''}</span></label>`).join('');
+}
+/* Heute: nur kompakt (morgens die Frage zur Nacht), Details im Schlaf-Bereich */
+function renderSleep() {
+  const el = $('#sleepCard'), d = today(), h = new Date().getHours(), sl = S.sleep[d];
+  if (h >= 4 && h < 12 && !(sl && sl.q)) { el.innerHTML = `<div class="row sb"><h3>🌙 Schlaf</h3></div>${sleepMorningQ(d)}`; return; }
+  const txt = h >= 17 || h < 4 ? 'Abendroutine und Hilfe, falls du wach liegst' : caffeineLine(h);
+  el.innerHTML = `<div class="slmini"><div class="moon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div><div style="flex:1"><h3>Schlaf</h3><div class="tiny">${esc(txt)}</div></div><button class="btn ghost sm" data-go="schlaf">Öffnen</button></div>`;
+}
+/* Schlaf-Bereich (KVT-I-Bausteine): kein Messen, keine Punkte. */
+function renderSchlaf() {
+  const d = today(), h = new Date().getHours(), sl = S.sleep[d], ev = (sl || {}).ev || {};
+  let now;
+  if (h >= 4 && h < 12 && !(sl && sl.q)) now = `<h2>Heute Morgen</h2>${sleepMorningQ(d)}`;
+  else {
+    const msg = sl && sl.q === 1 && h < 17 ? 'Nach einer zähen Nacht: kein Mittagsschlaf über 20 Min., nicht früher ins Bett. Bewegung und Tageslicht helfen am meisten.' : 'Bewegung und Tageslicht tagsüber machen abends müde.';
+    now = `<h2>Tagsüber</h2><p class="mute">${caffeineLine(h)} ${msg}</p><p class="tiny" style="margin-top:8px">Feste Aufstehzeit: ${esc(S.set.wake)}, auch am Wochenende (±1 Std.).</p>`;
   }
-  el.innerHTML = `<div class="row sb"><h3>🌙 Schlaf</h3><button class="btn ghost sm" data-sos>Ich liege wach</button></div>${body}`;
+  $('#slNow').innerHTML = now;
+  $('#slEve').innerHTML = `<div class="row sb"><h2>Abendroutine</h2><span class="pill lav">kein Pflichtprogramm</span></div>${eveningList(ev)}`;
+  $('#slFacts').innerHTML = FIT.SLEEP.facts.map(f => `<li>${esc(f)}</li>`).join('');
 }
 function nightSheet() {
   const f = FIT.SLEEP.facts[Math.floor(Math.random() * FIT.SLEEP.facts.length)];
@@ -1180,12 +1207,13 @@ function onboarding(i = 0) {
 }
 
 /* ---------- Routing & Events ---------- */
-const VIEWS = ['heute', 'training', 'essen', 'fortschritt', 'profil'];
+const VIEWS = ['heute', 'training', 'essen', 'fortschritt', 'schlaf', 'profil'];
 function go() {
   const h = location.hash.slice(1); route = VIEWS.includes(h) ? h : 'heute';
   for (const v of VIEWS) $('#v-' + v).classList.toggle('hide', v !== route);
   $$('nav a').forEach(a => a.getAttribute('href') === '#' + route ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('#menuBtn').textContent = route === 'profil' ? 'Zurück' : 'Profil';
+  $('#menuBtn').innerHTML = route === 'profil' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  $('#menuBtn').setAttribute('aria-label', route === 'profil' ? 'Zurück' : 'Profil öffnen');
   window.scrollTo(0, 0); renderAll();
 }
 function safe(fn, host) {
@@ -1197,6 +1225,7 @@ function renderAll() {
   if (route === 'training') safe(renderTraining, '#sessList');
   if (route === 'essen') safe(renderEssen, '#fGrid');
   if (route === 'fortschritt') safe(renderFortschritt, '#wtCard');
+  if (route === 'schlaf') safe(renderSchlaf, '#slNow');
   if (route === 'profil') safe(renderProfil, '#pTop');
 }
 window.addEventListener('hashchange', go);
@@ -1218,7 +1247,7 @@ document.addEventListener('click', e => {
   if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
   if (ds.sos != null) return nightSheet();
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
-  if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderSleep(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
+  if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderAll(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
   if (ds.water) { const d = today(), was = S.water[d] || 0, g = waterGoal(d); S.water[d] = Math.max(0, was + +ds.water); save(); renderWater(); if (was < g && S.water[d] >= g) toast('💧 Wasserziel erreicht'); return; }
   if (ds.dayclose != null) { const d = ds.d || today(); const e2 = dayEval(d); S.day[d] = { ...(S.day[d] || {}), closed: 1 }; save(); renderAll(); toast(e2.ok ? '✓ Tag im Rahmen abgeschlossen' : 'Tag abgeschlossen'); return; }
   if (ds.dayopen != null) { const d = ds.d || today(); if (S.day[d]) delete S.day[d].closed; save(); return renderAll(); }
