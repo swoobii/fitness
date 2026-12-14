@@ -85,7 +85,13 @@ async def do_gym(pg, fail_ex=None, miss=False):
         ok('Technik-Animation läuft im Training', await pg.locator('#player svg[data-anim][data-on]').count() == 1)
         ok('Technik-Anleitung vorhanden', 'So geht' in await pg.locator('#player').inner_text())
         await pg.click('[data-tech="0"]')
+    if CUR.get('fxweek') != CUR.get('week'):
+        CUR['fxweek'] = CUR.get('week')
+        await pg.locator('#player [data-fx]').nth(1).click(); await pg.wait_for_timeout(60)
+        ok('„Danach“ antippen wechselt die Übung', await S(pg, 'S.cur.fi') == 2)
+        await pg.locator('#player [data-fx="0"]').click(); await pg.wait_for_timeout(60)
     for i, e in enumerate(cur['ex']):
+        if i == 1: ok('Nach letztem Satz springt der Fokus weiter', await S(pg, 'S.cur.fi') == 1) if CUR.get('fx2') != CUR.get('week') and not CUR.update(fx2=CUR.get('week')) else None
         for j, st in enumerate(e['sets']):
             reps = e['lo'] if (e['id'] == fail_ex) else (e['hi'] if not miss else max(e['lo'], e['hi'] - 2))
             f = pg.locator(f'[data-sr="{i}|{j}"]')
@@ -240,6 +246,13 @@ async def main():
         await pg.evaluate(f"localStorage.setItem('__now','{ts}')")
         await pg.click('[data-cat="ba"]'); await pg.click('[data-food="kaffee"]')
         ok('Nach Mitternacht trägt „Essen“ auf den neuen Tag ein', await S(pg, f"!!S.food['{nxt.isoformat()}']"))
+        await pg.goto(URL + '#essen'); await pg.wait_for_timeout(120)
+        ok('Mahlzeiten-Gruppe Frühstück (07:00)', 'Frühstück' in await pg.locator('#fLog').inner_text())
+        await pg.locator('#fLog [data-fedit]').first.click(); await pg.wait_for_timeout(100)
+        await pg.click('[data-fm="a"]'); await pg.click('#sheetX'); await pg.wait_for_timeout(120)
+        lt = await pg.locator('#fLog').inner_text()
+        ok('Mahlzeit lässt sich ändern', 'Abend' in lt and 'Frühstück' not in lt, lt[:80])
+        ok('Noch übrig angezeigt', 'Noch übrig' in await pg.locator('#fHero').inner_text())
         # ---------- Abschlussprüfungen ----------
         prog = await S(pg, 'S.prog')
         ok('Bankdrücken steigt über die Wochen', bank_w[-1][1] > bank_w[0][1], bank_w[:3] + bank_w[-2:])
