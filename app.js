@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.10';
+const VERSION = '2026-12-14.11';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -768,7 +768,7 @@ function renderEssen() {
   const wf = weekFood(d), gf = wf.budget ? wf.g / wf.budget : 0;
   const gl = []; const m = monday(d);
   for (let i = 0; i < 7; i++) { const x = addD(m, i); if (fest(x)) continue; for (const f of dayFood(x)) if (f.g) gl.push(`${WD[i]}: ${f.x !== 1 ? nf(f.x) + '× ' : ''}${f.n}`); }
-  $('#genussCard').innerHTML = `<h2>Genuss-Budget 🍫</h2><p class="mute">90/10: Bis zu 10 % deiner Wochenkalorien sind für Schokolade, Plätzchen, Kuchen bei Oma, ein Bier. Kaffee mit Hafermilch zählt nie dazu.</p>
+  $('#genussCard').innerHTML = `<h2>Genuss-Budget 🍫</h2><p class="mute">90/10: Bis zu 10 % deiner Wochenkalorien sind für Schokolade, Plätzchen, Kuchen bei Oma, ein Bier. Kaffee mit Oatly zählt nie dazu.</p>
   <div class="mini">${`<div><div class="lbl"><span>Diese Woche</span><span>${kc(wf.g)} / ${kc(wf.budget)} kcal</span></div><div class="bar hot ${gf > 1 ? 'over' : ''}"><i style="width:${clamp(gf, 0, 1) * 100}%"></i></div></div>`}</div>
   <p class="mute">${wf.quote == null ? 'Noch keine Einträge diese Woche.' : `Sinnvoll gegessen: ${Math.round(wf.quote * 100)} % ${wf.quote >= .9 ? '✓' : '(Ziel 90 %)'}`}</p>
   ${gl.length ? `<ul class="list">${gl.map(x => `<li class="tiny">${esc(x)}</li>`).join('')}</ul>` : ''}`;
@@ -976,7 +976,7 @@ function renderProfil() {
   $('#bkLast').textContent = S.bk ? `Letzte Sicherung: ${dLong(ymd(new Date(S.bk)))}` : 'Noch keine Sicherung gespeichert.';
   $('#infoTxt').innerHTML = `<p><b>Kalorien:</b> Grundumsatz nach Mifflin-St-Jeor ≈ 1.810 kcal, mit Bürojob und Training ≈ 2.600 kcal Erhaltung. Ziel: im Schnitt ca. 300 kcal darunter. Trainingstage (Studio, Lauf) ${kc(S.set.kcalTrain)} kcal, Ruhetage ${kc(S.set.kcalRest)} kcal. Bewegt sich der Trend 3 Wochen kaum, schlägt die App 100 kcal weniger vor.</p>
   <p><b>Eiweiß:</b> ${S.set.protein} g ≈ 1,8 g pro kg. Bei überwiegend vegetarischem Essen der wichtigste Hebel für Muskeln.</p>
-  <p><b>90/10:</b> Bis zu 10 % der Wochenkalorien sind Genuss. Festtage zählen nicht mit. Kaffee mit Hafermilch ist Basis, kein Genuss.</p>
+  <p><b>90/10:</b> Bis zu 10 % der Wochenkalorien sind Genuss. Festtage zählen nicht mit. Kaffee mit Oatly ist Basis, kein Genuss.</p>
   <p><b>Training:</b> Doppelte Progression. Schaffst du in allen Sätzen das obere Ende des Wiederholungsbereichs, steigt das Gewicht um eine Stufe. Bleibt eine Übung 3 Einheiten ohne Fortschritt, meldet die App ein Plateau und bietet einen Neustart mit 10 % weniger an. In den Wochen ${DELOAD.join(', ')} ist Entlastung.</p>
   <p><b>Gewicht:</b> 1× pro Woche wiegen, die App glättet die Werte zu einem Trend. Kreatin (${FIT.SUPPS[0].dose}) lagert in den ersten 3 Wochen 1–2 kg Wasser ein; Kalorien-Vorschläge kommen frühestens 5 Wochen nach dem Start.</p>
   <p><b>Nahrungsergänzung:</b> Kreatin, D3/K2 und Ashwagandha zum Frühstück (D3 abends kann den Schlaf stören), Omega-3 zum Abendessen. Magnesium je 1 Kapsel morgens und abends, Ashwagandha 1 Kapsel morgens, Omega-3 2 Kapseln zum Abendessen, D3/K2 an 5 Tagen pro Woche (Oktober bis März). Ashwagandha läuft in Zyklen (8 Wochen an, 3 Wochen Pause), nicht mit Alkohol.</p>
@@ -1032,7 +1032,7 @@ const ONB = [
   ['💪', 'Deine Fitness-App', 'Ziel bis Sommer: moderat Muskeln aufbauen, 3–4 kg Fett verlieren und fürs Laufen drin bleiben, damit nächstes Jahr ein Halbmarathon drin ist. Ohne Alles-oder-nichts.'],
   ['📅', 'Jeden Tag ein klarer Plan', 'Mo, Mi, Sa Studio (Push, Pull, Beine), Di ein kurzer Zirkel daheim, Fr ein lockerer Lauf. Fällt etwas aus, rutscht es einfach weiter. Nichts gilt als verpasst.'],
   ['🏋️', 'Training, das mitwächst', 'Die ersten 2 Wochen mit 90 % deiner alten Gewichte. Danach steigert die App automatisch, erkennt Plateaus und plant Entlastungswochen ein. Daheim? Schalter umlegen, schon passen die Übungen zu deiner Ausrüstung.'],
-  ['🥗', '90/10 statt Verbote', 'Mahlzeiten antippen, Eiweiß im Blick. 10 % der Wochenkalorien sind Genuss: Plätzchen, Nutellabrot, Omas Kuchen. Der Kaffee mit Hafermilch zählt nie dagegen. Festtage sind frei.'],
+  ['🥗', '90/10 statt Verbote', 'Mahlzeiten antippen, Eiweiß im Blick. 10 % der Wochenkalorien sind Genuss: Plätzchen, Nutellabrot, Omas Kuchen. Der Kaffee mit Oatly zählt nie dagegen. Festtage sind frei.'],
   ['⚖️', 'Fortschritt ohne Stress', 'Einmal pro Woche wiegen, die App zeigt den Trend und berücksichtigt das Kreatin. Kraft und Läufe werden automatisch erfasst. Sonntags gibt es einen Rückblick mit einem Fokus für die nächste Woche.']
 ];
 function onboarding(i = 0) {

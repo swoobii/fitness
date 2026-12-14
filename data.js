@@ -146,28 +146,30 @@ FIT.FOOD_CATS = [
   ['fav', 'Häufig'], ['fr', 'Frühstück'], ['mi', 'Mittag & Brot'], ['ab', 'Abendessen'], ['pr', 'Eiweiß'], ['sn', 'Snacks & Obst'], ['ge', 'Genuss'], ['ba', 'Getränke']
 ];
 FIT.FOODS = [
-  { id: 'kaffee', n: 'Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Basis, zählt nie als Ausnahme. Am besten erst NACH dem Frühstück, nicht nüchtern (so bleibt Schwummrigkeit und Hitze aus), und nur bis 12 Uhr.' },
-  { id: 'kaffee2', n: 'Zweiter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba' },
-  { id: 'decaf', n: 'Entkoffeinierter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Gute Wahl für den Nachmittag: gleiches Ritual, kein Koffein.' },
-  { id: 'porridge', n: 'Porridge mit Beeren und Whey', k: 480, p: 35, c: 'fr', star: 1 },
+  { id: 'kaffee', n: 'Kaffee mit Oatly Barista', k: 90, p: 1, c: 'ba', note: 'Basis, zählt nie als Ausnahme. Am besten erst NACH dem Frühstück, nicht nüchtern (so bleibt Schwummrigkeit und Hitze aus), und nur bis 12 Uhr.' },
+  { id: 'kaffee2', n: 'Zweiter Kaffee mit Oatly Barista', k: 90, p: 1, c: 'ba' },
+  { id: 'decaf', n: 'Entkoffeinierter Kaffee mit Oatly Barista', k: 90, p: 1, c: 'ba', note: 'Gute Wahl für den Nachmittag: gleiches Ritual, kein Koffein.' },
+  { id: 'porridge', n: 'Porridge mit Alpro Mandeldrink, Beeren und Whey', k: 420, p: 33, c: 'fr', star: 1 },
   { id: 'ruehrei', n: 'Rührei aus 3 Eiern mit Sauerteigbrot', k: 430, p: 25, c: 'fr' },
   { id: 'skyrbowl', n: 'Skyr-Bowl mit Müsli und Obst', k: 400, p: 30, c: 'fr', star: 1 },
   { id: 'bircher', n: 'Bircher-Müsli', k: 420, p: 14, c: 'fr' },
   { id: 'breze', n: 'Butterbreze', k: 290, p: 7, c: 'fr' },
   { id: 'semmelK', n: 'Semmel mit Käse', k: 330, p: 14, c: 'fr' },
-  { id: 'muesli', n: 'Müsli: Hafer, Mandelmilch, Leinsamen/Chia, ½ Apfel', k: 340, p: 11, c: 'fr' },
+  { id: 'muesli', n: 'Müsli: Hafer, Alpro Mandeldrink, Leinsamen/Chia, ½ Apfel', k: 340, p: 11, c: 'fr' },
   { id: 'muesliB', n: 'Müsli wie immer + Banane', k: 430, p: 12, c: 'fr' },
   { id: 'muesliP', n: 'Eiweiß-Müsli: wie immer + 150 g Skyr oder 1 Messlöffel Whey', k: 450, p: 33, c: 'fr', star: 1,
     note: 'Dein größter Hebel: +20 g Eiweiß, ohne etwas wegzulassen. Whey einfach in die Mandelmilch rühren.' },
   { id: 'overnight', n: 'Overnight Oats mit Skyr und Beeren', k: 420, p: 30, c: 'fr' },
   { id: 'brot1', n: '1 Scheibe Sauerteigbrot mit Butter', k: 190, p: 4, c: 'mi' },
   { id: 'brotKaese', n: '2 Scheiben Sauerteigbrot mit Käse', k: 460, p: 18, c: 'mi' },
+  { id: 'brotZiege', n: '2 Scheiben Sauerteigbrot mit Ziegenfrischkäse', k: 400, p: 15, c: 'mi', note: 'Mit Gurke, Tomate oder etwas Honig obendrauf. Für mehr Eiweiß: Hüttenkäse dazu oder ein Skyr hinterher.' },
   { id: 'brotHuett', n: '2 Scheiben Sauerteigbrot mit Hüttenkäse & Gemüse', k: 360, p: 21, c: 'mi', star: 1 },
   { id: 'brotQuark', n: '2 Scheiben Sauerteigbrot mit Kräuterquark & Gurke', k: 370, p: 24, c: 'mi', star: 1 },
   { id: 'brotEi', n: '2 Scheiben Sauerteigbrot mit 2 Eiern', k: 400, p: 21, c: 'mi' },
   { id: 'brotHummus', n: '2 Scheiben Sauerteigbrot mit Hummus', k: 410, p: 13, c: 'mi' },
   { id: 'reste', n: 'Reste vom Abendessen (halbe Portion)', k: 330, p: 16, c: 'mi' },
   { id: 'auswaerts', n: 'Essen gehen / Kantine (Schätzung)', k: 850, p: 35, c: 'mi' },
+  { id: 'lkSemmel', n: 'Leberkässemmel', k: 450, p: 16, c: 'mi' },
   { id: 'kantineV', n: 'Kantine vegetarisch', k: 750, p: 25, c: 'mi' },
   { id: 'salatbowl', n: 'Salat-Bowl mit Feta und Kichererbsen', k: 520, p: 22, c: 'mi' },
   { id: 'suppeBrot', n: 'Suppe mit Brot', k: 450, p: 15, c: 'mi' },
@@ -193,6 +195,7 @@ FIT.FOODS = [
   { id: 'nuesse', n: 'Handvoll Nüsse (30 g)', k: 185, p: 6, c: 'sn' },
   { id: 'kaese', n: 'Käse zwischendurch (40 g)', k: 150, p: 10, c: 'sn' },
   { id: 'gemuese', n: 'Gemüsesticks mit Hummus', k: 150, p: 5, c: 'sn' },
+  { id: 'lkTeller', n: 'Leberkäse-Teller mit Kartoffeln, Gemüse und Skyr-Senf-Dip', k: 720, p: 40, c: 'ab' },
   { id: 'ramen', n: 'Ramen', k: 650, p: 25, c: 'ab' },
   { id: 'inder', n: 'Curry mit Reis beim Inder', k: 850, p: 30, c: 'ab' },
   { id: 'spaetzle', n: 'Käsespätzle', k: 850, p: 30, c: 'ab' },
@@ -211,6 +214,7 @@ FIT.FOODS = [
   { id: 'kuchen', n: 'Kuchen bei Oma (1 Stück)', k: 380, p: 6, c: 'ge', g: 1, note: 'Ausdrücklich erlaubt. Genieß ihn ohne schlechtes Gewissen.' },
   { id: 'eis', n: 'Eis (2 Kugeln)', k: 220, p: 4, c: 'ge', g: 1, warn: 'Hat bei dir schon Schwummrigkeit ausgelöst. Lieber nach einer Mahlzeit.' },
   { id: 'gebaeck', n: 'Croissant / Pastel de Nata', k: 280, p: 5, c: 'ge', g: 1, warn: 'Hat bei dir schon Schwummrigkeit ausgelöst, v. a. auf nüchternen Magen. Lieber nach einer Mahlzeit.' },
+  { id: 'oatlyGlas', n: 'Glas Oatly Haferdrink (250 ml)', k: 115, p: 3, c: 'ba' },
   { id: 'chips', n: 'Chips (Schale, 50 g)', k: 270, p: 3, c: 'ge', g: 1 },
   { id: 'bier', n: 'Bier 0,5 l', k: 210, p: 2, c: 'ge', g: 1, alc: 1 },
   { id: 'wein', n: 'Glas Wein', k: 125, p: 0, c: 'ge', g: 1, alc: 1 },
@@ -221,9 +225,9 @@ FIT.FOODS = [
 /* Baukasten: Gericht aus Bausteinen zusammenstellen (je 1 Portion). */
 FIT.BUILDER = [
   { id: 'base', t: 'Basis', items: [['Reis (60 g roh)', 215, 4], ['Vollkornnudeln (80 g)', 280, 11], ['Kartoffeln (300 g)', 230, 6], ['Sauerteigbrot (2 Scheiben)', 240, 8], ['Vollkorn-Wrap', 190, 6], ['Quinoa (60 g)', 220, 8], ['Couscous / Bulgur (60 g)', 210, 7], ['Gnocchi (250 g)', 380, 10], ['Haferflocken (60 g)', 225, 8]] },
-  { id: 'prot', t: 'Eiweiß', items: [['Tofu (200 g)', 250, 30], ['Tempeh (150 g)', 290, 30], ['3 Eier', 230, 20], ['Linsen (60 g roh)', 210, 15], ['Kichererbsen (½ Dose)', 180, 10], ['Soja-Hack (50 g)', 170, 25], ['Lachs (150 g)', 300, 30], ['Kabeljau (150 g)', 120, 27], ['Hähnchen (150 g)', 165, 35], ['Halloumi (100 g)', 320, 22], ['Feta (50 g)', 135, 8], ['Hüttenkäse (200 g)', 200, 24], ['Skyr (150 g)', 95, 16], ['Edamame (150 g)', 180, 17], ['Mozzarella light (125 g)', 200, 25]] },
+  { id: 'prot', t: 'Eiweiß', items: [['Tofu (200 g)', 250, 30], ['Tempeh (150 g)', 290, 30], ['3 Eier', 230, 20], ['Linsen (60 g roh)', 210, 15], ['Kichererbsen (½ Dose)', 180, 10], ['Soja-Hack (50 g)', 170, 25], ['Lachs (150 g)', 300, 30], ['Kabeljau (150 g)', 120, 27], ['Hähnchen (150 g)', 165, 35], ['Halloumi (100 g)', 320, 22], ['Feta (50 g)', 135, 8], ['Hüttenkäse (200 g)', 200, 24], ['Skyr (150 g)', 95, 16], ['Edamame (150 g)', 180, 17], ['Mozzarella light (125 g)', 200, 25], ['Leberkäse (1 dicke Scheibe, 150 g)', 440, 18], ['Ziegenfrischkäse (60 g)', 160, 7]] },
   { id: 'veg', t: 'Gemüse', items: [['Brokkoli', 50, 4], ['Paprika & Zucchini', 50, 2], ['Spinat', 30, 3], ['Salat & Gurke', 25, 1], ['Tomaten', 30, 1], ['Pilze', 30, 4], ['Ofengemüse-Mix', 90, 3], ['Erbsen (100 g)', 80, 5]] },
-  { id: 'extra', t: 'Soße & Extras', items: [['Olivenöl (1 EL)', 90, 0], ['Tomatensauce', 70, 2], ['Pesto (1 EL)', 80, 1], ['Erdnusssauce', 140, 5], ['Joghurt-Kräuter-Dip', 70, 6], ['Hummus (50 g)', 140, 4], ['Parmesan (20 g)', 80, 7], ['Sojasauce', 10, 1], ['Kokosmilch light (100 ml)', 75, 1], ['Nüsse/Kerne (20 g)', 120, 4], ['Avocado (½)', 160, 2]] }
+  { id: 'extra', t: 'Soße & Extras', items: [['Olivenöl (1 EL)', 90, 0], ['Tomatensauce', 70, 2], ['Pesto (1 EL)', 80, 1], ['Erdnusssauce', 140, 5], ['Joghurt-Kräuter-Dip', 70, 6], ['Hummus (50 g)', 140, 4], ['Parmesan (20 g)', 80, 7], ['Sojasauce', 10, 1], ['Kokosmilch light (100 ml)', 75, 1], ['Nüsse/Kerne (20 g)', 120, 4], ['Avocado (½)', 160, 2], ['Senf', 10, 0], ['Ziegenfrischkäse (30 g, als Aufstrich)', 80, 3], ['Oatly Haferdrink (250 ml)', 115, 3], ['Alpro Mandeldrink (250 ml)', 60, 1]] }
 ];
 
 /* Eiweißreiche Abendessen, überwiegend vegetarisch, 1 Portion. Für zwei kochen = Mengen verdoppeln. */
