@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.13';
+const VERSION = '2026-12-14.14';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,6 +23,7 @@ const dShort = s => { const [, m, d] = s.split('-').map(Number); return d + '.' 
 const roundTo = (x, inc) => inc ? Math.round(x / inc) * inc : x;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const P = FIT.PROFILE, T = FIT.TARGETS;
+const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 
 /* ---------- Zustand ---------- */
 const KEY = 'fit-v1';
@@ -758,12 +759,15 @@ function renderEssen() {
   const cats = FIT.FOOD_CATS;
   $('#fCats').innerHTML = cats.map(([k, l]) => `<button aria-pressed="${k === fCat}" data-cat="${k}">${l}</button>`).join('');
   let list;
-  if (fCat === 'fav') {
+  const fq = norm(($('#fSearch') && $('#fSearch').value || '').trim());
+  if (fq) list = allFoods().filter(f => norm(f.n).includes(fq)).slice(0, 30);
+  else if (fCat === 'fav') {
     const used = Object.entries(S.fav).sort((a, b) => b[1] - a[1]).map(x => foodById(x[0])).filter(Boolean);
     const def = ['kaffee', 'muesliP', 'muesli', 'brotQuark', 'whey', 'iso', 'skyr', 'abendV'].map(foodById);
     list = [...new Map([...used, ...def].map(f => [f.id, f])).values()].slice(0, 10);
   } else list = allFoods().filter(f => f.c === fCat);
-  $('#fGrid').innerHTML = list.map(f => `<button class="food ${f.g ? 'g' : ''} ${f.star || (f.rec && f.p >= 35) ? 'star' : ''}" data-food="${f.id}"><span class="nm">${(f.warn || (S.intol || {})[f.id]) ? '⚠ ' : ''}${esc(f.n)}</span><span class="mt">${kc(f.k)} kcal · ${f.p} g Eiweiß</span></button>`).join('');
+  $('#fCats').classList.toggle('hide', !!fq);
+  $('#fGrid').innerHTML = (fq && !list.length ? '<p class="tiny" style="grid-column:1/-1">Nichts gefunden. Probier den Baukasten oder „+ Eigenes“.</p>' : '') + list.map(f => `<button class="food ${f.g ? 'g' : ''} ${f.star || (f.rec && f.p >= 35) ? 'star' : ''}" data-food="${f.id}"><span class="nm">${(f.warn || (S.intol || {})[f.id]) ? '⚠ ' : ''}${esc(f.n)}</span><span class="mt">${kc(f.k)} kcal · ${f.p} g Eiweiß</span></button>`).join('');
   $('#recList').innerHTML = FIT.RECIPES.map(r => `<details class="rec"><summary><div style="flex:1"><b>${r.p >= 35 ? '★ ' : ''}${esc(r.n)}</b><div class="tiny">${kc(r.k)} kcal · ${r.p} g Eiweiß · ${r.min} Min.${r.tag === 'fisch' ? ' · Fisch' : ''}</div></div></summary><div class="body"><ul>${r.ing.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p style="font-size:14px">${esc(r.steps)}</p><button class="btn sm" data-food="${r.id}" style="margin-top:10px">Als gegessen eintragen</button></div></details>`).join('');
   const wf = weekFood(d), gf = wf.budget ? wf.g / wf.budget : 0;
   const gl = []; const m = monday(d);
@@ -834,7 +838,9 @@ function builderSheet() {
     return { chosen, k: Math.round(k), p };
   };
   openSheet(`<h2>🧩 Baukasten</h2><p class="mute">Bausteine antippen, dann unten die Menge anpassen.</p>
-  ${FIT.BUILDER.map(g => `<h3 style="margin-top:12px">${esc(g.t)}</h3><div class="seg" style="flex-wrap:wrap">${g.items.map((it, j) => `<button data-bk="${g.id + j}" aria-pressed="false">${esc(it[0])}<span class="tiny" style="margin-left:6px">${it[2]} g</span></button>`).join('')}</div>`).join('')}
+  <input class="inp" id="bdSearch" type="search" placeholder="🔍 Zutat suchen, z. B. Quark" autocomplete="off" style="margin-top:10px">
+  <p class="tiny hide" id="bdNone" style="margin-top:8px">Nichts gefunden. Fehlt etwas? Über „+ Eigenes“ kannst du es anlegen.</p>
+  ${FIT.BUILDER.map(g => `<div data-bdgroup><h3 style="margin-top:12px">${esc(g.t)}</h3><div class="seg" style="flex-wrap:wrap">${g.items.map((it, j) => `<button data-bk="${g.id + j}" aria-pressed="false">${esc(it[0])}<span class="tiny" style="margin-left:6px">${it[2]} g</span></button>`).join('')}</div></div>`).join('')}
   <div id="bdList" style="margin-top:12px"></div>
   <div class="banner" id="bdSum" style="position:sticky;bottom:0"></div>
   <div class="two"><select class="inp" id="bdCat"><option value="ab">Abendessen</option><option value="mi">Mittag</option><option value="fr">Frühstück</option></select><input class="inp" id="bdName" placeholder="Name (freiwillig)"></div>
@@ -853,6 +859,12 @@ function builderSheet() {
     if (v > 0 && v < 5000) amt.set(inp.dataset.bdamt, v); else if (v === 0) amt.delete(inp.dataset.bdamt);
     draw();
   });
+  $('#bdSearch').oninput = () => {
+    const q = norm($('#bdSearch').value.trim());
+    let any = false;
+    $$('[data-bdgroup]').forEach(g => { let vis = 0; g.querySelectorAll('[data-bk]').forEach(b => { const on = !q || norm(b.textContent).includes(q) || amt.has(b.dataset.bk); b.classList.toggle('hide', !on); if (on) vis++; }); g.classList.toggle('hide', !vis); if (vis) any = true; });
+    $('#bdNone').classList.toggle('hide', any);
+  };
   $('#bdCat').value = new Date().getHours() < 11 ? 'fr' : new Date().getHours() < 16 ? 'mi' : 'ab';
   draw();
   $('#bdGo').onclick = () => {
@@ -1146,6 +1158,7 @@ $('#fPrev').onclick = () => { fDate = addD(fDate, -1); fToday = false; renderEss
 $('#fNext').onclick = () => { if (fDate < today()) { fDate = addD(fDate, 1); fToday = fDate === today(); renderEssen(); } };
 $('#fOwn').onclick = ownFoodSheet;
 $('#fBuild').onclick = builderSheet;
+$('#fSearch').oninput = () => renderEssen();
 $('#shopTop').onclick = shopSheet;
 $('#sSave').onclick = saveSettings;
 $('#sIntro').onclick = () => { location.hash = '#heute'; onboarding(0); };
