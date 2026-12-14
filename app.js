@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.1';
+const VERSION = '2026-12-14.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,7 +32,7 @@ function blank() {
     v: 1,
     set: { kcalTrain: T.kcalTrain, kcalRest: T.kcalRest, protein: T.protein, weighDay: P.weighDay, goal: +(P.startWeight - P.goalLoss).toFixed(1), start: P.start, supOff: {}, theme: 'dark', home: false },
     sess: null, prog: {}, wo: [], food: {}, myFoods: [], fav: {}, day: {}, wt: {}, fest: {}, pause: null,
-    reduceNext: false, ms: {}, onb: 0, bk: 0, rev: {}, homeIdx: 0, cur: null
+    reduceNext: false, intol: {}, ms: {}, onb: 0, bk: 0, rev: {}, homeIdx: 0, cur: null
   };
 }
 function load(o) {
@@ -145,7 +145,12 @@ function suppList(d) {
   return FIT.SUPPS.filter(s => !S.set.supOff[s.id]).map(s => {
     let optNow = !!s.opt;
     if (s.season) { const [a, b] = s.season; optNow = !(a <= b ? mo >= a && mo <= b : mo >= a || mo <= b); }
-    return { ...s, optNow };
+    let cyc = null;
+    if (s.cycle) {
+      const st = (S.set.cycStart || {})[s.id] || P.start, day = dayNum(d) - dayNum(st), len = s.cycle[0] + s.cycle[1];
+      if (day >= 0) { const pos = day % len; cyc = pos < s.cycle[0] ? { on: 1, wk: Math.floor(pos / 7) + 1, of: Math.ceil(s.cycle[0] / 7), left: s.cycle[0] - pos } : { on: 0, until: addD(d, len - pos) }; }
+    }
+    return { ...s, optNow: optNow || (cyc && !cyc.on), cyc };
   });
 }
 function kcalAdvice() {
@@ -248,8 +253,8 @@ function renderHeute() {
     const req = sl.filter(s => !s.optNow), nT = req.filter(s => taken[s.id]).length;
     const nextT = FIT.SUPP_TIMES.find(([k]) => req.some(s => s.at === k && !taken[s.id]));
     items.push({ k: 'sup', ico: '💊', h: 'Nahrungsergänzung', done: nT === req.length,
-      p: nT === req.length ? 'Alles für heute genommen.' : `${nT} von ${req.length} genommen${nextT ? ' · als Nächstes: ' + nextT[1].toLowerCase() : ''}.`,
-      extra: FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.optNow ? ' · freiwillig' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('') });
+      p: nT === req.length ? 'Alles für heute genommen.' : `${nT} von ${req.length} genommen${nextT ? ' · als Nächstes: ' + nextT[1].split(' (')[0].toLowerCase() : ''}.`,
+      extra: FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.cyc ? (s.cyc.on ? ` · Woche ${s.cyc.wk}/${s.cyc.of}` : ` · Pause bis ${dShort(s.cyc.until)}`) : s.optNow ? ' · freiwillig' : ''}${s.id === 'ashwa' && dayFood(d).some(f => (foodById(f.id) || {}).alc) ? ' · heute mit Alkohol: lieber auslassen' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('') });
   }
   // 4 Wiegen
   if (wd(d) === +S.set.weighDay) {
@@ -270,6 +275,9 @@ function renderHeute() {
   let bn = '';
   if (creaPhase(d) && (wd(d) === +S.set.weighDay || dayNum(d) - dayNum(P.creatineStart) < 3)) bn += `<div class="banner"><b>Kreatin-Start:</b> In den ersten 3 Wochen lagert der Körper 1–2 kg Wasser in die Muskeln ein. Steigt die Waage, ist das kein Fett. Die App bewertet den Trend erst danach.</div>`;
   if (weekNo(d) <= 2 && weekNo(d) >= 1 && S.wo.filter(w => GYM.includes(w.type)).length < 3) bn += `<div class="banner"><b>Wiedereinstieg:</b> Die ersten 2 Wochen trainierst du mit 90 % deiner alten Gewichte. Schaffst du alle Wiederholungen, legt die App automatisch zu. Beim Laufen gilt: Nasenatmung bestimmt das Tempo.</div>`;
+  const ash = suppList(d).find(x => x.id === 'ashwa');
+  if (ash && ash.cyc && ash.cyc.on && ash.cyc.left <= 3) bn += `<div class="banner warn"><b>Ashwagandha:</b> In ${ash.cyc.left} Tag${ash.cyc.left > 1 ? 'en' : ''} beginnt die geplante Pause (3 Wochen). Danach startet ein neuer Zyklus.</div>`;
+  if (ash && ash.cyc && !ash.cyc.on) bn += `<div class="banner"><b>Ashwagandha-Pause</b> bis ${dShort(ash.cyc.until)}. Einfach nicht nehmen, die App erinnert dich, wenn es wieder losgeht.</div>`;
   if (isDeload(d)) bn += `<div class="banner warn"><b>Entlastungswoche:</b> Ein Satz weniger, 90 % Gewicht. Danach kommst du stärker zurück. Das ist Teil des Plans gegen das Stagnieren.</div>`;
   if (S.cur) bn = `<div class="banner hot"><b>Training läuft noch:</b> ${esc(S.cur.name)}. <button class="btn sm hot" data-resume style="margin-top:8px">Weiter</button></div>` + bn;
   $('#hBanners').innerHTML = bn;
@@ -566,7 +574,7 @@ function renderEssen() {
     const def = ['kaffee', 'muesliP', 'muesli', 'brotQuark', 'whey', 'iso', 'skyr', 'abendV'].map(foodById);
     list = [...new Map([...used, ...def].map(f => [f.id, f])).values()].slice(0, 10);
   } else list = allFoods().filter(f => f.c === fCat);
-  $('#fGrid').innerHTML = list.map(f => `<button class="food ${f.g ? 'g' : ''} ${f.star || (f.rec && f.p >= 35) ? 'star' : ''}" data-food="${f.id}"><span class="nm">${esc(f.n)}</span><span class="mt">${kc(f.k)} kcal · ${f.p} g Eiweiß</span></button>`).join('');
+  $('#fGrid').innerHTML = list.map(f => `<button class="food ${f.g ? 'g' : ''} ${f.star || (f.rec && f.p >= 35) ? 'star' : ''}" data-food="${f.id}"><span class="nm">${(f.warn || (S.intol || {})[f.id]) ? '⚠ ' : ''}${esc(f.n)}</span><span class="mt">${kc(f.k)} kcal · ${f.p} g Eiweiß</span></button>`).join('');
   $('#recList').innerHTML = FIT.RECIPES.map(r => `<details class="rec"><summary><div style="flex:1"><b>${r.p >= 35 ? '★ ' : ''}${esc(r.n)}</b><div class="tiny">${kc(r.k)} kcal · ${r.p} g Eiweiß · ${r.min} Min.${r.tag === 'fisch' ? ' · Fisch' : ''}</div></div></summary><div class="body"><ul>${r.ing.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p style="font-size:14px">${esc(r.steps)}</p><button class="btn sm" data-food="${r.id}" style="margin-top:10px">Als gegessen eintragen</button></div></details>`).join('');
   const wf = weekFood(d), gf = wf.budget ? wf.g / wf.budget : 0;
   const gl = []; const m = monday(d);
@@ -580,7 +588,9 @@ function foodEditSheet(i) {
   const f = dayFood(fDate)[i]; if (!f) return;
   openSheet(`<h2>${esc(f.n)}</h2><p class="mute">${kc(f.k)} kcal · ${f.p} g Eiweiß pro Portion</p>
   <div class="seg" id="xSeg">${[0.5, 1, 1.5, 2, 3].map(x => `<button aria-pressed="${f.x === x}" data-x="${x}">${nf(x)} ×</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="fIntol" ${(S.intol || {})[f.id] ? 'checked' : ''}><span>Nicht gut vertragen (z. B. schwummrig, Hitze, Unruhe). Die App warnt dich beim nächsten Mal.</span></label>
   <button class="btn ghost" id="fDel" style="margin-top:12px">Löschen</button>`);
+  $('#fIntol').onchange = () => { S.intol = S.intol || {}; if ($('#fIntol').checked) S.intol[f.id] = today(); else delete S.intol[f.id]; save(); renderEssen(); };
   $('#xSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.x = +b.dataset.x; save(); closeSheet(); renderAll(); };
   $('#fDel').onclick = () => { dayFood(fDate).splice(i, 1); save(); closeSheet(); renderAll(); };
 }
@@ -697,7 +707,9 @@ function renderProfil() {
   <p class="mute">${P.age} Jahre · ${P.height} cm · Start ${nf(P.startWeight)} kg${last ? ` · jetzt ${nf(last.t)} kg (Trend)` : ''} · Ziel ${nf(S.set.goal)} kg bis ${dShort(P.summer)}${P.summer.slice(0, 4)}</p>
   <div class="stats"><div class="stat"><b>${S.wo.filter(isStrength).length}</b><span>Krafteinheiten</span></div><div class="stat"><b>${Object.keys(S.ms).length}</b><span>Meilensteine</span></div><div class="stat"><b>${weeksLeft()}</b><span>Wochen übrig</span></div></div>`;
   $('#sKT').value = S.set.kcalTrain; $('#sKR').value = S.set.kcalRest; $('#sP').value = S.set.protein; $('#sWD').value = S.set.weighDay; $('#sGoal').value = S.set.goal; $('#sStart').value = S.set.start;
-  $('#suppOut').innerHTML = FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = FIT.SUPPS.filter(x => x.at === k); return `<h3 style="margin-top:14px">${ico} ${l}</h3>` + g.map(x => `<label class="swrow" style="margin:8px 0 0"><span style="flex:1">${esc(x.n)} <span class="tiny">· ${esc(x.dose)}</span><br><span class="tiny" style="font-weight:500">${esc(x.why)}</span></span><input type="checkbox" class="sw" role="switch" data-supoff="${x.id}" ${S.set.supOff[x.id] ? '' : 'checked'} aria-label="${esc(x.n)} im Tagesplan"></label>`).join(''); }).join('');
+  const cs = (S.set.cycStart || {}).ashwa || P.start;
+  $('#suppOut').innerHTML = `<div class="fld"><label for="ashStart">Ashwagandha-Zyklus gestartet am</label><input type="date" id="ashStart" value="${cs}"></div><p class="tiny">8 Wochen Einnahme, dann 3 Wochen Pause. Hast du schon vorher angefangen, trag dein Startdatum ein.</p>` + FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = FIT.SUPPS.filter(x => x.at === k); return `<h3 style="margin-top:14px">${ico} ${l}</h3>` + g.map(x => `<label class="swrow" style="margin:8px 0 0"><span style="flex:1">${esc(x.n)} <span class="tiny">· ${esc(x.dose)}</span><br><span class="tiny" style="font-weight:500">${esc(x.why)}</span></span><input type="checkbox" class="sw" role="switch" data-supoff="${x.id}" ${S.set.supOff[x.id] ? '' : 'checked'} aria-label="${esc(x.n)} im Tagesplan"></label>`).join(''); }).join('');
+  $('#ashStart').onchange = () => { if (!$('#ashStart').value) return; S.set.cycStart = { ...(S.set.cycStart || {}), ashwa: $('#ashStart').value }; save(); toast('Zyklus gespeichert'); };
   $('#sTheme').checked = S.set.theme === 'light';
   const p = S.pause, d = today();
   $('#pauseOut').innerHTML = p && (!p.to || p.to >= d) ? `<div class="banner warn">Pause seit ${dLong(p.from)}.</div><button class="btn" id="pEnd">Wieder fit, Pause beenden</button>` : `<button class="btn ghost" id="pStart">Ich bin krank: Pause ab heute</button>${p ? `<p class="tiny">Letzte Pause: ${dShort(p.from)}–${dShort(p.to)}</p>` : ''}`;
@@ -711,7 +723,8 @@ function renderProfil() {
   <p><b>90/10:</b> Bis zu 10 % der Wochenkalorien sind Genuss. Festtage zählen nicht mit. Kaffee mit Hafermilch ist Basis, kein Genuss.</p>
   <p><b>Training:</b> Doppelte Progression. Schaffst du in allen Sätzen das obere Ende des Wiederholungsbereichs, steigt das Gewicht um eine Stufe. Bleibt eine Übung 3 Einheiten ohne Fortschritt, meldet die App ein Plateau und bietet einen Neustart mit 10 % weniger an. In den Wochen ${DELOAD.join(', ')} ist Entlastung.</p>
   <p><b>Gewicht:</b> 1× pro Woche wiegen, die App glättet die Werte zu einem Trend. Kreatin (${FIT.SUPPS[0].dose}) lagert in den ersten 3 Wochen 1–2 kg Wasser ein; Kalorien-Vorschläge kommen frühestens 5 Wochen nach dem Start.</p>
-  <p><b>Nahrungsergänzung:</b> Kreatin morgens (Hauptsache täglich), Omega-3, D3/K2 und Ashwagandha zum Abendessen, weil fettlöslich bzw. mit Essen verträglicher, Magnesium vor dem Schlafen. D3/K2 ist von Oktober bis März Teil des Tagesrings, sonst freiwillig.</p>
+  <p><b>Nahrungsergänzung:</b> Kreatin und D3/K2 zum Frühstück (D3 abends kann den Schlaf stören), Omega-3 und Ashwagandha zum Abendessen, Magnesium vor dem Schlafen. Ashwagandha läuft in Zyklen (8 Wochen an, 3 Wochen Pause), max. 1 Kapsel, nicht mit Alkohol.</p>
+  <p><b>Aus deinen Gemini-Chats übernommen:</b> Kaffee erst nach dem Frühstück, nicht nüchtern. Süßes lieber direkt nach einer Mahlzeit statt allein (vermeidet Zucker-Absturz, Schwitzen, Unruhe). Eis und Gebäck wie Croissants oder Pastel de Nata haben bei dir schon Schwummrigkeit ausgelöst, Hafermilch und normales Brot verträgst du. Eiweiß überwiegend pflanzlich und aus Milchprodukten, rotes und verarbeitetes Fleisch selten, Alkohol selten. Sport wirkt bei dir gegen Unruhe nach Kaffee. Du läufst schon 60 Min. am Stück, deshalb startet der Laufplan bei 30–45 Min.</p>
   <p><b>Laufen:</b> Wegen des Hustens bestimmt die Nasenatmung das Tempo. Kommt der Husten bei Belastung wieder, lass es ärztlich abklären.</p>
   <p class="tiny">App-Version ${VERSION}. Alle kcal-Werte sind Schätzungen.</p>`;
 }
@@ -808,7 +821,9 @@ document.addEventListener('click', e => {
   if (ds.editex) { const [k, id] = ds.editex.split('|'); return editExSheet(k, id); }
   if (ds.addex) return editExSheet(ds.addex, null);
   if (ds.delwo) { const w = S.wo[+ds.delwo]; if (w && confirm(`„${woTitle(w)}“ vom ${dShort(w.date)} löschen?`)) { S.wo.splice(+ds.delwo, 1); save(); renderAll(); } return; }
-  if (ds.food) { const f = foodById(ds.food); if (!f) return; const d = fDate; addFood(d, f); renderAll(); toast(`${f.n.split(':')[0]} eingetragen`, () => { const L = dayFood(d); L.pop(); S.fav[f.id] = Math.max(0, (S.fav[f.id] || 1) - 1); save(); renderAll(); }); if (f.note && (S.fav[f.id] || 0) <= 1) setTimeout(() => toast(f.note), 2500); return; }
+  if (ds.food) { const f = foodById(ds.food); if (!f) return; const d = fDate; const before = dayFood(d).filter(x => { const y = foodById(x.id); return !x.g && (!y || y.c !== 'ba'); }).length; addFood(d, f);
+    const hint = (f.warn || (S.intol || {})[f.id]) ? '⚠ ' + (f.warn || 'Hast du schon mal als „nicht gut vertragen“ markiert.') : f.c === 'ba' && f.id.startsWith('kaffee') && !before && d === today() ? 'Tipp: Kaffee lieber nach dem Frühstück, nicht nüchtern.' : f.g && !before && d === today() ? 'Tipp: Süßes lieber direkt nach einer Mahlzeit, nicht allein, das vermeidet den Zucker-Absturz.' : null;
+    if (hint) setTimeout(() => toast(hint), 2600); renderAll(); toast(`${f.n.split(':')[0]} eingetragen`, () => { const L = dayFood(d); L.pop(); S.fav[f.id] = Math.max(0, (S.fav[f.id] || 1) - 1); save(); renderAll(); }); if (!hint && f.note && (S.fav[f.id] || 0) <= 1) setTimeout(() => toast(f.note), 2500); return; }
   if (ds.quickfood) { addFood(today(), foodById(ds.quickfood)); closeSheet(); renderAll(); toast('Eingetragen'); return; }
   if (ds.fedit) return foodEditSheet(+ds.fedit);
   if (ds.cat) { fCat = ds.cat; return renderEssen(); }

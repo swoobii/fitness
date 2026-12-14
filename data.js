@@ -48,7 +48,7 @@ FIT.SESSIONS = {
       { id: 'arnold', n: 'Arnold Press sitzend', s: 3, lo: 8, hi: 12, w: 10, inc: 2, rest: 90, kind: 'w',
         home: { n: 'Arnold Press einarmig, 10-kg-Kurzhantel', kind: 'bw', lo: 8, hi: 15 } },
       { id: 'seiten', n: 'Seitenheben sitzend mit Kurzhanteln', s: 4, lo: 8, hi: 15, w: 7.5, inc: 1, rest: 60, kind: 'w',
-        tip: 'Langsam ablassen (3 Sek.), Ellbogen führt, nicht schwingen.',
+        tip: 'Langsam ablassen (3 Sek.), Ellbogen führt, nicht schwingen. Variante: einarmig am Kabelzug, Start vor der gegenüberliegenden Hüfte (Cross-Body). So hat der seitliche Delta auch in der Dehnung Spannung.',
         home: { n: 'Seitenheben mit Teraband', kind: 'bw', lo: 12, hi: 20 } },
       { id: 'crunch', n: 'Crunches Negativbank', s: 3, lo: 15, hi: 25, w: 0, inc: 0, rest: 60, kind: 'bw',
         home: { n: 'Crunches auf der Matte, langsam', kind: 'bw', lo: 15, hi: 25 } },
@@ -82,7 +82,7 @@ FIT.SESSIONS = {
       { id: 'latengL', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 90, kind: 'w',
         home: { n: 'Bizepscurls mit Curlstange', kind: 'bw', lo: 10, hi: 15 } }
     ],
-    stretch: [['Dehnung des breiten Rückenmuskels', '45 Sek.'], ['Brust-Dehnung gegen die Wand', '30 Sek.'], ['Schulterdehnung', '15 Sek.'], ['Dehnung für Brust und Rücken', '45 Sek.'], ['Dehnung des seitlichen Nackens', '20 Sek.']]
+    stretch: [['Dead Hang an der Klimmzugstange (Griffkraft, entlastet die Wirbelsäule)', '2 × 30–45 Sek.'], ['Dehnung des breiten Rückenmuskels', '45 Sek.'], ['Brust-Dehnung gegen die Wand', '30 Sek.'], ['Schulterdehnung', '15 Sek.'], ['Dehnung für Brust und Rücken', '45 Sek.'], ['Dehnung des seitlichen Nackens', '20 Sek.']]
   },
   legs: {
     name: 'Beine', sub: 'Oberschenkel · Po · Waden', color: '#9be15d',
@@ -115,7 +115,7 @@ FIT.HOME = [
   { id: 'A', name: 'Zirkel A · Ganzkörper', rounds: 4, note: 'Ohne Pause durch die Liste, dann 90 Sek. Pause.',
     items: ['12 Kettlebell-Swings (16 kg)', '8 Goblet-Kniebeugen', '10 Liegestütze an Griffen', '10 Ringrudern', '30 Sek. Unterarmstütz'] },
   { id: 'B', name: 'Zirkel B · Oberkörper & Bauch', rounds: 4, note: 'Jede Übung 40 Sek., 20 Sek. Pause.',
-    items: ['Klimmzüge an den Griffen (oder negativ)', 'Dips in den Schlaufen', 'Curls mit der Curlstange', 'Hängendes Knieheben', 'Face Pulls mit Teraband'] },
+    items: ['30 Sek. Dead Hang an den Griffen', 'Klimmzüge an den Griffen (oder negativ)', 'Dips in den Schlaufen', 'Curls mit der Curlstange', 'Hängendes Knieheben', 'Face Pulls mit Teraband'] },
   { id: 'C', name: 'Zirkel C · Beine & Mobilität', rounds: 3, note: 'Ruhig, sauber, Nasenatmung.',
     items: ['10 Bulgarische Kniebeugen je Bein', '15 Kettlebell-Swings', '10 Ausfallschritte rückwärts je Bein', '8 Welt-größte-Dehnung je Seite', '45 Sek. tiefe Hocke halten'] }
 ];
@@ -123,11 +123,11 @@ FIT.HOME = [
 /* Laufen: bis Februar nur „drinbleiben“, ab März Aufbau Richtung Halbmarathon. */
 FIT.RUN_PHASES = [
   { from: '2026-12-14', to: '2027-02-28', name: 'Dranbleiben', perWeek: 1,
-    text: '1 lockerer Lauf pro Woche, 25–35 Min. Nur so schnell, dass du durch die Nase atmen kannst (Zone 2). Bei Hustenreiz: gehen, nicht kämpfen.',
-    easy: [25, 35], long: null },
+    text: '1 lockerer Lauf pro Woche, 30–45 Min. Du schaffst schon 60 Min. am Stück, also geht es nur ums Dranbleiben. Nasenatmung ist dein ehrlicher Tempo-Filter für locker; wird es ein Kampf, nimm den Mund dazu. Bei Hustenreiz: gehen.',
+    easy: [30, 45], long: null },
   { from: '2027-03-01', to: '2027-04-30', name: 'Grundlage', perWeek: 2,
     text: '2 Läufe pro Woche: einer locker 30–40 Min., einer lang. Der lange Lauf wächst jede Woche um ca. 5 Min.',
-    easy: [30, 40], long: [50, 80] },
+    easy: [30, 45], long: [60, 85] },
   { from: '2027-05-01', to: '2027-06-30', name: 'Halbmarathon-Aufbau', perWeek: 2,
     text: '2–3 Läufe: locker, lang (bis 100 Min.) und gelegentlich 4 × 5 Min. zügig. Im Studio dafür die Beine nicht am Tag vor dem langen Lauf.',
     easy: [35, 45], long: [80, 100] }
@@ -145,7 +145,7 @@ FIT.FOOD_CATS = [
   ['fav', 'Häufig'], ['fr', 'Frühstück'], ['mi', 'Mittag & Brot'], ['ab', 'Abendessen'], ['pr', 'Eiweiß'], ['sn', 'Snacks & Obst'], ['ge', 'Genuss'], ['ba', 'Getränke']
 ];
 FIT.FOODS = [
-  { id: 'kaffee', n: 'Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Gehört zur Basis. Zählt nie als Ausnahme.' },
+  { id: 'kaffee', n: 'Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Basis, zählt nie als Ausnahme. Am besten erst NACH dem Frühstück, nicht nüchtern: so bleibt Schwummrigkeit und Hitze aus (dein Gemini-Chat).' },
   { id: 'kaffee2', n: 'Zweiter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba' },
   { id: 'muesli', n: 'Müsli: Hafer, Mandelmilch, Leinsamen/Chia, ½ Apfel', k: 340, p: 11, c: 'fr' },
   { id: 'muesliB', n: 'Müsli wie immer + Banane', k: 430, p: 12, c: 'fr' },
@@ -180,11 +180,12 @@ FIT.FOODS = [
   { id: 'nutella', n: 'Nutellabrot', k: 260, p: 5, c: 'ge', g: 1 },
   { id: 'plaetz', n: 'Plätzchen (3 Stück)', k: 150, p: 2, c: 'ge', g: 1 },
   { id: 'kuchen', n: 'Kuchen bei Oma (1 Stück)', k: 380, p: 6, c: 'ge', g: 1, note: 'Ausdrücklich erlaubt. Genieß ihn ohne schlechtes Gewissen.' },
-  { id: 'eis', n: 'Eis (2 Kugeln)', k: 220, p: 4, c: 'ge', g: 1 },
+  { id: 'eis', n: 'Eis (2 Kugeln)', k: 220, p: 4, c: 'ge', g: 1, warn: 'Hat bei dir schon Schwummrigkeit ausgelöst. Lieber nach einer Mahlzeit.' },
+  { id: 'gebaeck', n: 'Croissant / Pastel de Nata', k: 280, p: 5, c: 'ge', g: 1, warn: 'Hat bei dir schon Schwummrigkeit ausgelöst, v. a. auf nüchternen Magen. Lieber nach einer Mahlzeit.' },
   { id: 'chips', n: 'Chips (Schale, 50 g)', k: 270, p: 3, c: 'ge', g: 1 },
-  { id: 'bier', n: 'Bier 0,5 l', k: 210, p: 2, c: 'ge', g: 1 },
-  { id: 'wein', n: 'Glas Wein', k: 125, p: 0, c: 'ge', g: 1 },
-  { id: 'gluehwein', n: 'Glühwein', k: 230, p: 0, c: 'ge', g: 1 },
+  { id: 'bier', n: 'Bier 0,5 l', k: 210, p: 2, c: 'ge', g: 1, alc: 1 },
+  { id: 'wein', n: 'Glas Wein', k: 125, p: 0, c: 'ge', g: 1, alc: 1 },
+  { id: 'gluehwein', n: 'Glühwein', k: 230, p: 0, c: 'ge', g: 1, alc: 1 },
   { id: 'pizza', n: 'Pizza bestellt (ganze)', k: 950, p: 38, c: 'ge', g: 1 }
 ];
 
@@ -209,8 +210,8 @@ FIT.RECIPES = [
     ing: ['150 g Lachsfilet', '250 g Kartoffeln', '200 g Brokkoli', 'Zitrone, Dill, 100 g Kräuterquark'],
     steps: 'Kartoffelspalten 30 Min. bei 200 °C backen. Lachs die letzten 12–15 Min. dazulegen, Brokkoli dämpfen. Mit Zitrone und Kräuterquark servieren.' },
   { id: 'r_kabeljau', n: 'Kabeljau auf Linsen-Gemüse', k: 520, p: 46, min: 30, tag: 'fisch',
-    ing: ['150 g Kabeljau', '60 g Beluga-Linsen (trocken)', 'Karotte, Lauch', 'Senf, Zitrone'],
-    steps: 'Linsen 20 Min. garen, Gemüse anschwitzen, mit Senf und Zitrone abschmecken. Fisch in der Pfanne 3–4 Min. je Seite braten und auf die Linsen legen.' },
+    ing: ['150 g Kabeljau', '60 g grüne oder Beluga-Linsen (trocken)', 'Karotte, Lauch', 'Senf, Zitrone'],
+    steps: 'Linsen im Reiskocher garen (1 Teil Linsen : 2,5 Teile Wasser, Salz erst danach) oder 20 Min. im Topf, Gemüse anschwitzen, mit Senf und Zitrone abschmecken. Fisch in der Pfanne 3–4 Min. je Seite braten und auf die Linsen legen.' },
   { id: 'r_curry', n: 'Kichererbsen-Spinat-Curry mit Edamame', k: 640, p: 31, min: 25, tag: 'veg',
     ing: ['½ Dose Kichererbsen', '100 g Edamame', '100 g Spinat', '100 ml leichte Kokosmilch', 'Currypaste, 60 g Reis'],
     steps: 'Currypaste anrösten, Kokosmilch, Kichererbsen und Edamame 10 Min. köcheln, Spinat unterheben. Mit Reis servieren.' },
@@ -232,6 +233,9 @@ FIT.RECIPES = [
   { id: 'r_omelett', n: 'Gemüse-Omelett mit Feta und Brot', k: 530, p: 35, min: 15, tag: 'veg',
     ing: ['3 Eier + 100 g Hüttenkäse', 'Paprika, Spinat, Pilze', '30 g Feta', '1 Scheibe Sauerteigbrot'],
     steps: 'Gemüse anbraten, verquirlte Eier mit Hüttenkäse drübergießen, bei mittlerer Hitze stocken lassen, Feta drüber, zusammenklappen.' },
+  { id: 'r_suppe', n: 'Kartoffel-Suppe mit roten Linsen', k: 560, p: 30, min: 30, tag: 'veg',
+    ing: ['250 g Kartoffeln', '60 g rote Linsen (trocken)', '½ Zwiebel, 1 Stange Lauch', 'Gemüsebrühe', '100 g Skyr statt Schmand (oder 1 EL Schmand)', 'dazu 1 Scheibe Sauerteigbrot'],
+    steps: 'Deine Suppe, leicht umgebaut: Zwiebel und Lauch anschwitzen, Kartoffelwürfel und Linsen mit Brühe 20 Min. köcheln, grob pürieren. Skyr erst am Ende unterrühren (nicht mehr kochen). Mit Skyr statt Schmand: +10 g Eiweiß, weniger Fett.' },
   { id: 'r_salat', n: 'Bohnen-Feta-Salat mit Sauerteigbrot', k: 580, p: 31, min: 10, tag: 'veg',
     ing: ['1 Dose weiße Bohnen', '50 g Feta', 'Gurke, Tomate, rote Zwiebel, Petersilie', 'Zitrone, 1 EL Olivenöl', '1 Scheibe Sauerteigbrot'],
     steps: 'Alles klein schneiden, mit Bohnen, Feta, Zitrone und Öl mischen. Dazu Brot.' }
@@ -240,24 +244,25 @@ FIT.RECIPES = [
 /* Wenn die Lust auf Süßes kommt: Optionen statt Verbot. */
 FIT.CRAVING = [
   { t: 'Iso Clear trinken', s: 'Süß, kalt, 21 g Eiweiß. Oft ist die Lust danach weg.', food: 'iso' },
-  { t: 'Skyr mit Kakao und Zimt', s: '1 TL Backkakao + Süßstoff in den Skyr: schmeckt wie Mousse.', food: 'skyr' },
-  { t: '2–3 Rippen bewusst essen', s: 'Hinsetzen, langsam essen, genießen. Zählt ins Genuss-Budget, und das ist okay.', food: 'schoki2' },
+  { t: 'Skyr mit Kakao, Zimt und Banane', s: '1 TL Backkakao, Zimt und eine zerdrückte halbe Banane in den Skyr: schmeckt wie Mousse, ohne Süßstoff.', food: 'skyr' },
+  { t: 'Apfel mit Zimt', s: 'Warm aus der Pfanne oder roh. Zimt dämpft den Blutzuckeranstieg.', food: 'apfel' },
+  { t: '2–3 Rippen bewusst essen', s: 'Am besten direkt nach einer Mahlzeit statt allein zwischendurch: so gibt es keinen Zucker-Absturz mit Schwitzen und Unruhe danach. Zählt ins Genuss-Budget, und das ist okay.', food: 'schoki2' },
   { t: '10 Minuten abwarten', s: 'Starte den Timer, trink ein Glas Wasser. Ist die Lust danach noch da, gönn dir etwas.', timer: 600 }
 ];
 
 /* Nahrungsergänzung, nach Einnahmezeit sortiert. opt = nicht täglich nötig (zählt nicht in den Tagesring). */
-FIT.SUPP_TIMES = [['frueh', 'Zum Frühstück', '🌅'], ['abend', 'Zum Abendessen', '🍽️'], ['schlaf', 'Vor dem Schlafen', '🌙']];
+FIT.SUPP_TIMES = [['frueh', 'Zum Frühstück (mit etwas Fett)', '🌅'], ['abend', 'Zum Abendessen', '🍽️'], ['schlaf', 'Vor dem Schlafen', '🌙']];
 FIT.SUPPS = [
   { id: 'crea', n: 'Kreatin', dose: '7 g', at: 'frueh',
-    why: 'Die Uhrzeit ist egal, wichtig ist „jeden Tag“. Morgens ins Müsli oder in den Shake ist am leichtesten zu merken. Auch an Ruhetagen. Viel Wasser dazu trinken. 3–5 g reichen laut Studien auch; 7 g schaden nicht, lagern aber etwas mehr Wasser ein.' },
-  { id: 'omega', n: 'Omega-3 vegan', dose: '350 mg DHA + 180 mg EPA', at: 'abend',
-    why: 'Fettlöslich: mit der Hauptmahlzeit, die etwas Fett enthält, wird es besser aufgenommen. Bei dir ist das meist das Abendessen.' },
-  { id: 'ashwa', n: 'Ashwagandha (KSM-66)', dose: '1 Kapsel', at: 'abend',
-    why: 'Mit einer Mahlzeit verträglicher. Abends, weil es beim Runterkommen helfen soll. Viele machen nach 8–12 Wochen eine Pause von 2–4 Wochen. Bei Schilddrüsen-Themen oder Medikamenten vorher ärztlich abklären.' },
-  { id: 'd3', n: 'Vitamin D3/K2', dose: '1.000 IE (Tropfen)', at: 'abend', opt: 1, season: [10, 3],
-    why: 'Fettlöslich, also auch zum Abendessen. Wichtig vor allem von Oktober bis März, wenn die Sonne in Deutschland kaum reicht. Die App erinnert dich in diesen Monaten täglich, im Sommer bleibt es freiwillig. Wer es genau wissen will: Wert beim Hausarzt messen lassen.' },
+    why: 'Die Uhrzeit ist egal, wichtig ist „jeden Tag“, auch an Ruhetagen. Morgens ins Müsli oder in den Shake ist am leichtesten zu merken. Viel Wasser dazu. 3–5 g reichen laut Studien auch; 7 g lagern etwas mehr Wasser ein.' },
+  { id: 'd3', n: 'Vitamin D3/K2', dose: '1.000 IE (Tropfen)', at: 'frueh', opt: 1, season: [10, 3],
+    why: 'Morgens oder mittags mit etwas Fett (Leinsamen/Chia im Müsli, Käsebrot). Abends genommen kann Vitamin D bei manchen den Schlaf stören (Melatonin). Von Oktober bis März im Tagesring, im Sommer freiwillig. Laut deinem Gemini-Chat ist bei 1.000 IE ein extra K2 nicht nötig, schadet in den Tropfen aber auch nicht.' },
+  { id: 'omega', n: 'Omega-3 vegan (Algenöl)', dose: '1 Kapsel · 180 mg EPA + 350 mg DHA', at: 'abend',
+    why: 'Fettlöslich, also zur Hauptmahlzeit mit etwas Fett. Bei dir meist das Abendessen. In deinem Gemini-Chat ging es um 1–2 g EPA+DHA pro Tag; die Tagesdosis des Herstellers sind 2 Kapseln (~1 g). Ob du auf 2 gehst, entscheidest du, im Zweifel mit Hausarzt oder Apotheke.' },
+  { id: 'ashwa', n: 'Ashwagandha (KSM-66)', dose: 'max. 1 Kapsel', at: 'abend', cycle: [56, 21],
+    why: 'Abends zum Essen, hilft beim Runterfahren. Wichtig aus deinem Gemini-Chat: nicht mehr als 1 Kapsel, in Zyklen nehmen (die App plant 8 Wochen Einnahme, 3 Wochen Pause), nicht regelmäßig mit Alkohol kombinieren. Bei ungewöhnlicher Müdigkeit, Juckreiz, dunklem Urin, hellem Stuhl oder gelblichen Augen sofort absetzen und ärztlich abklären. Bei Schilddrüsen-Themen ebenfalls vorher abklären.' },
   { id: 'mag', n: 'Magnesium-Bisglycinat', dose: '2 Kapseln (150 mg)', at: 'schlaf',
-    why: 'Ca. 30–60 Min. vor dem Schlafen. Bisglycinat ist magenfreundlich und passt gut zur Entspannung am Abend. Nicht zusammen mit dem Kreatin am Morgen nötig.' }
+    why: '30–60 Min. vor dem Schlafen. In deinem Gemini-Chat wurden 200–300 mg abends als sinnvoll genannt; an Tagen mit viel Stress, viel Schwitzen, hartem Training oder bei einem Infekt kannst du eine 3. Kapsel nehmen. Wirst du davon eher unruhig statt ruhig, Dosis wieder senken.' }
 ];
 
 /* Meilensteine */
