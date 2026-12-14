@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.4';
+const VERSION = '2026-12-14.5';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,9 +30,9 @@ let S;
 function blank() {
   return {
     v: 1,
-    set: { kcalTrain: T.kcalTrain, kcalRest: T.kcalRest, protein: T.protein, weighDay: P.weighDay, goal: +(P.startWeight - P.goalLoss).toFixed(1), start: P.start, supOff: {}, theme: 'dark', home: false, fokus: true },
+    set: { kcalTrain: T.kcalTrain, kcalRest: T.kcalRest, protein: T.protein, weighDay: P.weighDay, goal: +(P.startWeight - P.goalLoss).toFixed(1), start: P.start, supOff: {}, theme: 'dark', home: false, fokus: true, wake: '07:00' },
     sess: null, prog: {}, wo: [], food: {}, myFoods: [], fav: {}, day: {}, wt: {}, fest: {}, pause: null,
-    reduceNext: false, intol: {}, fokus: {}, ms: {}, onb: 0, bk: 0, rev: {}, homeIdx: 0, cur: null
+    reduceNext: false, intol: {}, fokus: {}, sleep: {}, park: {}, ms: {}, onb: 0, bk: 0, rev: {}, homeIdx: 0, cur: null
   };
 }
 function load(o) {
@@ -40,7 +40,7 @@ function load(o) {
   S = Object.assign(b, o);
   S.set = Object.assign(blank().set, o.set || {});
   if (!S.set.supOff || typeof S.set.supOff !== 'object') S.set.supOff = {};
-  for (const k of ['prog', 'food', 'fav', 'day', 'wt', 'fest', 'ms', 'rev', 'fokus']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
+  for (const k of ['prog', 'food', 'fav', 'day', 'wt', 'fest', 'ms', 'rev', 'fokus', 'sleep', 'park']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   for (const k of ['wo', 'myFoods']) if (!Array.isArray(S[k])) S[k] = [];
   if (!S.sess) {
     S.sess = {};
@@ -289,6 +289,7 @@ function renderHeute() {
   if (S.cur) bn = `<div class="banner hot"><b>Training läuft noch:</b> ${esc(S.cur.name)}. <button class="btn sm hot" data-resume style="margin-top:8px">Weiter</button></div>` + bn;
   $('#hBanners').innerHTML = bn;
   renderWeekCard();
+  renderSleep();
   renderFokus();
   renderReview();
 }
@@ -318,6 +319,43 @@ function renderWeekCard() {
   <div class="stats"><div class="stat"><b>${gym}/3</b><span>Studio</span></div><div class="stat"><b>${runs}/${rp.perWeek}</b><span>Läufe</span></div><div class="stat"><b>${wf.quote == null ? '–' : Math.round(wf.quote * 100) + '%'}</b><span>sinnvoll gegessen</span></div></div>
   <div class="mini" style="margin-top:14px"><div><div class="lbl"><span>Genuss-Budget 🍫</span><span>${kc(wf.g)} / ${kc(gb)} kcal</span></div><div class="bar hot ${gf > 1 ? 'over' : ''}"><i style="width:${clamp(gf, 0, 1) * 100}%"></i></div></div></div>
   <p class="mute" style="margin-top:8px">${gf > 1 ? 'Budget diese Woche aufgebraucht. Kein Drama: Die nächste Woche startet frisch.' : gf > .7 ? 'Fast aufgebraucht. Den Rest bewusst einplanen, z. B. für den Kuchen bei Oma.' : 'Genuss ist eingeplant: ca. 10 % deiner Wochenkalorien.'}${str > gym ? ` Dazu ${str - gym}× Home-Training.` : ''}</p>`;
+}
+
+/* Schlaf (KVT-I-Bausteine): kein Messen, keine Punkte. Nur Routine und Hilfe in der Nacht. */
+function renderSleep() {
+  const el = $('#sleepCard'), d = today(), h = new Date().getHours(), sl = S.sleep[d], ev = (S.sleep[d] || {}).ev || {};
+  let body = '';
+  if (h >= 4 && h < 12 && !(sl && sl.q)) {
+    body = `<p class="mute">Kurz und grob, ohne Nachrechnen: Wie war die Nacht?</p>
+    <div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><button class="btn ghost sm" data-slq="1">Zäh</button><button class="btn ghost sm" data-slq="2">Geht so</button><button class="btn ghost sm" data-slq="3">Gut</button></div>
+    <p class="tiny" style="margin-top:10px">Egal wie sie war: Steh zu deiner festen Zeit auf (${esc(S.set.wake)}), auch nach einer zähen Nacht. Das ist der wichtigste Anker für die nächste.</p>`;
+  } else if (h >= 4 && h < 17) {
+    const msg = sl && sl.q === 1 ? 'Nach einer zähen Nacht: kein Mittagsschlaf über 20 Min., nicht früher ins Bett. Bewegung und Tageslicht helfen am meisten.' : 'Bewegung und Tageslicht tagsüber machen abends müde.';
+    body = `<p class="mute">${h >= FIT.SLEEP.caffeineCutoff ? '☕ Koffein-Grenze erreicht: ab jetzt entkoffeiniert.' : `☕ Koffein bis ${FIT.SLEEP.caffeineCutoff} Uhr.`} ${msg}</p>`;
+  } else {
+    body = `<p class="mute">Abendroutine, kein Pflichtprogramm:</p>` + FIT.SLEEP.evening.map(x => `<label class="chk"><input type="checkbox" data-slev="${x.id}" ${ev[x.id] ? 'checked' : ''}><span><b>${esc(x.t)}</b>${x.id === 'park' ? ` <button class="btn ghost sm" data-park style="min-height:30px;padding:0 10px;margin-left:4px">Öffnen</button>` : ''}<br><span class="tiny">${esc(x.s)}</span></span></label>`).join('');
+  }
+  el.innerHTML = `<div class="row sb"><h3>🌙 Schlaf</h3><button class="btn ghost sm" data-sos>Ich liege wach</button></div>${body}`;
+}
+function nightSheet() {
+  const f = FIT.SLEEP.facts[Math.floor(Math.random() * FIT.SLEEP.facts.length)];
+  openSheet(`<h2>Du liegst wach. Das ist okay.</h2>
+  <p class="mute">Kein Licht anmachen, nicht auf die Uhr schauen. Such dir eins davon aus:</p>
+  <details class="rec" open><summary><b>1. Aufhören, es zu versuchen</b></summary><div class="body"><p style="font-size:15px">Bleib bequem liegen, Augen offen im Dunkeln, und nimm dir vor, einfach gemütlich wach zu bleiben. Nicht kämpfen, nicht zwingen. Wenn der Druck zum Einschlafen weg ist, kommt der Schlaf oft von allein. Das nennt man paradoxe Intention.</p></div></details>
+  <details class="rec"><summary><b>2. Ruhig atmen</b></summary><div class="body"><p style="font-size:15px">Durch die Nase: 4 Sekunden ein, 6 Sekunden aus. Langes Ausatmen schaltet den Körper auf Ruhe.</p><div class="breath" id="br">Ein</div><button class="btn ghost" id="brGo">Starten</button></div></details>
+  <details class="rec"><summary><b>3. Gedanken kreisen?</b></summary><div class="body"><p style="font-size:15px">Ein Gedanke ist nur ein Gedanke. Du musst ihn nicht lösen, nicht prüfen und nicht wegdrücken. Benenne ihn kurz („Da ist wieder der Sorgen-Gedanke“) und lass ihn da sein, wie ein Radio im Nebenzimmer. Lösen kannst du morgen beim Gedanken-Parken.</p></div></details>
+  <details class="rec"><summary><b>4. Aufstehen statt Wachliegen</b></summary><div class="body"><p style="font-size:15px">Fühlt es sich länger als etwa 20 Minuten an (schätzen, nicht nachschauen): aufstehen, in einen anderen Raum, gedimmtes Licht, etwas Ruhiges und Langweiliges. Erst zurück ins Bett, wenn die Augen schwer werden. So lernt dein Kopf wieder: Bett = schlafen.</p></div></details>
+  <div class="banner" style="margin-top:14px">${esc(f)}</div>`);
+  $('.sheet').classList.add('night');
+  let tm = 0;
+  $('#brGo').onclick = () => { const b = $('#br'); clearInterval(tm); let phase = 0, n = 0; const step = () => { if (!$('#br')) return clearInterval(tm); phase = 1 - phase; b.classList.toggle('in', phase === 1); b.style.transitionDuration = phase ? '4s' : '6s'; b.textContent = phase ? 'Ein' : 'Aus'; clearTimeout(tm); if (++n > 24) { b.textContent = 'Gut so'; return; } tm = setTimeout(step, phase ? 4000 : 6000); }; step(); $('#brGo').classList.add('hide'); };
+}
+function parkSheet() {
+  const d = today();
+  openSheet(`<h2>Gedanken parken</h2><p class="mute">Schreib auf, was im Kopf ist. Zu jedem Punkt: ein nächster kleiner Schritt oder „heute nicht lösbar“. Bleibt nur auf diesem iPhone.</p>
+  <div class="fld"><textarea id="parkT" rows="8" placeholder="Was kreist gerade? → nächster Schritt">${esc(S.park[d] || '')}</textarea></div>
+  <button class="btn" id="parkS">Geparkt, für heute erledigt</button>`);
+  $('#parkS').onclick = () => { const t = $('#parkT').value.trim(); if (t) S.park[d] = t; else delete S.park[d]; const e = (S.sleep[d] = S.sleep[d] || {}); e.ev = { ...(e.ev || {}), park: 1 }; save(); closeSheet(); renderAll(); toast('Geparkt. Morgen ist auch noch ein Tag.'); };
 }
 
 /* Fokus: persönliches Ziel, neutral benannt. Kein Druck: ein Neustart löscht nichts. */
@@ -736,7 +774,7 @@ function renderProfil() {
   const cs = (S.set.cycStart || {}).ashwa || P.start;
   $('#suppOut').innerHTML = `<div class="fld"><label for="ashStart">Ashwagandha-Zyklus gestartet am</label><input type="date" id="ashStart" value="${cs}"></div><p class="tiny">8 Wochen Einnahme, dann 3 Wochen Pause. Hast du schon vorher angefangen, trag dein Startdatum ein.</p>` + FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = FIT.SUPPS.filter(x => x.at === k); return `<h3 style="margin-top:14px">${ico} ${l}</h3>` + g.map(x => `<label class="swrow" style="margin:8px 0 0"><span style="flex:1">${esc(x.n)} <span class="tiny">· ${esc(x.dose)}</span><br><span class="tiny" style="font-weight:500">${esc(x.why)}</span></span><input type="checkbox" class="sw" role="switch" data-supoff="${x.id}" ${S.set.supOff[x.id] ? '' : 'checked'} aria-label="${esc(x.n)} im Tagesplan"></label>`).join(''); }).join('');
   $('#ashStart').onchange = () => { if (!$('#ashStart').value) return; S.set.cycStart = { ...(S.set.cycStart || {}), ashwa: $('#ashStart').value }; save(); toast('Zyklus gespeichert'); };
-  $('#sTheme').checked = S.set.theme === 'light'; $('#sFokus').checked = S.set.fokus !== false;
+  $('#sTheme').checked = S.set.theme === 'light'; $('#sFokus').checked = S.set.fokus !== false; $('#sWake').value = S.set.wake || '07:00';
   const p = S.pause, d = today();
   $('#pauseOut').innerHTML = p && (!p.to || p.to >= d) ? `<div class="banner warn">Pause seit ${dLong(p.from)}.</div><button class="btn" id="pEnd">Wieder fit, Pause beenden</button>` : `<button class="btn ghost" id="pStart">Ich bin krank: Pause ab heute</button>${p ? `<p class="tiny">Letzte Pause: ${dShort(p.from)}–${dShort(p.to)}</p>` : ''}`;
   if ($('#pStart')) $('#pStart').onclick = () => { S.pause = { from: d, to: null }; save(); renderAll(); toast('Gute Besserung! Pause ist an.'); };
@@ -751,6 +789,7 @@ function renderProfil() {
   <p><b>Gewicht:</b> 1× pro Woche wiegen, die App glättet die Werte zu einem Trend. Kreatin (${FIT.SUPPS[0].dose}) lagert in den ersten 3 Wochen 1–2 kg Wasser ein; Kalorien-Vorschläge kommen frühestens 5 Wochen nach dem Start.</p>
   <p><b>Nahrungsergänzung:</b> Kreatin, D3/K2 und Ashwagandha zum Frühstück (D3 abends kann den Schlaf stören), Omega-3 zum Abendessen. Magnesium je 1 Kapsel morgens und abends, Ashwagandha 1 Kapsel morgens, Omega-3 2 Kapseln zum Abendessen, D3/K2 an 5 Tagen pro Woche (Oktober bis März). Ashwagandha läuft in Zyklen (8 Wochen an, 3 Wochen Pause), nicht mit Alkohol.</p>
   <p><b>Aus deinen Gemini-Chats übernommen:</b> Kaffee erst nach dem Frühstück, nicht nüchtern. Süßes lieber direkt nach einer Mahlzeit statt allein (vermeidet Zucker-Absturz, Schwitzen, Unruhe). Eis und Gebäck wie Croissants oder Pastel de Nata haben bei dir schon Schwummrigkeit ausgelöst, Hafermilch und normales Brot verträgst du. Eiweiß überwiegend pflanzlich und aus Milchprodukten, rotes und verarbeitetes Fleisch selten, Alkohol selten. Sport wirkt bei dir gegen Unruhe nach Kaffee. Du läufst schon 60 Min. am Stück, deshalb startet der Laufplan bei 30–45 Min.</p>
+  <p><b>Schlaf:</b> Bausteine aus der Verhaltenstherapie bei Schlafstörungen (KVT-I): feste Aufstehzeit, Koffein nur bis 12 Uhr, Gedanken früh am Abend parken, erst müde ins Bett, nachts nicht kämpfen (paradoxe Intention), bei langem Wachliegen aufstehen. Die App misst bewusst keinen Schlaf, weil Messen die Angst vor dem Nicht-Schlafen eher verstärkt. Halten die Probleme über Wochen an, ist eine KVT-I bei Therapeut*innen oder als ärztlich verordnete App (DiGA) der wirksamste nächste Schritt.</p>
   <p><b>Laufen:</b> Wegen des Hustens bestimmt die Nasenatmung das Tempo.</p>
   <p class="tiny">App-Version ${VERSION}. Alle kcal-Werte sind Schätzungen.</p>`;
 }
@@ -759,7 +798,7 @@ function saveSettings() {
   S.set.kcalTrain = Math.round(n('#sKT', 1200, 5000, S.set.kcalTrain)); S.set.kcalRest = Math.round(n('#sKR', 1200, 5000, S.set.kcalRest));
   S.set.protein = Math.round(n('#sP', 40, 300, S.set.protein)); S.set.weighDay = +$('#sWD').value; S.set.goal = n('#sGoal', 40, 200, S.set.goal);
   if (/^\d{4}-\d{2}-\d{2}$/.test($('#sStart').value)) S.set.start = monday($('#sStart').value);
-  S.set.fokus = $('#sFokus').checked; S.set.theme = $('#sTheme').checked ? 'light' : 'dark';
+  S.set.fokus = $('#sFokus').checked; if (/^\d{2}:\d{2}$/.test($('#sWake').value)) S.set.wake = $('#sWake').value; S.set.theme = $('#sTheme').checked ? 'light' : 'dark';
   document.documentElement.dataset.theme = S.set.theme;
   save(); renderAll(); toast('Gespeichert');
 }
@@ -830,7 +869,7 @@ function renderAll() {
 window.addEventListener('hashchange', go);
 $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : '#profil'; };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-supinfo],[data-fk],[data-fkt],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-supinfo],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -844,13 +883,16 @@ document.addEventListener('click', e => {
   if (ds.go) { location.hash = '#' + ds.go; return; }
   if (ds.fk) { const k = ds.fk, v = S.fokus[k]; if (v === undefined) S.fokus[k] = 1; else if (v === 1) S.fokus[k] = 0; else delete S.fokus[k]; save(); return renderFokus(); }
   if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
+  if (ds.sos != null) return nightSheet();
+  if (ds.park != null) { e.preventDefault(); return parkSheet(); }
+  if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderSleep(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
   if (ds.supinfo) { e.preventDefault(); const x = FIT.SUPPS.find(y => y.id === ds.supinfo); const tm = FIT.SUPP_TIMES.find(y => y[0] === x.at); return openSheet(`<h2>💊 ${esc(x.n)}</h2><p class="mute">${esc(x.dose)} · ${tm[2]} ${tm[1]}</p><p>${esc(x.why)}</p><p class="tiny" style="margin-top:12px">Allgemeine Hinweise, keine medizinische Beratung.</p>`); }
   if (ds.revok) { S.rev[ds.revok] = 1; save(); return renderAll(); }
   if (ds.editex) { const [k, id] = ds.editex.split('|'); return editExSheet(k, id); }
   if (ds.addex) return editExSheet(ds.addex, null);
   if (ds.delwo) { const w = S.wo[+ds.delwo]; if (w && confirm(`„${woTitle(w)}“ vom ${dShort(w.date)} löschen?`)) { S.wo.splice(+ds.delwo, 1); save(); renderAll(); } return; }
   if (ds.food) { const f = foodById(ds.food); if (!f) return; const d = fDate; const before = dayFood(d).filter(x => { const y = foodById(x.id); return !x.g && (!y || y.c !== 'ba'); }).length; addFood(d, f);
-    const hint = (f.warn || (S.intol || {})[f.id]) ? '⚠ ' + (f.warn || 'Hast du schon mal als „nicht gut vertragen“ markiert.') : f.c === 'ba' && f.id.startsWith('kaffee') && !before && d === today() ? 'Tipp: Kaffee lieber nach dem Frühstück, nicht nüchtern.' : f.g && !before && d === today() ? 'Tipp: Süßes lieber direkt nach einer Mahlzeit, nicht allein, das vermeidet den Zucker-Absturz.' : null;
+    const hint = (f.warn || (S.intol || {})[f.id]) ? '⚠ ' + (f.warn || 'Hast du schon mal als „nicht gut vertragen“ markiert.') : f.id.startsWith('kaffee') && d === today() && new Date().getHours() >= FIT.SLEEP.caffeineCutoff ? 'Nach 12 Uhr lieber entkoffeiniert: Koffein wirkt bis in die Nacht.' : f.c === 'ba' && f.id.startsWith('kaffee') && !before && d === today() ? 'Tipp: Kaffee lieber nach dem Frühstück, nicht nüchtern.' : f.g && !before && d === today() ? 'Tipp: Süßes lieber direkt nach einer Mahlzeit, nicht allein, das vermeidet den Zucker-Absturz.' : null;
     if (hint) setTimeout(() => toast(hint), 2600); renderAll(); toast(`${f.n.split(':')[0]} eingetragen`, () => { const L = dayFood(d); L.pop(); S.fav[f.id] = Math.max(0, (S.fav[f.id] || 1) - 1); save(); renderAll(); }); if (!hint && f.note && (S.fav[f.id] || 0) <= 1) setTimeout(() => toast(f.note), 2500); return; }
   if (ds.quickfood) { addFood(today(), foodById(ds.quickfood)); closeSheet(); renderAll(); toast('Eingetragen'); return; }
   if (ds.fedit) return foodEditSheet(+ds.fedit);
@@ -863,6 +905,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.sup) { const d = today(); const day = S.day[d] = S.day[d] || {}; day.sup = { ...(day.sup || {}), [t.dataset.sup]: t.checked ? 1 : 0 }; save(); renderAll(); }
+  if (t.dataset.slev) { const d = today(); const e2 = S.sleep[d] = S.sleep[d] || {}; e2.ev = { ...(e2.ev || {}), [t.dataset.slev]: t.checked ? 1 : 0 }; save(); }
   if (t.dataset.supoff) { S.set.supOff[t.dataset.supoff] = t.checked ? 0 : 1; save(); renderAll(); }
 });
 $('#player').addEventListener('click', playerClick);

@@ -145,8 +145,9 @@ FIT.FOOD_CATS = [
   ['fav', 'Häufig'], ['fr', 'Frühstück'], ['mi', 'Mittag & Brot'], ['ab', 'Abendessen'], ['pr', 'Eiweiß'], ['sn', 'Snacks & Obst'], ['ge', 'Genuss'], ['ba', 'Getränke']
 ];
 FIT.FOODS = [
-  { id: 'kaffee', n: 'Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Basis, zählt nie als Ausnahme. Am besten erst NACH dem Frühstück, nicht nüchtern: so bleibt Schwummrigkeit und Hitze aus (dein Gemini-Chat).' },
+  { id: 'kaffee', n: 'Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Basis, zählt nie als Ausnahme. Am besten erst NACH dem Frühstück, nicht nüchtern (so bleibt Schwummrigkeit und Hitze aus), und nur bis 12 Uhr.' },
   { id: 'kaffee2', n: 'Zweiter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba' },
+  { id: 'decaf', n: 'Entkoffeinierter Kaffee mit Hafermilch', k: 70, p: 1, c: 'ba', note: 'Gute Wahl für den Nachmittag: gleiches Ritual, kein Koffein.' },
   { id: 'muesli', n: 'Müsli: Hafer, Mandelmilch, Leinsamen/Chia, ½ Apfel', k: 340, p: 11, c: 'fr' },
   { id: 'muesliB', n: 'Müsli wie immer + Banane', k: 430, p: 12, c: 'fr' },
   { id: 'muesliP', n: 'Eiweiß-Müsli: wie immer + 150 g Skyr oder 1 Messlöffel Whey', k: 450, p: 33, c: 'fr', star: 1,
@@ -266,6 +267,23 @@ FIT.SUPPS = [
   { id: 'mag', n: 'Magnesium-Bisglycinat', dose: '1 Kapsel (75 mg)', at: 'schlaf',
     why: '30–60 Min. vor dem Schlafen. In deinem Gemini-Chat wurden 200–300 mg am Tag als sinnvoll genannt; mit 2 Kapseln liegst du bei 150 mg. An Tagen mit viel Stress, Schwitzen oder hartem Training ist abends eine Kapsel mehr möglich.' }
 ];
+
+/* Schlaf: Bausteine aus der kognitiven Verhaltenstherapie bei Schlafstörungen (KVT-I), für den Alltag vereinfacht. */
+FIT.SLEEP = {
+  caffeineCutoff: 12,
+  evening: [
+    { id: 'park', t: 'Gedanken parken', s: 'Früh am Abend, nicht im Bett: 10 Minuten aufschreiben, was im Kopf kreist, und zu jedem Punkt einen nächsten kleinen Schritt oder „heute nicht lösbar“. Danach ist das Thema für heute erledigt.', from: 17 },
+    { id: 'dim', t: 'Runterfahren', s: 'Etwa 1 Stunde vor dem Schlafen: Licht dimmen, Arbeit und Nachrichten weg, etwas Ruhiges (lesen, duschen, Musik). Kein Pflichtprogramm, nur ein Signal an den Körper.', from: 20 },
+    { id: 'tired', t: 'Erst ins Bett, wenn du müde bist', s: 'Müde heißt: Augen werden schwer, Kopf nickt weg. Nicht ins Bett, nur weil es „Zeit ist“. Das Bett ist zum Schlafen da, nicht zum Wachliegen.', from: 20 }
+  ],
+  facts: [
+    'Eine schlechte Nacht ist unangenehm, aber nicht gefährlich. Der Körper holt fehlenden Tiefschlaf in der nächsten Nacht von selbst nach.',
+    'Fast alle schätzen nachts ihre Wachzeit deutlich länger ein, als sie war. Du hast vermutlich mehr geschlafen, als es sich anfühlt.',
+    'Auch ruhiges Liegen mit geschlossenen Augen erholt. Du musst nicht schlafen, damit die Nacht etwas bringt.',
+    'Schlaf lässt sich nicht erzwingen. Je mehr man es versucht, desto wacher wird man. Der Trick ist, es nicht mehr zu versuchen.',
+    'Der morgige Tag wird auch nach einer kurzen Nacht machbar. Das hast du bestimmt schon öfter erlebt.'
+  ]
+};
 
 /* Meilensteine */
 FIT.MILESTONES = [
