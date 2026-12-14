@@ -51,6 +51,9 @@ Besondere Ereignisse: Woche 5 krank (Di–So), Woche 6 wieder fit, Woche 7 und 1
 | 24 | D3/K2 Wochenziel (frische Daten) | Mo–Fr sichtbar, nach 5 Einnahmen Sa/So ausgeblendet |
 | 25 | Baukasten (donnerstags) | Gericht aus Bausteinen wird mit Summe eingetragen, „speichern“ legt eigenes Gericht an |
 | 26 | Einkaufsliste oben unter „Essen“ | eigene Posten hinzufügen und abhaken |
+| 28 | Tag abschließen (Heute) | wird gespeichert, „Wieder öffnen“ funktioniert, über 80 Tage abgeschlossen |
+| 29 | Kalorienziel je Training | Grundbedarf + Zuschlag je Einheit (geplant/erledigt), Rahmen ±10 %, Eiweiß ≥ 90 % |
+| 30 | Einträge bearbeiten | Mengen je Bestandteil, Zutat hinzufügen/entfernen, alte „2 ×“-Einträge werden korrekt umgerechnet |
 | 27 | Pausenzeiten aus älterem Stand | werden auf die neuen, kürzeren Zeiten umgestellt (Bankdrücken 2:30 → 2:00) |
 
 ## Manuell auf dem iPhone (nicht automatisierbar)
@@ -60,11 +63,11 @@ Besondere Ereignisse: Woche 5 krank (Di–So), Woche 6 wieder fit, Woche 7 und 1
 - Pausentimer: Ton/Vibration (iOS spielt Töne nur bei aktivem Bildschirm)
 - Sicherung speichern über das Teilen-Menü (iCloud Drive)
 
-## Ergebnis (14.12.2026, Version 2026-12-14.10)
+## Ergebnis (14.12.2026, Version 2026-12-14.16)
 
 16 Wochen simuliert: 76 Einheiten (46 Studio, 20 Läufe, 10 Home), 113 Tage mit Essen und Wasser, 16 Wochenpläne mit Einkaufsliste.
 
-**249 Prüfungen bestanden, 0 fehlgeschlagen, 0 JavaScript-Fehler.** (Ein Fehlschlag im Lauf lag am Test selbst: D3 war am geprüften Tag schon abgehakt und wurde korrekt angezeigt; mit frischen Daten separat bestätigt.)
+**363 Prüfungen bestanden, 0 fehlgeschlagen, 0 JavaScript-Fehler.** (Ein Fehlschlag im Lauf lag am Test selbst: D3 war am geprüften Tag schon abgehakt und wurde korrekt angezeigt; mit frischen Daten separat bestätigt.)
 
 Durch die Tests gefunden und behoben:
 - Versions-Mix nach Updates (neue Seite, alte Logik aus dem Cache → leere Karte): Skripte haben jetzt eine Versionsnummer in der URL, der Service Worker lädt beide immer passend zueinander.
@@ -74,6 +77,7 @@ Durch die Tests gefunden und behoben:
 - „Heute nicht“ beim Home-Zirkel machte den Tag nicht zur Erholung.
 - Der Schalter „Heute daheim“ blieb dauerhaft an; er gilt jetzt nur für den Tag.
 - Fällt eine Karte aus, bleiben die anderen sichtbar (statt leerer Bereiche).
+- Alte Einträge mit Faktor „2 ×“ wurden beim ersten Bearbeiten doppelt umgerechnet (4 ×). Behoben.
 - Baukasten und Sicherung nutzten dieselbe interne Element-ID („Speichern“ hätte den falschen Knopf erwischt). Umbenannt; ein Scan findet keine weiteren Doppelungen.
 
 Ausführen: `pip install playwright && playwright install chromium && python3 tests/sim.py` (Dauer ca. 8 Min.).

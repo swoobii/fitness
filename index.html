@@ -292,7 +292,8 @@ section{scroll-margin-top:80px}
  <div class="pnav"><a href="#p-ziele" data-jump>Ziele</a><a href="#p-supp" data-jump>Nahrungsergänzung</a><a href="#p-pause" data-jump>Krank &amp; Pause</a><a href="#p-fest" data-jump>Festtage</a><a href="#p-bk" data-jump>Sicherung</a><a href="#p-info" data-jump>So rechnet die App</a></div>
  <section class="card" id="p-ziele">
   <h2>Ziele &amp; Einstellungen</h2>
-  <div class="two"><div class="fld"><label for="sKT">kcal Trainingstag</label><input id="sKT" type="number" inputmode="numeric"></div><div class="fld"><label for="sKR">kcal Ruhetag</label><input id="sKR" type="number" inputmode="numeric"></div></div>
+  <div class="two"><div class="fld"><label for="sKR">Grundbedarf ohne Training (kcal)</label><input id="sKR" type="number" inputmode="numeric"></div><div class="fld"><label for="sBR">Laufen (kcal pro Minute)</label><input id="sBR" type="text" inputmode="decimal"></div></div>
+  <div class="two"><div class="fld"><label for="sBG">Zuschlag Push/Pull (kcal)</label><input id="sBG" type="number" inputmode="numeric"></div><div class="fld"><label for="sBL">Zuschlag Beine (kcal)</label><input id="sBL" type="number" inputmode="numeric"></div></div>
   <div class="two"><div class="fld"><label for="sP">Eiweiß pro Tag (g)</label><input id="sP" type="number" inputmode="numeric"></div><div class="fld"><label for="sWD">Wiegetag</label><select id="sWD"><option value="0">Montag</option><option value="1">Dienstag</option><option value="2">Mittwoch</option><option value="3">Donnerstag</option><option value="4">Freitag</option><option value="5">Samstag</option><option value="6">Sonntag</option></select></div></div>
   <div class="two"><div class="fld"><label for="sGoal">Zielgewicht (Trend, kg)</label><input id="sGoal" type="text" inputmode="decimal"></div><div class="fld"><label for="sStart">Planstart (Montag)</label><input id="sStart" type="date"></div></div>
   <div class="fld"><label for="sWater">Wasser pro Tag in Litern (Trainingstage +0,5 l)</label><input id="sWater" type="text" inputmode="decimal"></div>
@@ -345,9 +346,9 @@ section{scroll-margin-top:80px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-14.15"></script>
-<script src="anim.js?v=2026-12-14.15"></script>
-<script src="app.js?v=2026-12-14.15"></script>
+<script src="data.js?v=2026-12-14.16"></script>
+<script src="anim.js?v=2026-12-14.16"></script>
+<script src="app.js?v=2026-12-14.16"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

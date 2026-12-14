@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-14.15';
+const VERSION = '2026-12-14.16';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,7 +31,7 @@ let S;
 function blank() {
   return {
     v: 1,
-    set: { kcalTrain: T.kcalTrain, kcalRest: T.kcalRest, protein: T.protein, weighDay: P.weighDay, goal: +(P.startWeight - P.goalLoss).toFixed(1), start: P.start, supOff: {}, theme: 'dark', home: false, fokus: true, wake: '07:00', water: 2500 },
+    set: { kcalTrain: T.kcalTrain, kcalRest: T.kcalRest, protein: T.protein, weighDay: P.weighDay, goal: +(P.startWeight - P.goalLoss).toFixed(1), start: P.start, supOff: {}, theme: 'dark', home: false, fokus: true, wake: '07:00', water: 2500, bonus: { push: 300, pull: 300, legs: 400, home: 150, run: 10, other: 6 } },
     sess: null, prog: {}, wo: [], food: {}, myFoods: [], fav: {}, day: {}, wt: {}, fest: {}, pause: null,
     reduceNext: false, intol: {}, fokus: {}, sleep: {}, park: {}, mplan: {}, shop: {}, water: {}, ms: {}, onb: 0, bk: 0, rev: {}, homeIdx: 0, cur: null
   };
@@ -41,6 +41,7 @@ function load(o) {
   S = Object.assign(b, o);
   S.set = Object.assign(blank().set, o.set || {});
   if (!S.set.supOff || typeof S.set.supOff !== 'object') S.set.supOff = {};
+  S.set.bonus = Object.assign({ push: 300, pull: 300, legs: 400, home: 150, run: 10, other: 6 }, S.set.bonus || {});
   for (const k of ['prog', 'food', 'fav', 'day', 'wt', 'fest', 'ms', 'rev', 'fokus', 'sleep', 'park', 'mplan', 'shop', 'water']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
   for (const k of ['wo', 'myFoods']) if (!Array.isArray(S[k])) S[k] = [];
   if (!S.sess) {
@@ -112,7 +113,44 @@ function longRunMin(d) {
   return [m, m];
 }
 const isTrainDay = d => { const w = woOn(d); if (w.some(x => GYM.includes(x.type) || x.type === 'run')) return true; if (d < today()) return false; const p = planFor(d); return p.kind === 'gym' || p.kind === 'run'; };
-const kcalTarget = d => isTrainDay(d) ? S.set.kcalTrain : S.set.kcalRest;
+/* Kalorienziel = Grundbedarf ohne Training + Zuschlag je nach tatsächlichem (bzw. heute noch geplantem) Training */
+function woBonus(w) {
+  const B = S.set.bonus;
+  if (GYM.includes(w.type)) return Math.round((B[w.type] || 300) * (w.home ? 0.7 : 1));
+  if (w.type === 'run') return Math.round((w.min || 0) * B.run);
+  if (w.type === 'home') return B.home;
+  return Math.round((w.dur || 30) * B.other);
+}
+const WO_LBL = { push: 'Push', pull: 'Pull', legs: 'Beine', run: 'Lauf', home: 'Home-Training', other: 'Training' };
+function kcalInfo(d) {
+  const done = woOn(d).map(w => ({ t: w.type === 'run' ? `Lauf ${w.min} Min.` : w.name || WO_LBL[w.type] || 'Training', k: woBonus(w) }));
+  let planned = null;
+  if (d === today() && !(S.day[d] && S.day[d].closed)) {
+    const p = planFor(d), B = S.set.bonus;
+    if (p.kind === 'gym' && !woOn(d).some(w => GYM.includes(w.type))) planned = { t: FIT.SESSIONS[p.s].name + ' (geplant)', k: Math.round((B[p.s] || 300) * (S.set.home ? 0.7 : 1)) };
+    if (p.kind === 'run' && !woOn(d).some(w => w.type === 'run')) planned = { t: 'Lauf (geplant)', k: Math.round((p.min[0] + p.min[1]) / 2 * B.run) };
+    if (p.kind === 'home' && !woOn(d).some(w => w.type === 'home')) planned = { t: 'Home-Zirkel (geplant)', k: B.home };
+  }
+  const total = S.set.kcalRest + done.reduce((a, x) => a + x.k, 0) + (planned ? planned.k : 0);
+  return { base: S.set.kcalRest, done, planned, total };
+}
+const kcalTarget = d => kcalInfo(d).total;
+/* Tagesbewertung: im Rahmen, wenn kcal ±10 % und Eiweiß mindestens 90 % des Ziels */
+const RANGE = { kLo: 0.9, kHi: 1.1, p: 0.9 };
+function dayEval(d) {
+  const t = dayTot(d), kt = kcalTarget(d);
+  const kLo = Math.round(kt * RANGE.kLo / 10) * 10, kHi = Math.round(kt * RANGE.kHi / 10) * 10, pMin = Math.round(S.set.protein * RANGE.p);
+  const inK = t.k >= kLo && t.k <= kHi, inP = t.p >= pMin;
+  return { t, kt, kLo, kHi, pMin, inK, inP, ok: inK && inP && t.n > 0, closed: !!(S.day[d] && S.day[d].closed) };
+}
+function evalText(e) {
+  if (e.ok) return 'Im Rahmen ✓ Kalorien und Eiweiß passen.';
+  const parts = [];
+  if (e.t.k > e.kHi) parts.push(`${kc(e.t.k - e.kHi)} kcal über dem Rahmen`);
+  if (e.t.k < e.kLo) parts.push(`${kc(e.kLo - e.t.k)} kcal unter dem Rahmen`);
+  if (!e.inP) parts.push(`${e.pMin - Math.round(e.t.p)} g Eiweiß zu wenig`);
+  return parts.join(', ') + '. Kein Drama, morgen ist ein neuer Tag.';
+}
 
 /* ---------- Essen ---------- */
 const allFoods = () => [...FIT.FOODS, ...FIT.RECIPES.map(r => ({ ...r, c: 'ab', rec: 1 })), ...S.myFoods];
@@ -129,7 +167,7 @@ function weekFood(d) {
     const x = addD(m, i); if (fest(x)) continue;
     budget += kcalTarget(x) * T.genussShare;
     const t = dayTot(x); g += t.g; tot += t.k;
-    if (t.n) { logged++; if (t.p >= S.set.protein * 0.95) protDays++; }
+    if (t.n) { logged++; if (t.p >= S.set.protein * RANGE.p) protDays++; }
   }
   return { budget, g, tot, quote: tot ? 1 - g / tot : null, protDays, logged };
 }
@@ -326,12 +364,12 @@ function renderHeute() {
     tr = { ico: '🏠', h: p.c.name, p: 'Mittagspause daheim, ca. 20–25 Min.', act: `<div class="acts2"><button class="btn" data-home="${p.c.id}">Zirkel starten</button><button class="btn ghost" data-skiphome>Heute nicht</button></div>` };
   } else tr = { ico: '🌿', h: 'Erholung', p: (p.why ? p.why + ' ' : '') + 'Ein Spaziergang tut trotzdem gut.', done: true, act: `<button class="btn ghost" data-other>Doch etwas gemacht? Eintragen</button>` };
   items.push({ k: 'move', ...tr });
-  // 2 Essen
-  const protOk = t.p >= S.set.protein * 0.95, inFrame = t.n > 0 && t.k <= kt + 100;
-  items.push({ k: 'food', ico: '🥗', h: fd ? `Festtag: ${fd}` : 'Essen & Eiweiß', done: protOk && inFrame,
-    p: fd ? 'Genieß den Tag. Er zählt nicht in die 90-%-Quote. Eiweiß trotzdem im Blick behalten.' : (t.n ? `${kc(t.k)} von ${kc(kt)} kcal · ${Math.round(t.p)} von ${S.set.protein} g Eiweiß` : `Ziel heute: ${kc(kt)} kcal und ${S.set.protein} g Eiweiß.`),
-    extra: `<div class="mini">${bar('Eiweiß', t.p, S.set.protein, 'g')}${bar('Kalorien', t.k, kt, 'kcal')}</div>${new Date().getHours() >= 16 ? gapHTML(d) : ''}`,
-    act: `<button class="btn ${protOk && inFrame ? 'ghost' : ''}" data-go="essen">Essen eintragen</button>` });
+  // 2 Essen (wird abends abgeschlossen; erfolgreich, wenn kcal ±10 % und Eiweiß ≥ 90 %)
+  const ev = dayEval(d);
+  items.push({ k: 'food', ico: '🥗', h: fd ? `Festtag: ${fd}` : ev.closed ? 'Essen abgeschlossen' : 'Essen & Eiweiß', done: ev.closed, ring: ev.closed && (ev.ok || !!fd),
+    p: fd ? 'Genieß den Tag. Er zählt nicht in die 90-%-Quote. Eiweiß trotzdem im Blick behalten.' : ev.closed ? evalText(ev) : `Rahmen heute: ${kc(ev.kLo)}–${kc(ev.kHi)} kcal und mindestens ${ev.pMin} g Eiweiß.`,
+    extra: `<div class="mini">${rangeBar('Eiweiß', t.p, ev.pMin, null, S.set.protein, 'g')}${rangeBar('Kalorien', t.k, ev.kLo, ev.kHi, kt, 'kcal')}${kcalNote(d)}</div>${!ev.closed && new Date().getHours() >= 16 ? gapHTML(d) : ''}`,
+    act: ev.closed ? `<button class="btn ghost" data-dayopen>Wieder öffnen</button>` : `<div class="acts2"><button class="btn" data-go="essen">Essen eintragen</button><button class="btn ghost" data-dayclose ${t.n ? '' : 'disabled'}>Tag abschließen</button></div>` });
   // 3 Nahrungsergänzung
   const sl = suppList(d);
   if (sl.length) {
@@ -348,7 +386,7 @@ function renderHeute() {
     items.push({ k: 'wt', ico: '⚖️', h: 'Wiegetag', done: v != null, p: v != null ? `${nf(v)} kg eingetragen.` : 'Morgens, nüchtern, nach der Toilette. Eine Zahl, kein Urteil.', act: v != null ? '' : `<div class="row"><input class="inp" id="wtIn" type="text" inputmode="decimal" autocomplete="off" placeholder="kg" style="flex:1"><button class="btn sm" id="wtSave">Speichern</button></div>` });
   }
   const ringItems = items.filter(i => i.k !== 'wt');
-  const nDone = ringItems.filter(i => i.done).length;
+  const nDone = ringItems.filter(i => i.ring ?? i.done).length;
   $('#ringSvg').innerHTML = ringSvg(nDone / ringItems.length);
   $('#ringN').textContent = `${nDone}/${ringItems.length}`;
   const cur = items.find(i => !i.done);
@@ -376,6 +414,15 @@ function renderHeute() {
 function bar(l, v, max, u) {
   const f = max ? v / max : 0;
   return `<div><div class="lbl"><span>${l}</span><span>${kc(v)} / ${kc(max)} ${u}</span></div><div class="bar ${f > 1.05 && u === 'kcal' ? 'over' : ''}"><i style="width:${clamp(f, 0, 1) * 100}%"></i></div></div>`;
+}
+function rangeBar(l, v, lo, hi, goal, u) {
+  const max = (hi || goal) * 1.25, f = v / max, ok = v >= lo && (!hi || v <= hi);
+  const mk = x => `<span class="mk" style="left:${clamp(x / max, 0, 1) * 100}%"></span>`;
+  return `<div><div class="lbl"><span>${l}</span><span>${kc(v)} ${u} · ${hi ? `${kc(lo)}–${kc(hi)}` : `ab ${kc(lo)}`}${ok ? ' ✓' : ''}</span></div><div class="bar ${hi && v > hi ? 'over' : ''}"><i style="width:${clamp(f, 0, 1) * 100}%"></i>${mk(lo)}${hi ? mk(hi) : ''}</div></div>`;
+}
+function kcalNote(d) {
+  const ki = kcalInfo(d), x = [...ki.done, ...(ki.planned ? [ki.planned] : [])];
+  return `<div class="tiny">Ziel ${kc(ki.total)} kcal = Grundbedarf ${kc(ki.base)}${x.map(y => ` + ${esc(y.t)} ${kc(y.k)}`).join('')}</div>`;
 }
 function woTitle(w) {
   if (GYM.includes(w.type)) return FIT.SESSIONS[w.type].name + (w.home ? ' daheim' : '');
@@ -766,7 +813,10 @@ function renderEssen() {
   const d = fDate, t = dayTot(d), kt = kcalTarget(d), fd = fest(d);
   $('#fDay').textContent = d === today() ? 'Heute' : d === addD(today(), -1) ? 'Gestern' : dLong(d);
   $('#fNext').disabled = d >= today();
-  $('#fTotals').innerHTML = (fd ? `<div class="banner hot" style="margin:0">🎉 ${esc(fd)}: zählt nicht in die 90-%-Quote.</div>` : '') + bar('Eiweiß', t.p, S.set.protein, 'g') + bar(`Kalorien (${isTrainDay(d) ? 'Trainingstag' : 'Ruhetag'})`, t.k, kt, 'kcal') + (t.g ? `<div class="tiny">davon Genuss: ${kc(t.g)} kcal</div>` : '');
+  const ev = dayEval(d);
+  $('#fTotals').innerHTML = (fd ? `<div class="banner hot" style="margin:0">🎉 ${esc(fd)}: zählt nicht in die 90-%-Quote.</div>` : '') + rangeBar('Eiweiß', t.p, ev.pMin, null, S.set.protein, 'g') + rangeBar('Kalorien', t.k, ev.kLo, ev.kHi, kt, 'kcal') + kcalNote(d) + (t.g ? `<div class="tiny">davon Genuss: ${kc(t.g)} kcal</div>` : '')
+    + (ev.closed ? `<div class="banner ${ev.ok ? '' : 'warn'}" style="margin:4px 0 0"><b>Tag abgeschlossen.</b> ${esc(evalText(ev))} <button class="btn ghost sm" data-dayopen data-d="${d}" style="margin-top:8px">Wieder öffnen</button></div>`
+      : t.n ? `<button class="btn ghost" data-dayclose data-d="${d}" style="margin-top:4px">Tag abschließen</button>` : '');
   { const n = shopOpen(); $('#shopTop').innerHTML = `🛒 Einkaufsliste${n ? ` <span class="pill acc">${n}</span>` : ''}`; }
   $('#gapHost').innerHTML = d === today() && new Date().getHours() >= 15 ? gapHTML(d) : '';
   renderPlan();
@@ -1000,7 +1050,7 @@ function renderFortschritt() {
   const goalPts = tr.length ? [[dayNum(tr[0].d), S.set.goal], [Math.max(dayNum(tr[tr.length - 1].d), dayNum(tr[0].d) + 7), S.set.goal]] : [];
   chart($('#wtChart'), [{ pts: goalPts, color: 'var(--hot)', dash: 1, w: 1.5 }, { pts: tr.map(p => [dayNum(p.d), p.v]), color: 'var(--mute)', line: false, dots: 1 }, { pts: tr.map(p => [dayNum(p.d), p.t]), color: 'var(--acc)' }], { dec: 1, empty: 'Erste Messung am Wiegetag eintragen' });
   $('#wtAdd').onclick = () => { const v = parseFloat(String($('#wtV').value).replace(',', '.')); if (!(v > 30 && v < 250)) return toast('Bitte ein Gewicht in kg eingeben'); S.wt[$('#wtD').value || d] = v; save(); checkMs(); renderAll(); toast('Gespeichert'); };
-  if ($('#advOk')) $('#advOk').onclick = () => { S.set.kcalTrain += adv.dir; S.set.kcalRest += adv.dir; S.set.advAt = d; save(); renderAll(); toast(`Neue Ziele: ${kc(S.set.kcalTrain)} / ${kc(S.set.kcalRest)} kcal`); };
+  if ($('#advOk')) $('#advOk').onclick = () => { S.set.kcalRest += adv.dir; S.set.advAt = d; save(); renderAll(); toast(`Neuer Grundbedarf: ${kc(S.set.kcalRest)} kcal`); };
   // Kraft
   const mains = FIT.ROTATION.flatMap(k => sessEx(k)).filter(e => e.kind === 'w' || e.id === 'klimm');
   if (!mains.find(e => e.id === exSel)) exSel = mains[0] && mains[0].id;
@@ -1048,7 +1098,7 @@ function renderProfil() {
   $('#pTop').innerHTML = `<div class="nextlbl">Dein Ziel bis Sommer</div><h2 style="font-size:22px;margin-top:4px">Moderater Muskelaufbau, −${nf(P.goalLoss)} kg Fett, Halbmarathon in Reichweite</h2>
   <p class="mute">${P.age} Jahre · ${P.height} cm · Start ${nf(P.startWeight)} kg${last ? ` · jetzt ${nf(last.t)} kg (Trend)` : ''} · Ziel ${nf(S.set.goal)} kg bis ${dShort(P.summer)}${P.summer.slice(0, 4)}</p>
   <div class="stats"><div class="stat"><b>${S.wo.filter(isStrength).length}</b><span>Krafteinheiten</span></div><div class="stat"><b>${Object.keys(S.ms).length}</b><span>Meilensteine</span></div><div class="stat"><b>${weeksLeft()}</b><span>Wochen übrig</span></div></div>`;
-  $('#sKT').value = S.set.kcalTrain; $('#sKR').value = S.set.kcalRest; $('#sP').value = S.set.protein; $('#sWD').value = S.set.weighDay; $('#sGoal').value = nf(S.set.goal); $('#sStart').value = S.set.start;
+  $('#sKR').value = S.set.kcalRest; $('#sBG').value = S.set.bonus.push; $('#sBL').value = S.set.bonus.legs; $('#sBR').value = S.set.bonus.run; $('#sP').value = S.set.protein; $('#sWD').value = S.set.weighDay; $('#sGoal').value = nf(S.set.goal); $('#sStart').value = S.set.start;
   const cs = (S.set.cycStart || {}).ashwa || P.start;
   $('#suppOut').innerHTML = `<div class="fld"><label for="ashStart">Ashwagandha-Zyklus gestartet am</label><input type="date" id="ashStart" value="${cs}"></div><p class="tiny">8 Wochen Einnahme, dann 3 Wochen Pause. Hast du schon vorher angefangen, trag dein Startdatum ein.</p>` + FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = FIT.SUPPS.filter(x => x.at === k); return `<h3 style="margin-top:14px">${ico} ${l}</h3>` + g.map(x => `<label class="swrow" style="margin:8px 0 0"><span style="flex:1">${esc(x.n)} <span class="tiny">· ${esc(x.dose)}</span><br><span class="tiny" style="font-weight:500">${esc(x.why)}</span></span><input type="checkbox" class="sw" role="switch" data-supoff="${x.id}" ${S.set.supOff[x.id] ? '' : 'checked'} aria-label="${esc(x.n)} im Tagesplan"></label>`).join(''); }).join('');
   $('#ashStart').onchange = () => { if (!$('#ashStart').value) return; S.set.cycStart = { ...(S.set.cycStart || {}), ashwa: $('#ashStart').value }; save(); toast('Zyklus gespeichert'); };
@@ -1060,7 +1110,7 @@ function renderProfil() {
   const fl = { ...FIT.FESTTAGE, ...S.fest };
   $('#festList').innerHTML = Object.entries(fl).sort().filter(([x]) => x >= addD(d, -7)).map(([x, n]) => `<li><span class="grow">${dLong(x)}<div class="tiny">${esc(n)}</div></span>${S.fest[x] ? `<button class="x" data-delfest="${x}" aria-label="Ausnahmetag löschen">×</button>` : ''}</li>`).join('') || '<li class="mute">Keine kommenden Festtage.</li>';
   $('#bkLast').textContent = S.bk ? `Letzte Sicherung: ${dLong(ymd(new Date(S.bk)))}` : 'Noch keine Sicherung gespeichert.';
-  $('#infoTxt').innerHTML = `<p><b>Kalorien:</b> Grundumsatz nach Mifflin-St-Jeor ≈ 1.810 kcal, mit Bürojob und Training ≈ 2.600 kcal Erhaltung. Ziel: im Schnitt ca. 300 kcal darunter. Trainingstage (Studio, Lauf) ${kc(S.set.kcalTrain)} kcal, Ruhetage ${kc(S.set.kcalRest)} kcal. Bewegt sich der Trend 3 Wochen kaum, schlägt die App 100 kcal weniger vor.</p>
+  $('#infoTxt').innerHTML = `<p><b>Kalorien:</b> Grundumsatz nach Mifflin-St-Jeor ≈ 1.810 kcal, mit Bürojob und Training ≈ 2.600 kcal Erhaltung. Grundbedarf ohne Training ${kc(S.set.kcalRest)} kcal. Dazu kommt, was du an dem Tag trainierst: Push/Pull +${S.set.bonus.push}, Beine +${S.set.bonus.legs} (größere Muskeln, mehr Verbrauch), Home-Zirkel +${S.set.bonus.home}, Laufen ${nf(S.set.bonus.run)} kcal pro Minute, anderes Training ${S.set.bonus.other} kcal pro Minute; daheim statt Studio 70 %. Heute geplantes Training ist schon eingerechnet; wird es nichts, zählt beim Abschließen nur, was du wirklich gemacht hast. Ein Tag ist „im Rahmen“, wenn die Kalorien ±10 % um das Ziel liegen und du mindestens 90 % deines Eiweißziels erreichst. Bewegt sich der Gewichtstrend 3 Wochen kaum, schlägt die App 100 kcal weniger Grundbedarf vor.</p>
   <p><b>Eiweiß:</b> ${S.set.protein} g ≈ 1,8 g pro kg. Bei überwiegend vegetarischem Essen der wichtigste Hebel für Muskeln.</p>
   <p><b>90/10:</b> Bis zu 10 % der Wochenkalorien sind Genuss. Festtage zählen nicht mit. Kaffee mit Oatly ist Basis, kein Genuss.</p>
   <p><b>Training:</b> Doppelte Progression. Schaffst du in allen Sätzen das obere Ende des Wiederholungsbereichs, steigt das Gewicht um eine Stufe. Bleibt eine Übung 3 Einheiten ohne Fortschritt, meldet die App ein Plateau und bietet einen Neustart mit 10 % weniger an. In den Wochen ${DELOAD.join(', ')} ist Entlastung.</p>
@@ -1073,7 +1123,8 @@ function renderProfil() {
 }
 function saveSettings() {
   const n = (id, a, b, def) => { const v = parseFloat(String($(id).value).replace(',', '.')); return isNaN(v) ? def : clamp(v, a, b); };
-  S.set.kcalTrain = Math.round(n('#sKT', 1200, 5000, S.set.kcalTrain)); S.set.kcalRest = Math.round(n('#sKR', 1200, 5000, S.set.kcalRest));
+  S.set.kcalRest = Math.round(n('#sKR', 1200, 5000, S.set.kcalRest));
+  { const g = Math.round(n('#sBG', 0, 1500, S.set.bonus.push)); S.set.bonus.push = S.set.bonus.pull = g; S.set.bonus.legs = Math.round(n('#sBL', 0, 1500, S.set.bonus.legs)); S.set.bonus.run = n('#sBR', 0, 25, S.set.bonus.run); }
   S.set.protein = Math.round(n('#sP', 40, 300, S.set.protein)); S.set.weighDay = +$('#sWD').value; S.set.goal = n('#sGoal', 40, 200, S.set.goal);
   if (/^\d{4}-\d{2}-\d{2}$/.test($('#sStart').value)) S.set.start = monday($('#sStart').value);
   { const w = parseFloat(String($('#sWater').value).replace(',', '.')); if (w >= 1 && w <= 6) S.set.water = Math.round(w * 1000); }
@@ -1151,7 +1202,7 @@ function renderAll() {
 window.addEventListener('hashchange', go);
 $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : '#profil'; };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -1169,6 +1220,8 @@ document.addEventListener('click', e => {
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
   if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderSleep(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
   if (ds.water) { const d = today(), was = S.water[d] || 0, g = waterGoal(d); S.water[d] = Math.max(0, was + +ds.water); save(); renderWater(); if (was < g && S.water[d] >= g) toast('💧 Wasserziel erreicht'); return; }
+  if (ds.dayclose != null) { const d = ds.d || today(); const e2 = dayEval(d); S.day[d] = { ...(S.day[d] || {}), closed: 1 }; save(); renderAll(); toast(e2.ok ? '✓ Tag im Rahmen abgeschlossen' : 'Tag abgeschlossen'); return; }
+  if (ds.dayopen != null) { const d = ds.d || today(); if (S.day[d]) delete S.day[d].closed; save(); return renderAll(); }
   if (ds.gapadd) { const ids = ds.gapadd.split(','), d = today(); ids.forEach(id => { const f = foodById(id); if (f) addFood(d, f); }); renderAll(); toast('Eingetragen'); return; }
   if (ds.planpick != null) return planPickSheet();
   if (ds.planrm) { const m = planWeek(); const P = S.mplan[m]; if (P) P.r = P.r.filter(x => x !== ds.planrm); save(); return renderAll(); }

@@ -203,6 +203,13 @@ async def main():
             if wd == 6: await click_food(pg, 'kuchen', 'ge')
             if random.random() < 0.3: await click_food(pg, 'schoki2', 'ge')
             await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+            if await pg.locator('#steps [data-dayclose]').count() and not await pg.locator('#steps [data-dayclose]').is_disabled():
+                await pg.click('#steps [data-dayclose]')
+                ok('Tag abschließen', await S(pg, f"!!(S.day['{ds}']||{{}}).closed"))
+                if n == 10:
+                    await pg.click('#steps [data-dayopen]'); ok('Tag wieder öffnen', await S(pg, f"!(S.day['{ds}']||{{}}).closed")); await pg.click('#steps [data-dayclose]')
+            if plan['kind'] == 'gym' and not sick and n > 2:
+                kt = await pg.evaluate(f"window.__fit.renderAll && 0") or 0
             for _ in range(random.choice([4, 6, 8])): await pg.click('[data-water="250"]')
             await pg.click('[data-water="-250"]')
             if n == 3: ok('Wasser wird gezählt', await S(pg, f"S.water['{ds}']") >= 1500)
@@ -232,6 +239,8 @@ async def main():
         # ---------- Abschlussprüfungen ----------
         prog = await S(pg, 'S.prog')
         ok('Bankdrücken steigt über die Wochen', bank_w[-1][1] > bank_w[0][1], bank_w[:3] + bank_w[-2:])
+        closed = await S(pg, "Object.values(S.day).filter(x=>x.closed).length")
+        ok('Viele Tage abgeschlossen', closed > 80, closed)
         ok('Warum gespeichert', await S(pg, 'S.set.fokusWhy') == 'klarer Kopf')
         ok('Plan der Folgewoche ist gesetzt', await S(pg, 'Object.keys(S.mplan).length') >= 10)
         ok('Plateau bei Seitenheben erkannt', prog['seiten']['st'] >= 3, prog['seiten'])
