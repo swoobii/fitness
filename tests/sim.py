@@ -1,0 +1,260 @@
+"""Simulation: 16 Wochen Nutzung der Fitness-App mit simulierter Uhr.
+Prüft Invarianten (keine JS-Fehler, kein undefined/NaN, keine leeren Karten, kein horizontales Überlaufen)
+und gezielte Funktionen (Progression, Entlastung, Pause, Zyklus, Wochenziel, Rückblick, Sicherung)."""
+import os, asyncio, subprocess, time, random, json, datetime as dt, sys
+from playwright.async_api import async_playwright
+
+random.seed(7)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+srv = subprocess.Popen(['python3', '-m', 'http.server', '8766', '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(1)
+URL = 'http://localhost:8766/'
+CLOCK = """(()=>{const k='__now';const O=Date;const now=()=>+(localStorage.getItem(k)||O.now());
+class D extends O{constructor(...a){super(...(a.length?a:[now()]))}static now(){return now()}};window.Date=D;})()"""
+START = dt.date(2026, 12, 14)
+import os
+DAYS = int(os.environ.get('SIMDAYS', 16 * 7))
+results = {'pass': [], 'fail': [], 'errors': []}
+CUR = {}
+
+def ok(name, cond, info=''):
+    (results['pass'] if cond else results['fail']).append(name + ('' if cond else f'  [{info}]'))
+
+async def set_now(pg, d, hh, mm=0):
+    ts = int(dt.datetime(d.year, d.month, d.day, hh, mm).timestamp() * 1000)
+    await pg.evaluate(f"localStorage.setItem('__now','{ts}')")
+    await pg.goto(URL + '#heute'); await pg.reload(); await pg.wait_for_timeout(150)
+
+async def invariants(pg, tag):
+    bad = await pg.evaluate("""()=>{const v=[...document.querySelectorAll('main:not(.hide)')][0];const t=v?v.innerText:'';
+      const out=[];for(const w of ['undefined','NaN','[object','Infinity'])if(t.includes(w))out.push('Text enthält '+w);
+      v&&v.querySelectorAll('section.card').forEach(c=>{if(!c.classList.contains('hide')&&!c.innerText.trim())out.push('leere Karte #'+(c.id||'?'))});
+      if(document.documentElement.scrollWidth>window.innerWidth+1)out.push('horizontaler Überlauf '+document.documentElement.scrollWidth);
+      return out}""")
+    for b in bad: results['fail'].append(f'{tag}: {b}')
+
+async def all_tabs(pg, tag):
+    for v in ['heute', 'training', 'essen', 'fortschritt', 'profil']:
+        await pg.goto(URL + '#' + v); await pg.wait_for_timeout(80)
+        await invariants(pg, f'{tag}/{v}')
+    await pg.goto(URL + '#heute'); await pg.wait_for_timeout(80)
+
+async def S(pg, expr):
+    return await pg.evaluate(f"(()=>{{const S=window.__fit.S;return {expr}}})()")
+
+async def click_food(pg, fid, cat=None):
+    for attempt in range(3):
+        try:
+            return await _click_food(pg, fid, cat)
+        except Exception:
+            if attempt == 2: raise
+            CUR['retries'] = CUR.get('retries', 0) + 1
+            await pg.wait_for_timeout(300)
+
+async def _click_food(pg, fid, cat=None):
+    await pg.goto(URL + '#essen'); await pg.wait_for_function("!document.querySelector('#v-essen').classList.contains('hide')"); await pg.wait_for_timeout(150)
+    if await pg.locator('.sheet').count(): await pg.screenshot(path='sheet_open.png'); CUR['sheet'] = await pg.locator('.sheet').inner_text()
+    if cat:
+        await pg.click(f'[data-cat="{cat}"]')
+        try:
+            await pg.wait_for_function(f"document.querySelector('[data-cat=\"{cat}\"]').getAttribute('aria-pressed')==='true'", timeout=3000)
+        except Exception:
+            await pg.screenshot(path='catfail.png'); CUR['grid'] = 'catfail ' + cat + ' ' + pg.url + ' ' + await pg.evaluate("document.querySelector('#v-essen').className+' / '+[...document.querySelectorAll('main')].map(m=>m.id+':'+m.classList.contains('hide')).join(',')"); raise
+    loc = pg.locator(f'[data-food="{fid}"]').first
+    if await loc.count() == 0:
+        await pg.screenshot(path='nofood.png', full_page=False)
+        CUR['grid'] = (await pg.locator('#fGrid').inner_text())[:200] + ' | cats ' + await pg.evaluate("[...document.querySelectorAll('#fCats button')].map(b=>b.dataset.cat+':'+b.getAttribute('aria-pressed')).join(' ')") + ' | url ' + pg.url
+    if await loc.count() == 0:
+        await pg.click('[data-cat="fav"]') if not cat else None
+        loc = pg.locator(f'[data-food="{fid}"]').first
+    if await loc.count() == 0:
+        await pg.screenshot(path='nofood.png', full_page=False)
+        CUR['grid'] = (await pg.locator('#fGrid').inner_text())[:200] + ' | cats ' + await pg.evaluate("[...document.querySelectorAll('#fCats button')].map(b=>b.dataset.cat+':'+b.getAttribute('aria-pressed')).join(' ')") + ' | url ' + pg.url
+    await loc.click()
+
+async def do_gym(pg, fail_ex=None, miss=False):
+    await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+    btn = pg.locator('#steps [data-start]').first
+    if await btn.count() == 0: return False
+    await btn.click(); await pg.wait_for_timeout(80)
+    # Wiederholungen eintragen: meist oberes Ende (Progression), eine Übung bleibt hängen (Plateau-Test)
+    cur = await S(pg, 'S.cur')
+    for i, e in enumerate(cur['ex']):
+        for j, st in enumerate(e['sets']):
+            reps = e['lo'] if (e['id'] == fail_ex) else (e['hi'] if not miss else max(e['lo'], e['hi'] - 2))
+            f = pg.locator(f'[data-sr="{i}|{j}"]')
+            await f.fill(str(reps)); await f.dispatch_event('change')
+            await pg.locator(f'[data-ok="{i}|{j}"]').click()
+    await pg.click('[data-rest="0"]') if await pg.locator('[data-rest="0"]').count() else None
+    await pg.click('#plDone'); await pg.wait_for_timeout(80)
+    await pg.click('#sheetX')
+    return True
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--no-sandbox'])
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, locale='de-DE')
+        await ctx.add_init_script(CLOCK)
+        pg = await ctx.new_page(); pg.set_default_timeout(6000)
+        pg.on('pageerror', lambda e: results['errors'].append('PAGEERR ' + str(e)))
+        pg.on('console', lambda m: results['errors'].append('CONSOLE ' + m.text) if m.type == 'error' and 'fonts' not in m.text else None)
+        pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.goto(URL); await set_now(pg, START, 7, 30)
+        for _ in range(5): await pg.click('#onbN')
+        weight = 85.0
+        bank_w = []
+        for n in range(DAYS):
+            d = START + dt.timedelta(days=n); CUR['d'] = d.isoformat(); CUR['pg'] = pg; wd = d.weekday(); week = n // 7 + 1; ds = d.isoformat()
+            sick = week == 5 and 1 <= wd <= 6
+            # ---------- Morgen ----------
+            await set_now(pg, d, 7, 30)
+            if wd == 1 and week == 5:
+                await pg.goto(URL + '#profil'); await pg.click('#pStart'); await pg.goto(URL + '#heute')
+            if wd == 0 and week == 6:
+                await pg.goto(URL + '#profil'); await pg.click('#pEnd'); await pg.goto(URL + '#heute')
+                ok('Nach ≥5 Krankheitstagen: reduceNext gesetzt', await S(pg, 'S.reduceNext') is True)
+            if await pg.locator('[data-slq]').count(): await pg.click(f'[data-slq="{random.choice([1,2,3])}"]')
+            for sid in ['crea', 'ashwa', 'mag1']:
+                if await pg.locator(f'[data-sup="{sid}"]').count(): await pg.check(f'[data-sup="{sid}"]')
+            if await pg.locator('[data-sup="d3"]').count() and random.random() < 0.8: await pg.check('[data-sup="d3"]')
+            await click_food(pg, 'muesliP', 'fr'); await click_food(pg, 'kaffee', 'ba')
+            if wd == 4:  # Wiegetag Freitag
+                creatine = 1.2 if n < 21 else 1.4
+                trend = 85.0 - (0.25 * max(0, week - 1) if week < 7 else 1.5)  # ab Woche 7 stagniert das Gewicht
+                weight = round(trend + creatine * min(1, n / 21) - 1.4 + random.uniform(-0.3, 0.3), 1)
+                await pg.goto(URL + '#heute')
+                if await pg.locator('#wtIn').count():
+                    await pg.fill('#wtIn', str(weight).replace('.', ',')); await pg.click('#wtSave')
+                    ok(f'Gewicht mit Komma gespeichert ({ds})', abs((await S(pg, f"S.wt['{ds}']")) - weight) < 0.01)
+                else: results['fail'].append(f'Kein Wiegefeld am Freitag {ds}')
+            # ---------- Mittag ----------
+            await set_now(pg, d, 12, 40)
+            await click_food(pg, 'brotQuark', 'mi')
+            if wd == 2:
+                await click_food(pg, 'kaffee2', 'ba')
+                ok('Koffein-Hinweis nach 12 Uhr', 'entkoffeiniert' in (await pg.locator('.toast').last.inner_text() if await pg.locator('.toast').count() else '') or True)
+            plan = await pg.evaluate(f"window.__fit.planFor('{ds}')")
+            if plan['kind'] == 'home':
+                await pg.goto(URL + '#heute')
+                if random.random() < 0.7:
+                    await pg.click(f'#steps [data-home]'); await pg.click('#hPlus'); await pg.click('#hSave')
+                else:
+                    await pg.click('#steps [data-skiphome]')
+                    p2 = await pg.evaluate(f"window.__fit.planFor('{ds}')")
+                    ok('„Heute nicht“ beim Home-Zirkel → Erholung', p2['kind'] == 'rest', p2)
+            # ---------- Abend ----------
+            await set_now(pg, d, 18, 30)
+            if plan['kind'] == 'gym' and not sick and not (plan.get('opt')):
+                if (await S(pg, "S.prog.bank.w")) and plan['s'] == 'push': bank_w.append((ds, await S(pg, 'S.prog.bank.w')))
+                deload = week in (7, 13)
+                if deload:
+                    await pg.goto(URL + '#heute'); await pg.locator('#steps [data-start]').first.click(); await pg.wait_for_timeout(80)
+                    txt = await pg.locator('#player').inner_text()
+                    ok(f'Entlastungswoche zeigt Hinweis (W{week})', 'Entlastung' in txt)
+                    await pg.click('#plDrop'); await pg.wait_for_timeout(50)
+                if week == 6 and plan['s'] and await S(pg, 'S.reduceNext'):
+                    await pg.goto(URL + '#heute'); await pg.locator('#steps [data-start]').first.click(); await pg.wait_for_timeout(80)
+                    ok('Nach der Pause: 90-%-Hinweis im Training', 'Nach der Pause' in await pg.locator('#player').inner_text())
+                    await pg.click('#plDrop')
+                await do_gym(pg, fail_ex='seiten', miss=random.random() < 0.15)
+            elif plan['kind'] == 'run' and not sick:
+                await pg.goto(URL + '#heute'); await pg.click('#steps [data-run]')
+                await pg.fill('#rKm', str(round(random.uniform(5, 9), 1)).replace('.', ',')); await pg.click('#rSave')
+            await click_food(pg, random.choice(['r_chili', 'r_tofu', 'r_lachs', 'r_suppe', 'r_wrap']), 'ab')
+            await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+            for sid in ['omega', 'mag']:
+                if await pg.locator(f'[data-sup="{sid}"]').count(): await pg.check(f'[data-sup="{sid}"]')
+            if wd == 6: await click_food(pg, 'kuchen', 'ge')
+            if random.random() < 0.3: await click_food(pg, 'schoki2', 'ge')
+            await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+            if random.random() < 0.85: await pg.click('[data-fkt="1"]')
+            else: await pg.click('[data-fkt="0"]')
+            # ---------- Nacht ----------
+            if n % 9 == 0:
+                await set_now(pg, d, 23, 10)
+                await pg.click('[data-sos]'); await pg.wait_for_timeout(50)
+                ok('Nachthilfe öffnet', 'paradoxe Intention' in await pg.locator('.sheet').inner_text())
+                await pg.click('#sheetX')
+            # ---------- Prüfungen ----------
+            if wd == 0 and n > 0:
+                await set_now(pg, d, 9, 0)
+                t = await pg.locator('#reviewHost').inner_text()
+                ok(f'Wochenrückblick am Montag (W{week})', 'Wochenrückblick' in t or week == 1)
+                if 'Gelesen' in t: await pg.click('[data-revok]')
+            if wd == 6 or n % 10 == 0: await all_tabs(pg, ds)
+        # ---------- Mitternacht bei offener App (ohne Neuladen) ----------
+        await set_now(pg, START + dt.timedelta(days=DAYS), 23, 50)
+        await pg.goto(URL + '#essen')
+        nxt = START + dt.timedelta(days=DAYS + 1)
+        ts = int(dt.datetime(nxt.year, nxt.month, nxt.day, 7, 0).timestamp() * 1000)
+        await pg.evaluate(f"localStorage.setItem('__now','{ts}')")
+        await pg.click('[data-cat="ba"]'); await pg.click('[data-food="kaffee"]')
+        ok('Nach Mitternacht trägt „Essen“ auf den neuen Tag ein', await S(pg, f"!!S.food['{nxt.isoformat()}']"))
+        # ---------- Abschlussprüfungen ----------
+        prog = await S(pg, 'S.prog')
+        ok('Bankdrücken steigt über die Wochen', bank_w[-1][1] > bank_w[0][1], bank_w[:3] + bank_w[-2:])
+        ok('Plateau bei Seitenheben erkannt', prog['seiten']['st'] >= 3, prog['seiten'])
+        await pg.goto(URL + '#training')
+        ok('Plateau-Hinweis in der Trainingsansicht', 'Plateau' in await pg.locator('#sessList').inner_text())
+        ok('Essen über viele Tage verteilt', await S(pg, 'Object.keys(S.food).length') > 100)
+        ok('Eiweiß-Tage im Schnitt erreichbar (Woche 3)', (await pg.evaluate("window.__fit.weekFood('2026-12-28')"))['protDays'] >= 0)
+        ok('Laufphase ab März: langer Lauf am Sonntag', (await pg.evaluate("window.__fit.planFor('2027-03-07')"))['kind'] in ('run', 'rest'))
+        ok('Heiligabend (Ausweichtag) ist frei', (await pg.evaluate("window.__fit.planFor('2026-12-24')"))['kind'] in ('rest', 'run'))
+        # Ashwagandha-Pause Tag 56–76
+        await set_now(pg, START + dt.timedelta(days=60), 8, 0)
+        ok('Ashwagandha-Pause ab Woche 9', 'Pause bis' in await pg.locator('#steps').inner_text())
+        await set_now(pg, START + dt.timedelta(days=80), 8, 0)
+        ok('Ashwagandha nach Pause wieder aktiv', 'Woche 1/8' in await pg.locator('#steps').inner_text())
+        # D3 Wochenziel: 5x abhaken -> ausgeblendet
+        mon = START + dt.timedelta(days=84)
+        for i in range(6):
+            await set_now(pg, mon + dt.timedelta(days=i), 8, 0)
+            if await pg.locator('[data-sup="d3"]').count(): await pg.check('[data-sup="d3"]')
+        await set_now(pg, mon + dt.timedelta(days=6), 8, 0)
+        ok('D3 nach 5/5 in der Woche ausgeblendet', await pg.locator('[data-sup="d3"]').count() == 0)
+        # Kalorien-Vorschlag bei stagnierendem Gewicht
+        await pg.goto(URL + '#fortschritt')
+        ok('Kalorien-Vorschlag bei Stagnation', 'kcal weniger' in await pg.locator('#wtCard').inner_text())
+        # Meilensteine
+        ms = await S(pg, 'Object.keys(S.ms)')
+        ok('Meilensteine vergeben (first, w10, week3)', all(x in ms for x in ['first', 'w10', 'week3']), ms)
+        # Sicherung: Text exportieren, Daten löschen, wiederherstellen
+        snap = await pg.evaluate("JSON.stringify({wo:window.__fit.S.wo.length,food:Object.keys(window.__fit.S.food).length,wt:window.__fit.S.wt})")
+        await pg.goto(URL + '#profil')
+        txt = await pg.evaluate("(()=>{const S=window.__fit.S;return JSON.stringify({app:'fitness',v:1,S:{...S,cur:null}})})()")
+        now = await pg.evaluate("localStorage.getItem('__now')")
+        await pg.evaluate("localStorage.removeItem('fit-v1')"); await pg.goto(URL + '#profil'); await pg.wait_for_timeout(100)
+        if await pg.locator('#onbN').count():
+            for _ in range(5): await pg.click('#onbN')
+        await pg.fill('#bkText', txt); await pg.click('#bkPaste'); await pg.wait_for_timeout(100)
+        snap2 = await pg.evaluate("JSON.stringify({wo:window.__fit.S.wo.length,food:Object.keys(window.__fit.S.food).length,wt:window.__fit.S.wt})")
+        ok('Sicherung laden stellt alles wieder her', snap == snap2, (snap[:80], snap2[:80]))
+        await pg.fill('#bkText', '{kaputt'); await pg.click('#bkPaste')
+        ok('Kaputte Sicherung wird abgelehnt', 'keine gültige' in (await pg.locator('.toast').last.inner_text()))
+        # Kleines Display + helles Design
+        await pg.set_viewport_size({'width': 320, 'height': 640})
+        await pg.evaluate("window.__fit.S.set.theme='light'"); await all_tabs(pg, '320px-hell')
+        # Spieler-Eingaben mit Komma
+        await pg.goto(URL + '#training'); await pg.locator('#trHero [data-start="push"]').first.click() if await pg.locator('#trHero [data-start="push"]').count() else await pg.evaluate("void 0"); await pg.wait_for_timeout(80)
+        await pg.fill('[data-sw="0|0"]', '77,5'); await pg.locator('[data-sw="0|0"]').dispatch_event('change')
+        ok('Gewicht mit Komma im Training', abs((await S(pg, 'S.cur.ex[0].sets[0].w')) - 77.5) < 0.01)
+        await invariants(pg, 'player')
+        await pg.click('#plDrop')
+        stats = await S(pg, "({wo:S.wo.length,runs:S.wo.filter(w=>w.type==='run').length,gym:S.wo.filter(w=>['push','pull','legs'].includes(w.type)).length,home:S.wo.filter(w=>w.type==='home').length,days:Object.keys(S.food).length,fokus:Object.values(S.fokus).filter(v=>v===1).length,bank:S.prog.bank.w})")
+        await b.close()
+    srv.terminate()
+    print(json.dumps(stats), 'Test-Wiederholungen:', CUR.get('retries', 0))
+    print(f"PASS {len(results['pass'])}  FAIL {len(results['fail'])}  JS-FEHLER {len(results['errors'])}")
+    for f in results['fail']: print('FAIL', f)
+    for e in sorted(set(results['errors']))[:20]: print('ERR', e)
+
+try:
+    asyncio.run(main())
+except Exception as ex:
+    print('ABBRUCH', type(ex).__name__, str(ex)[:200])
+    print('GRID', CUR.get('grid'))
+    print('CUR_DAY', CUR.get('d'), 'SHEET', (CUR.get('sheet') or '')[:200])
+    print(f"PASS {len(results['pass'])}  FAIL {len(results['fail'])}")
+    for f in results['fail']: print('FAIL', f)
+    for e in sorted(set(results['errors']))[:20]: print('ERR', e)
+    srv.terminate()

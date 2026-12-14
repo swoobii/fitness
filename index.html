@@ -282,7 +282,7 @@ section{scroll-margin-top:80px}
   <h2>Ziele &amp; Einstellungen</h2>
   <div class="two"><div class="fld"><label for="sKT">kcal Trainingstag</label><input id="sKT" type="number" inputmode="numeric"></div><div class="fld"><label for="sKR">kcal Ruhetag</label><input id="sKR" type="number" inputmode="numeric"></div></div>
   <div class="two"><div class="fld"><label for="sP">Eiweiß pro Tag (g)</label><input id="sP" type="number" inputmode="numeric"></div><div class="fld"><label for="sWD">Wiegetag</label><select id="sWD"><option value="0">Montag</option><option value="1">Dienstag</option><option value="2">Mittwoch</option><option value="3">Donnerstag</option><option value="4">Freitag</option><option value="5">Samstag</option><option value="6">Sonntag</option></select></div></div>
-  <div class="two"><div class="fld"><label for="sGoal">Zielgewicht (Trend, kg)</label><input id="sGoal" type="number" step="0.1" inputmode="decimal"></div><div class="fld"><label for="sStart">Planstart (Montag)</label><input id="sStart" type="date"></div></div>
+  <div class="two"><div class="fld"><label for="sGoal">Zielgewicht (Trend, kg)</label><input id="sGoal" type="text" inputmode="decimal"></div><div class="fld"><label for="sStart">Planstart (Montag)</label><input id="sStart" type="date"></div></div>
   <div class="fld"><label for="sWake">Feste Aufstehzeit (auch am Wochenende ±1 Std.)</label><input id="sWake" type="time"></div>
   <label class="swrow" for="sFokus"><span>Fokus-Karte auf „Heute“ zeigen</span><input type="checkbox" class="sw" role="switch" id="sFokus"></label>
   <label class="swrow" for="sTheme"><span>Helles Design</span><input type="checkbox" class="sw" role="switch" id="sTheme"></label>
@@ -332,7 +332,8 @@ section{scroll-margin-top:80px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=2026-12-14.6"></script>
+<script src="app.js?v=2026-12-14.6"></script>
+<script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>
