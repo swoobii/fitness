@@ -183,6 +183,10 @@ nav a[aria-current=page]{background:var(--acc2);color:var(--acc)}
 /* progress */
 .chart{width:100%;height:180px;display:block;margin-top:10px}
 .chart text{fill:var(--mute);font:600 10px Manrope,system-ui}
+.fk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.fk button{min-height:40px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:700;color:var(--mute);padding:2px}
+.fk button.y{background:var(--acc2);color:var(--acc)}.fk button.n{background:var(--card2);color:var(--mute);opacity:.6}
+.fk button.t{outline:2px solid var(--ink);outline-offset:1px}
 .ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .ms div{border-radius:16px;background:var(--card2);border:1px solid var(--glass-b);padding:10px 6px;text-align:center;font-size:12px;opacity:.45}
 .ms div.got{opacity:1;border-color:var(--acc)}
@@ -228,6 +232,7 @@ section{scroll-margin-top:80px}
   <ol class="steps" id="steps"></ol>
  </section>
  <section class="card" id="weekCard"></section>
+ <section class="card" id="fokusCard"></section>
  <section class="card">
   <div class="row sb"><div><h3>Lust auf Süßes?</h3><p class="mute">Kein Verbot, nur ein kurzer Moment zum Entscheiden.</p></div><button class="btn hot sm" id="cravBtn">Optionen</button></div>
  </section>
@@ -273,6 +278,7 @@ section{scroll-margin-top:80px}
   <div class="two"><div class="fld"><label for="sKT">kcal Trainingstag</label><input id="sKT" type="number" inputmode="numeric"></div><div class="fld"><label for="sKR">kcal Ruhetag</label><input id="sKR" type="number" inputmode="numeric"></div></div>
   <div class="two"><div class="fld"><label for="sP">Eiweiß pro Tag (g)</label><input id="sP" type="number" inputmode="numeric"></div><div class="fld"><label for="sWD">Wiegetag</label><select id="sWD"><option value="0">Montag</option><option value="1">Dienstag</option><option value="2">Mittwoch</option><option value="3">Donnerstag</option><option value="4">Freitag</option><option value="5">Samstag</option><option value="6">Sonntag</option></select></div></div>
   <div class="two"><div class="fld"><label for="sGoal">Zielgewicht (Trend, kg)</label><input id="sGoal" type="number" step="0.1" inputmode="decimal"></div><div class="fld"><label for="sStart">Planstart (Montag)</label><input id="sStart" type="date"></div></div>
+  <label class="swrow" for="sFokus"><span>Fokus-Karte auf „Heute“ zeigen</span><input type="checkbox" class="sw" role="switch" id="sFokus"></label>
   <label class="swrow" for="sTheme"><span>Helles Design</span><input type="checkbox" class="sw" role="switch" id="sTheme"></label>
   <button class="btn" id="sSave" style="margin-top:12px">Speichern</button>
   <button class="btn ghost" id="sIntro" style="margin-top:10px">Einführung noch einmal zeigen</button>
