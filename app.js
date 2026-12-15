@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-15.1';
+const VERSION = '2026-12-15.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1235,7 +1235,33 @@ function restore(txt) {
 }
 
 /* ---------- Sheet & Toast ---------- */
-function openSheet(h) { $('#sheetHost').innerHTML = `<div class="scrim" id="scrim"></div><div class="sheet" role="dialog" aria-modal="true">${h}<button class="btn ghost" id="sheetX" style="margin-top:14px">Schließen</button></div>`; $('#scrim').onclick = $('#sheetX').onclick = closeSheet; }
+function openSheet(h) {
+  $('#sheetHost').innerHTML = `<div class="scrim" id="scrim"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><span class="grab" aria-hidden="true"></span><button class="sx" id="sheetXt" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${h}<button class="btn ghost" id="sheetX" style="margin-top:14px">Schließen</button></div>`;
+  $('#scrim').onclick = $('#sheetX').onclick = $('#sheetXt').onclick = closeSheet;
+  sheetSwipe($('#sheetHost .sheet'));
+}
+/* Nach unten wischen schließt: am Griff immer, im Inhalt nur, wenn ganz oben gescrollt */
+function sheetSwipe(sh) {
+  let y0 = null, dy = 0, fromHead = false;
+  sh.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
+    fromHead = !!e.target.closest('.shead');
+    if (!fromHead && sh.scrollTop > 0) return;
+    y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none';
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || (!fromHead && sh.scrollTop > 0)) { if (dy < 0) { y0 = null; sh.style.transform = ''; } return; }
+    if (e.cancelable) e.preventDefault();
+    sh.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return; y0 = null; sh.style.transition = 'transform .2s ease';
+    if (dy > 90) { sh.style.transform = 'translateY(100%)'; setTimeout(closeSheet, 180); } else sh.style.transform = '';
+  };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+}
 function closeSheet() { $('#sheetHost').innerHTML = ''; clearInterval(cravTimer); }
 let toastT = 0;
 function toast(t, undo) {

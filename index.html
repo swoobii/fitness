@@ -257,7 +257,10 @@ nav a[aria-current=page]{background:var(--acc2);color:var(--acc)}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgb(14 16 26/.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:49}
 .sheet{position:fixed;inset:auto 0 0 0;max-height:90vh;overflow:auto;background:var(--card);border-radius:30px 30px 0 0;border:1px solid var(--glass-b);border-bottom:0;box-shadow:0 -16px 40px rgb(0 0 0/.35);z-index:50;padding:28px 16px calc(24px + env(safe-area-inset-bottom))}
-.sheet::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--line)}
+.sheet{overscroll-behavior:contain;padding-top:0!important}
+.sheet>.shead{position:sticky;top:0;z-index:3;max-width:none;margin:0 -16px 6px;height:52px;background:var(--card);display:flex;justify-content:flex-end;align-items:center;padding:0 14px;border-radius:30px 30px 0 0;touch-action:none}
+.shead .grab{position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:5px;background:var(--line)}
+.shead .sx{width:36px;height:36px;min-height:36px;border-radius:18px;background:var(--soft);color:var(--ink);display:grid;place-items:center;margin-top:6px}
 .sheet>*{max-width:600px;margin-left:auto;margin-right:auto}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:20px;z-index:60;font-size:14px;font-weight:600;line-height:1.35;max-width:min(92vw,460px);width:max-content;text-align:left;box-shadow:var(--shadow-l);display:flex;gap:12px;align-items:center}
 .toast button{flex:none;min-height:30px;color:light-dark(#6EE7C8,#0E8A72);font-weight:800;padding:0 4px}
@@ -416,9 +419,9 @@ section{scroll-margin-top:80px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-15.1"></script>
-<script src="anim.js?v=2026-12-15.1"></script>
-<script src="app.js?v=2026-12-15.1"></script>
+<script src="data.js?v=2026-12-15.2"></script>
+<script src="anim.js?v=2026-12-15.2"></script>
+<script src="app.js?v=2026-12-15.2"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>
