@@ -27,8 +27,8 @@ function front(P) {
   const shL = [cx - w, top], shR = [cx + w, top];
   const arm = (s, dir) => { const a = P.arm[0] * dir, el = step(s, 180 - a, L.ua); return [el, step(el, 180 - (P.arm[0] + P.arm[1]) * dir, L.fa)]; };
   const [elL, haL] = arm(shL, -1), [elR, haR] = arm(shR, 1);
-  const hip = [cx, top + L.torso];
-  return { front: 1, shL, shR, elL, haL, elR, haR, hip, head: [cx, top - L.neck - L.head], knL: [cx - 7, hip[1] + L.th], ftL: [cx - 8, hip[1] + L.th + L.sh], knR: [cx + 7, hip[1] + L.th], ftR: [cx + 8, hip[1] + L.th + L.sh] };
+  const hip = [cx, top + L.torso], sp = P.sp || 0, lift = P.lift || 0;
+  return { front: 1, shL, shR, elL, haL, elR, haR, hip, head: [cx, top - L.neck - L.head], knL: [cx - 7 - sp * .5, hip[1] + L.th - lift * .3], ftL: [cx - 8 - sp, hip[1] + L.th + L.sh - lift * .6], knR: [cx + 7 + sp * .5, hip[1] + L.th - lift * .3], ftR: [cx + 8 + sp, hip[1] + L.th + L.sh - lift * .6] };
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerpP = (A, B, t) => { const o = {}; for (const k in A) o[k] = typeof A[k] === 'number' ? lerp(A[k], B[k] ?? A[k], t) : Array.isArray(A[k]) ? A[k].map((v, i) => typeof v === 'number' ? lerp(v, (B[k] || A[k])[i], t) : v) : A[k]; return o; };
@@ -78,6 +78,13 @@ const PAT = {
   legcurl: { A: { hip: [70, 82], t: -12, a: [170, 120], l: [90, 92, 0] }, B: { hip: [70, 82], t: -12, a: [170, 120], l: [90, 196, 100] }, bg: () => `<g class="pr">${ln([54, 86], [96, 86], 4)}${ln([58, 86], [54, 48], 4)}</g>` },
   legext: { A: { hip: [70, 82], t: -12, a: [170, 120], l: [90, 172] }, B: { hip: [70, 82], t: -12, a: [170, 120], l: [90, 92, 0] }, bg: () => `<g class="pr">${ln([54, 86], [96, 86], 4)}${ln([58, 86], [54, 48], 4)}</g>` },
   calf: { A: { t: 0, a: [160, 20], l: [180, 180, 100], anchor: ['ft', 92, 102] }, B: { t: 0, a: [160, 20], l: [180, 180, 135], anchor: ['ft', 92, 102] }, bg: () => `<g class="pr">${ln([80, 104], [112, 104], 4)}</g>` },
+  burpee: { tall: 1, A: { t: 0, a: [2, 0], l: [180, 180], anchor: ['ft', 66, 108] }, B: { t: 78, a: [180, 180], l: [258, 260, 180], anchor: ['ft', 40, 108] } },
+  jack: { front: 1, A: { arm: [10, 6], sp: 0, top: 40 }, B: { arm: [160, 12], sp: 16, top: 40 } },
+  climber: { A: { t: 76, a: [180, 180], l: [258, 260, 180], l2: [258, 260, 180], anchor: ['ha', 108, 108] }, B: { t: 76, a: [180, 180], l: [125, 220, 180], l2: [258, 260, 180], anchor: ['ha', 108, 108] } },
+  squatjump: { tall: 1, A: { t: 30, a: [150, 160], l: [96, 206], anchor: ['ft', 92, 108] }, B: { t: 0, a: [-4, -2], l: [180, 180, 150], anchor: ['ft', 92, 98] } },
+  airsquat: { A: { t: 2, a: [178, 178], l: [180, 180], anchor: ['ft', 92, 108] }, B: { t: 30, a: [88, 90], l: [96, 206], anchor: ['ft', 92, 108] } },
+  plank: { A: { t: 84, a: [180, 90], l: [264, 266, 180], anchor: ['el', 104, 108] }, B: { t: 86, a: [180, 90], l: [266, 268, 180], anchor: ['el', 104, 108] } },
+  thruster: { tall: 1, A: { t: 30, a: [160, 26], l: [96, 206], anchor: ['ft', 92, 108] }, B: { t: 0, a: [4, 2], l: [180, 180], anchor: ['ft', 92, 108] }, hold: 'kb' },
   wallsit: { A: { t: 0, a: [180, 180], l: [90, 180], anchor: ['ft', 92, 108] }, B: { t: 0, a: [180, 180], l: [92, 181], anchor: ['ft', 92, 108] }, bg: () => `<g class="pr">${ln([58, 20], [58, 110], 4)}</g>` }
 };
 
@@ -96,7 +103,8 @@ function draw(svg, key, t) {
       + ln(p.hip, p.sh, 5) + ln(p.hip, p.kn) + ln(p.kn, p.an) + ln(p.an, p.ft, 3) + ln(p.sh, p.el) + ln(p.el, p.ha)
       + `<circle cx="${p.head[0].toFixed(1)}" cy="${p.head[1].toFixed(1)}" r="${L.head}" class="hd"/>`;
   }
-  svg.innerHTML = `<line x1="0" y1="110" x2="160" y2="110" class="gr"/>${pat.bg ? pat.bg(p) : ''}<g class="bd">${body}</g>${pat.hold && PROPS[pat.hold] ? PROPS[pat.hold](p) : ''}`;
+  svg.setAttribute('viewBox', pat.tall ? '-10 -18 180 134' : '0 0 160 116');
+  svg.innerHTML = `<line x1="-10" y1="110" x2="170" y2="110" class="gr"/>${pat.bg ? pat.bg(p) : ''}<g class="bd">${body}</g>${pat.hold && PROPS[pat.hold] ? PROPS[pat.hold](p) : ''}`;
 }
 const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 function play(svg, key, lbl) {

@@ -72,6 +72,33 @@ async def _click_food(pg, fid, cat=None):
         CUR['grid'] = (await pg.locator('#fGrid').inner_text())[:200] + ' | cats ' + await pg.evaluate("[...document.querySelectorAll('#fCats button')].map(b=>b.dataset.cat+':'+b.getAttribute('aria-pressed')).join(' ')") + ' | url ' + pg.url
     await loc.click()
 
+async def do_home(pg):
+    await pg.click('#steps [data-home]'); await pg.wait_for_timeout(80)
+    cur = await S(pg, 'S.cur')
+    hc = cur['hc']; n0 = await S(pg, "S.wo.filter(w=>w.type==='home').length")
+    ok('Home-Workout läuft im Player', cur['circuit'] == 1 and len(cur['ex']) >= 4)
+    # Reihenfolge wie ein Mensch: immer die Übung im Fokus abhaken
+    guard = 0
+    while guard < 120:
+        guard += 1
+        c = await S(pg, 'S.cur')
+        if all(all(st['ok'] for st in e['sets']) for e in c['ex']): break
+        i = c['fi']; e = c['ex'][i]; j = next(k for k, st in enumerate(e['sets']) if not st['ok'])
+        if e.get('grp') is not None and CUR.get('zk') != CUR.get('week'):
+            CUR['zk'] = CUR.get('week')
+            ok('Zirkel zeigt Runde im Kopf', 'Runde' in await pg.locator('#player .plmid').inner_text())
+        await pg.click(f'[data-ok="{i}|{j}"]'); await pg.wait_for_timeout(25)
+        if e.get('grp') is not None:
+            c2 = await S(pg, 'S.cur'); g = [k for k, x in enumerate(c2['ex']) if x.get('grp') == e['grp']]
+            if i != g[-1]: ok('Zirkel: ohne Pause zur nächsten Übung der Runde', c2['fi'] == g[g.index(i) + 1] and not await pg.locator('#restBar:not(.hide)').count(), (i, c2['fi']))
+            elif j < len(e['sets']) - 1: ok('Zirkel: Rundenpause startet nach der letzten Übung', await pg.locator('#restBar:not(.hide)').count() == 1)
+        if await pg.locator('#restBar:not(.hide) [data-rest="0"]').count(): await pg.click('#restBar [data-rest="0"]')
+    await pg.click('#plDone'); await pg.wait_for_timeout(80)
+    ok('Home-Workout gespeichert', await S(pg, "S.wo.filter(w=>w.type==='home').length") == n0 + 1)
+    ok('Steigerung für Zirkel gespeichert', len(await S(pg, 'S.hprog||{}')) > 0)
+    ok('Bestzeit gespeichert', await S(pg, f"(S.hbest||{{}})['{hc}'] !== undefined"))
+    await pg.click('#sheetX')
+
 async def do_gym(pg, fail_ex=None, miss=False):
     await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
     btn = pg.locator('#steps [data-start]').first
@@ -160,7 +187,7 @@ async def main():
             if plan['kind'] == 'home':
                 await pg.goto(URL + '#heute')
                 if random.random() < 0.7:
-                    await pg.click(f'#steps [data-home]'); await pg.click('#hPlus'); await pg.click('#hSave')
+                    await do_home(pg)
                 else:
                     await pg.click('#steps [data-skiphome]')
                     p2 = await pg.evaluate(f"window.__fit.planFor('{ds}')")

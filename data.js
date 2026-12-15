@@ -112,14 +112,53 @@ FIT.REST = {"bank": 120, "schraeg": 90, "arnold": 75, "seiten": 45, "crunch": 40
 
 /* Mittagspause daheim: 20–25 Min. Kettlebell-Zirkel, abwechselnd A/B/C.
    Wegen des Hustens: Tempo so, dass du überwiegend durch die Nase atmen kannst. */
+/* Home-Workouts im Freeletics-Stil, nur mit deiner Ausrüstung:
+   Kettlebell 16 kg · Kurzhantel bis 10 kg · Curlstange bis 20 kg · Teraband · lose Deckengriffe · Liegestützgriffe · Bauch-/Dip-Schlaufen · Matte.
+   Aufbau wie im Studio: erst ein Kraft-Block (Sätze + Pause), dann ein Zirkel (Runden, Pause nach jeder Runde).
+   Husten: Nasenatmung ist die Tempo-Grenze. Jede Sprungübung hat eine Variante ohne Springen (easy). */
+FIT.HX = {
+  burpee: { n: 'Burpees', anim: 'burpee', easy: 'Ohne Springen: Füße einzeln zurück- und wieder vorsetzen, oben nur aufrichten.', how: ['Aus dem Stand in die Hocke, Hände auf den Boden.', 'Füße nach hinten in den Liegestütz springen, Körper gerade.', 'Füße zurück zu den Händen, aufrichten und mit den Armen nach oben strecken.'], err: ['Hüfte hängt im Liegestütz durch', 'Rundrücken beim Aufstehen'] },
+  jack: { n: 'Hampelmänner', anim: 'jack', easy: 'Ohne Springen: abwechselnd ein Bein seitlich ausstellen, Arme trotzdem hoch.', how: ['Aufrecht, Arme seitlich am Körper.', 'Beine grätschen und gleichzeitig die Arme über den Kopf führen.', 'Zurück in den geschlossenen Stand. Locker federnd auf den Fußballen.'], err: ['Auf den Fersen landen'] },
+  climber: { n: 'Mountain Climbers', anim: 'climber', easy: 'Ruhig: Knie abwechselnd zur Brust setzen statt laufen.', how: ['Hoher Liegestütz, Hände unter den Schultern.', 'Ein Knie Richtung Brust ziehen, dann schnell die Beine wechseln.', 'Hüfte bleibt tief, Schultern über den Händen. Zählen: jedes Bein einzeln.'], err: ['Po ragt nach oben', 'Schultern wandern hinter die Hände'] },
+  squatjump: { n: 'Strecksprünge', anim: 'squatjump', easy: 'Ohne Springen: zügige Kniebeuge, oben auf die Zehenspitzen.', how: ['Schulterbreit stehen, in eine halbe Hocke gehen.', 'Explosiv nach oben springen, Arme schwingen mit.', 'Weich landen und direkt in die nächste Hocke abfedern.'], err: ['Steif landen', 'Knie fallen nach innen'] },
+  airsquat: { n: 'Kniebeugen', anim: 'airsquat', how: ['Schulterbreit, Füße leicht nach außen.', 'Hüfte nach hinten und unten, Arme nach vorn.', 'Über die ganze Fußsohle hochdrücken.'], err: ['Fersen heben ab', 'Knie fallen nach innen'] },
+  plank: { n: 'Unterarmstütz', anim: 'plank', kind: 't', how: ['Unterarme unter den Schultern, Körper eine gerade Linie.', 'Po und Bauch fest, ruhig durch die Nase atmen.', 'Lieber kürzer, aber sauber halten.'], err: ['Hohlkreuz', 'Kopf hängt'] },
+  situp: { n: 'Sit-ups', anim: 'floorcrunch', how: ['Auf dem Rücken, Knie aufgestellt, Füße am Boden.', 'Oberkörper bis zu den Knien aufrollen.', 'Langsam Wirbel für Wirbel ablegen.'], err: ['Am Nacken ziehen', 'Mit Schwung hochreißen'] },
+  pushup: { n: 'Liegestütze an den Griffen', anim: 'pushup', how: ['Hände auf den Liegestützgriffen, Körper bildet eine Linie.', 'Brust zwischen die Griffe absenken, Ellbogen schräg nach hinten.', 'Hochdrücken. Zu schwer? Knie ablegen.'], err: ['Hüfte hängt durch', 'Nur halbe Bewegung'] },
+  swing: { n: 'Kettlebell-Swings (16 kg)', anim: 'swing', how: ['Kettlebell zwischen den Beinen, Hüfte nach hinten wie beim Kreuzheben.', 'Explosiv die Hüfte nach vorn bringen, die Arme schwingen nur mit bis Brusthöhe.', 'Zurückfallen lassen und in der Hüfte abfangen. Ausatmen beim Hochschwingen.'], err: ['Aus den Armen heben', 'Rundrücken unten'] },
+  goblet: { n: 'Goblet-Kniebeugen (16 kg)', anim: 'squat', how: ['Kettlebell an den Hörnern vor der Brust.', '3 Sekunden runter, Knie Richtung Zehen.', 'Kraftvoll hoch.'], err: ['Fersen heben ab'] },
+  thruster: { n: 'Kettlebell-Thruster (16 kg)', anim: 'thruster', how: ['Kettlebell an den Hörnern vor der Brust, tief in die Kniebeuge.', 'Kraftvoll aufstehen und den Schwung nutzen, um die Kettlebell über den Kopf zu drücken.', 'Kontrolliert zurück zur Brust und direkt in die nächste Kniebeuge.'], err: ['Hohlkreuz oben', 'Kettlebell zu weit vor dem Körper'] },
+  kbrow: { n: 'Kettlebell-Rudern je Seite', anim: 'kbrow', how: ['Eine Hand auf Stuhl oder Knie, Rücken gerade.', 'Kettlebell Richtung Hüfte ziehen, Ellbogen nah am Körper.', 'Langsam ablassen, dann Seite wechseln.'], err: ['Oberkörper aufdrehen'] },
+  pullup: { n: 'Klimmzüge an den Griffen', anim: 'pullup', how: ['An den Deckengriffen hängen, Schultern aktiv nach unten.', 'Hochziehen, bis die Hände auf Brusthöhe sind.', 'Langsam ganz runter. Zu schwer? Nur langsam ablassen (negativ, 4 Sek.).'], err: ['Pendeln an den losen Griffen'] },
+  dips: { n: 'Dips in den Schlaufen', anim: 'dips', how: ['Im Stütz in den Schlaufen, Arme eng am Körper.', 'Absenken, bis die Oberarme etwa waagerecht sind.', 'Hochdrücken. Die Schlaufen wackeln, also langsam.'], err: ['Arme rutschen nach außen'] },
+  curl: { n: 'Curls mit der Curlstange', anim: 'curl', how: ['Aufrecht, Stange im Untergriff, Ellbogen am Körper.', 'Zu den Schultern beugen.', 'Langsam ablassen.'], err: ['Mit dem Rücken schwingen'] },
+  knee: { n: 'Hängendes Knieheben (Bauchschlaufen)', anim: 'hanglegraise', how: ['Arme in den Bauchschlaufen, ruhig hängen.', 'Knie Richtung Brust, Becken einrollen.', 'Langsam ablassen, nicht pendeln.'], err: ['Schwung holen'] },
+  face: { n: 'Face Pulls mit Teraband', anim: 'facepull', how: ['Band auf Gesichtshöhe fixieren.', 'Zur Stirn ziehen, Hände nach außen.', 'Langsam zurück.'], err: ['Ellbogen sacken ab'] },
+  bulgar: { n: 'Bulgarische Kniebeuge (Kurzhantel 10 kg) je Bein', anim: 'split', how: ['Hinterer Fuß auf Stuhl oder Sofa, Kurzhantel in einer Hand.', 'Senkrecht nach unten, bis das hintere Knie fast den Boden berührt.', 'Über die vordere Ferse hochdrücken, dann Bein wechseln.'], err: ['Vorderer Fuß zu nah am Stuhl'] },
+  rdl1: { n: 'Einbeiniges Kreuzheben (Kettlebell) je Seite', anim: 'rdl', how: ['Auf einem Bein, Kettlebell in der Gegenhand.', 'Hüfte nach hinten kippen, freies Bein gerade nach hinten.', 'Aufrichten, Po anspannen.'], err: ['Hüfte dreht sich auf'] },
+  lunge: { n: 'Ausfallschritte im Wechsel', anim: 'lunge', how: ['Aufrecht, Hände an der Hüfte oder Kurzhantel vor der Brust.', 'Großer Schritt nach vorn, hinteres Knie fast zum Boden.', 'Zurückdrücken, Bein wechseln. Jedes Bein zählt.'], err: ['Knie fällt nach innen'] },
+  press: { n: 'Schulterdrücken (Kurzhantel 10 kg) je Arm', anim: 'ohp', how: ['Aufrecht, Hantel vor der Schulter.', 'Gerade über den Kopf drücken, Bauch fest.', 'Langsam zurück, dann Seite wechseln.'], err: ['Ins Hohlkreuz fallen'] }
+};
+/* Blöcke: k = Kraft (Sätze, Pause nach jedem Satz) · z = Zirkel (Runden, Übungen direkt nacheinander, Pause nach der Runde).
+   Übungen: [Bibliotheks-ID, Start-Wiederholungen bzw. Sekunden, Obergrenze, Steigerung] */
 FIT.HOME = [
-  { id: 'A', name: 'Zirkel A · Ganzkörper', rounds: 4, note: 'Ohne Pause durch die Liste, dann 60 Sek. Pause.',
-    items: ['12 Kettlebell-Swings (16 kg)', '8 Goblet-Kniebeugen', '10 Liegestütze an Griffen', '10 Ringrudern', '30 Sek. Unterarmstütz'] },
-  { id: 'B', name: 'Zirkel B · Oberkörper & Bauch', rounds: 4, note: 'Jede Übung 40 Sek., 20 Sek. Pause.',
-    items: ['30 Sek. Dead Hang an den Griffen', 'Klimmzüge an den Griffen (oder negativ)', 'Dips in den Schlaufen', 'Curls mit der Curlstange', 'Hängendes Knieheben', 'Face Pulls mit Teraband'] },
-  { id: 'C', name: 'Zirkel C · Beine & Mobilität', rounds: 3, note: 'Ruhig, sauber, Nasenatmung.',
-    items: ['10 Bulgarische Kniebeugen je Bein', '15 Kettlebell-Swings', '10 Ausfallschritte rückwärts je Bein', '8 Welt-größte-Dehnung je Seite', '45 Sek. tiefe Hocke halten'] }
+  { id: 'A', name: 'Funke · Ganzkörper', dur: 25, note: 'Kraft für Beine, Brust und Rücken, danach ein Zirkel, der den Puls hochbringt.',
+    blocks: [
+      { t: 'k', sets: 3, rest: 75, ex: [['goblet', 10, 15, 1], ['pushup', 10, 20, 1], ['kbrow', 10, 15, 1]] },
+      { t: 'z', rounds: 4, rest: 60, ex: [['burpee', 8, 15, 1], ['swing', 15, 25, 2], ['climber', 20, 40, 4], ['plank', 30, 60, 5]] }] },
+  { id: 'B', name: 'Welle · Oberkörper & Bauch', dur: 25, note: 'Ziehen und Drücken an Griffen und Schlaufen, dann ein Bauch-Zirkel.',
+    blocks: [
+      { t: 'k', sets: 3, rest: 90, ex: [['pullup', 5, 10, 1], ['dips', 8, 15, 1], ['curl', 10, 15, 1]] },
+      { t: 'z', rounds: 3, rest: 60, ex: [['pushup', 10, 20, 1], ['situp', 15, 25, 2], ['knee', 8, 15, 1], ['jack', 30, 50, 5]] }] },
+  { id: 'C', name: 'Gipfel · Beine & Puls', dur: 28, note: 'Einbeinige Kraft, dann Sprünge. Ideal ein bis zwei Tage vor einem Lauf, nicht am Tag davor.',
+    blocks: [
+      { t: 'k', sets: 3, rest: 75, ex: [['bulgar', 8, 12, 1], ['swing', 15, 25, 2], ['rdl1', 8, 12, 1]] },
+      { t: 'z', rounds: 4, rest: 45, ex: [['squatjump', 12, 20, 1], ['lunge', 16, 24, 2], ['climber', 20, 40, 4], ['burpee', 6, 12, 1]] }] },
+  { id: 'D', name: 'Glut · 15-Minuten-Zirkel', dur: 15, note: 'Wenn wenig Zeit ist: nur Zirkel, auf Zeit. Bestzeit schlagen, aber nur, solange du in den Pausen wieder durch die Nase atmen kannst.',
+    blocks: [
+      { t: 'z', rounds: 5, rest: 45, ex: [['burpee', 5, 10, 1], ['swing', 10, 20, 2], ['thruster', 8, 12, 1], ['airsquat', 15, 25, 2], ['jack', 20, 40, 5]] }] }
 ];
+FIT.HOME_STRETCH = [['Hüftbeuger-Dehnung', 'je Seite 30 Sek., Knie auf der Matte'], ['Brust an der Tür', '30 Sek.'], ['Kindhaltung', '45 Sek., ruhig durch die Nase'], ['Hintere Oberschenkel', 'je Seite 30 Sek.']];
 
 /* Laufen: bis Februar nur „drinbleiben“, ab März Aufbau Richtung Halbmarathon. */
 FIT.RUN_PHASES = [
@@ -490,3 +529,6 @@ FIT.MILESTONES = [
   { id: 'kg2', t: 'Minus 2 kg', d: 'Gewichtstrend 2 kg unter Start', ico: '📉' },
   { id: 'goal', t: 'Sommerziel', d: 'Gewichtstrend am Ziel', ico: '☀️' }
 ];
+
+/* Technik der Zirkel-Übungen in die gemeinsame Technik-Tabelle übernehmen */
+for (const [k, v] of Object.entries(FIT.HX)) FIT.TECH['hx_' + k] = v;
