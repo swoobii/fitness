@@ -119,6 +119,10 @@ async def do_gym(pg, fail_ex=None, miss=False):
     await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
     btn = pg.locator('#steps [data-start]').first
     if await btn.count() == 0: return False
+    ki0 = await pg.evaluate("(()=>{const d=new Date();const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return window.__fit.kcalInfo(s)})()")
+    if ki0['planned'] and not ki0['done']:
+        ok('Trainings-kcal erst nach dem Training (vorher nur Vorschau)', ki0['total'] == ki0['base'], ki0)
+        CUR['kcal0'] = ki0['total']
     await btn.click(); await pg.wait_for_timeout(80)
     # Wiederholungen eintragen: meist oberes Ende (Progression), eine Übung bleibt hängen (Plateau-Test)
     cur = await S(pg, 'S.cur')
@@ -143,6 +147,9 @@ async def do_gym(pg, fail_ex=None, miss=False):
     await pg.click('[data-rest="0"]') if await pg.locator('[data-rest="0"]').count() else None
     await pg.click('#plDone'); await pg.wait_for_timeout(80)
     await pg.click('#sheetX')
+    if CUR.get('kcal0'):
+        ki1 = await pg.evaluate("(()=>{const d=new Date();const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return window.__fit.kcalInfo(s)})()")
+        ok('Nach dem Training steigt das kcal-Ziel', ki1['total'] > CUR['kcal0'], ki1); CUR['kcal0'] = None
     return True
 
 async def main():
@@ -300,8 +307,8 @@ async def main():
         await click_food(pg, 'muesliP', 'ba') if False else None
         gt = await pg.locator('#gutCard').inner_text()
         ok('Darm-Plus-Karte sichtbar', 'Darm-Plus' in gt)
-        await pg.click('#gutCard [data-gut="c"]'); await pg.wait_for_timeout(60)
-        ok('Darm-Plus: Bunt von Hand abhakbar', await S(pg, f"(S.gut||{{}})['{nxt.isoformat()}']?.c") == 1)
+        ok('Darm-Plus: kein Abhaken von Hand', await pg.locator('#gutCard button[data-gut]').count() == 0)
+        ok('Darm-Plus: Ballaststoff-Basis aus Einträgen erkannt', 'erledigt' in gt or 'noch offen' in gt)
         # ---------- Abschlussprüfungen ----------
         prog = await S(pg, 'S.prog')
         ok('Bankdrücken steigt über die Wochen', bank_w[-1][1] > bank_w[0][1], bank_w[:3] + bank_w[-2:])

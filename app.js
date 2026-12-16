@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-16.2';
+const VERSION = '2026-12-16.4';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -127,11 +127,12 @@ function kcalInfo(d) {
   let planned = null;
   if (d === today() && !(S.day[d] && S.day[d].closed)) {
     const p = planFor(d), B = S.set.bonus;
-    if (p.kind === 'gym' && !woOn(d).some(w => GYM.includes(w.type))) planned = { t: FIT.SESSIONS[p.s].name + ' (geplant)', k: Math.round((B[p.s] || 300) * (S.set.home ? 0.7 : 1)) };
-    if (p.kind === 'run' && !woOn(d).some(w => w.type === 'run')) planned = { t: 'Lauf (geplant)', k: Math.round((p.min[0] + p.min[1]) / 2 * B.run) };
-    if (p.kind === 'home' && !woOn(d).some(w => w.type === 'home')) planned = { t: 'Home-Zirkel (geplant)', k: B.home };
+    if (p.kind === 'gym' && !woOn(d).some(w => GYM.includes(w.type))) planned = { t: FIT.SESSIONS[p.s].name.split(' ·')[0], k: Math.round((B[p.s] || 300) * (S.set.home ? 0.7 : 1)) };
+    if (p.kind === 'run' && !woOn(d).some(w => w.type === 'run')) planned = { t: 'Lauf', k: Math.round((p.min[0] + p.min[1]) / 2 * B.run) };
+    if (p.kind === 'home' && !woOn(d).some(w => w.type === 'home')) planned = { t: 'Home-Workout', k: B.home };
   }
-  const total = S.set.kcalRest + done.reduce((a, x) => a + x.k, 0) + (planned ? planned.k : 0);
+  // Trainings-Bonus zählt erst, wenn das Training gespeichert ist. Geplantes wird nur als Vorschau gezeigt.
+  const total = S.set.kcalRest + done.reduce((a, x) => a + x.k, 0);
   return { base: S.set.kcalRest, done, planned, total };
 }
 const kcalTarget = d => kcalInfo(d).total;
@@ -217,21 +218,34 @@ function proteinGap(d) {
   for (const r of ranked) { const key = r.c[0].id; if (seen.has(key)) continue; seen.add(key); out.push(r); if (out.length >= 3) break; }
   return { gap, left, hadDinner, sug: out };
 }
-/* Darm-Plus: drei Tagesziele, automatisch aus den Einträgen erkannt, von Hand umschaltbar (S.gut[d][id] = 1 an, 0 aus) */
+/* Darm-Plus: drei Tagesziele, nur automatisch aus den Einträgen erkannt. Offene Ziele erscheinen als Vorschlag, nicht als Pflicht. */
+let GUT_PLANTS = null;
+function gutPlants() {
+  if (GUT_PLANTS) return GUT_PLANTS;
+  const words = new Set(FIT.GUT.plants.map(norm));
+  for (const g of FIT.BUILDER) if (g.id === 'veg' || g.id === 'obst') for (const it of g.items) { const w = norm(it[0].replace(/ \(.*\)$/, '').split(/[ /&,-]/)[0]); if (w.length > 3) words.add(w); }
+  return (GUT_PLANTS = [...words]);
+}
 function gutAuto(d) {
-  const names = dayFood(d).flatMap(f => [f.n, ...(f.parts || partsOf(f) || []).map(x => x.n)]).map(n => norm(String(n)));
+  const names = dayFood(d).flatMap(f => [f.n, ...((f.parts || partsOf(f) || []).map(x => x.n))]).map(n => norm(String(n)));
   const r = {};
   for (const g of FIT.GUT.goals) if (g.kw) r[g.id] = names.some(n => g.kw.some(k => n.includes(norm(k))));
+  // Bunt: mindestens 3 verschiedene Gemüse- oder Obstsorten am Tag
+  const P = gutPlants(), hit = new Set();
+  for (const n of names) for (const w of P) if (n.includes(w)) hit.add(w);
+  r.c = hit.size >= 3; r.cn = hit.size;
   return r;
 }
-function gutState(d) { const a = gutAuto(d), m = (S.gut || {})[d] || {}, r = {}; for (const g of FIT.GUT.goals) r[g.id] = m[g.id] != null ? !!m[g.id] : !!a[g.id]; return { r, a }; }
 function renderGut(d) {
-  const { r, a } = gutState(d), n = Object.values(r).filter(Boolean).length;
-  const wk = Array.from({ length: 7 }, (_, i) => addD(d, -6 + i)).map(x => Object.values(gutState(x).r).filter(Boolean).length);
+  const r = gutAuto(d), n = FIT.GUT.goals.filter(g => r[g.id]).length;
+  const wk = Array.from({ length: 7 }, (_, i) => addD(d, -6 + i)).map(x => { const a = gutAuto(x); return FIT.GUT.goals.filter(g => a[g.id]).length; });
+  const open = FIT.GUT.goals.filter(g => !r[g.id]);
   $('#gutCard').innerHTML = `<div class="row sb"><h2>Darm-Plus</h2><span class="pill ${n === 3 ? 'ok' : ''}">${n} von 3</span></div>
-   <div style="display:grid;gap:8px;margin-top:10px">${FIT.GUT.goals.map(g => `<button class="gutb ${r[g.id] ? 'on' : ''}" data-gut="${g.id}" aria-pressed="${r[g.id]}"><i>${r[g.id] ? '✓' : ''}</i><span><b>${esc(g.t)}</b><span class="tiny">${esc(g.s)}${r[g.id] && a[g.id] && !((S.gut || {})[d] || {})[g.id] ? ' · erkannt' : ''}</span></span></button>`).join('')}</div>
+   <div style="display:grid;gap:8px;margin-top:10px">${FIT.GUT.goals.map(g => `<div class="gutb ${r[g.id] ? 'on' : ''}"><i>${r[g.id] ? '✓' : ''}</i><span><b>${esc(g.t)}</b><span class="tiny">${r[g.id] ? 'erledigt' + (g.id === 'c' ? ` · ${r.cn} Sorten` : '') : (g.id === 'c' && r.cn ? `noch offen · ${r.cn} von 3 Sorten · ` : 'noch offen · ') + esc(g.s)}</span></span></div>`).join('')}</div>
+   ${open.length && d === today() ? `<p class="tiny" style="margin-top:10px">${esc(open.map(g => g.idea).join(' '))}</p>` : ''}
    <div class="row sb" style="margin-top:10px"><span class="tiny">Letzte 7 Tage</span><span class="gutwk">${wk.map(v => `<i style="opacity:${0.25 + v * 0.25}"></i>`).join('')}</span></div>
-   <details style="margin-top:8px"><summary class="tiny" style="cursor:pointer;padding:6px 0">Tipps für einen gesunden Darm</summary>${FIT.GUT.tips.map(([t, x]) => `<p style="font-size:14px;margin:8px 0 0"><b>${esc(t)}.</b> ${esc(x)}</p>`).join('')}</details>`;
+   <details style="margin-top:8px"><summary class="tiny" style="cursor:pointer;padding:6px 0">Tipps für einen gesunden Darm</summary>${FIT.GUT.tips.map(([t, x]) => `<p style="font-size:14px;margin:8px 0 0"><b>${esc(t)}.</b> ${esc(x)}</p>`).join('')}</details>
+   <p class="tiny" style="margin-top:6px">Wird automatisch aus deinen Einträgen erkannt.</p>`;
 }
 /* Mahlzeiten: aus der Eintragszeit abgeleitet, im Bearbeiten-Dialog änderbar (Feld m) */
 const MEALS = [['f', 'Frühstück'], ['m', 'Mittag'], ['s', 'Snacks'], ['a', 'Abend'], ['x', 'Ohne Zuordnung']];
@@ -463,8 +477,8 @@ function rangeBar(l, v, lo, hi, goal, u) {
   return `<div><div class="lbl"><span>${l}</span><span>${kc(v)} ${u} · ${hi ? `${kc(lo)}–${kc(hi)}` : `ab ${kc(lo)}`}${ok ? ' ✓' : ''}</span></div><div class="bar ${hi && v > hi ? 'over' : ''}"><i style="width:${clamp(f, 0, 1) * 100}%"></i>${mk(lo)}${hi ? mk(hi) : ''}</div></div>`;
 }
 function kcalNote(d) {
-  const ki = kcalInfo(d), x = [...ki.done, ...(ki.planned ? [ki.planned] : [])];
-  return `<div class="tiny">Ziel ${kc(ki.total)} kcal = Grundbedarf ${kc(ki.base)}${x.map(y => ` + ${esc(y.t)} ${kc(y.k)}`).join('')}</div>`;
+  const ki = kcalInfo(d);
+  return `<div class="tiny">Ziel ${kc(ki.total)} kcal = Grundbedarf ${kc(ki.base)}${ki.done.map(y => ` + ${esc(y.t)} ${kc(y.k)}`).join('')}</div>${ki.planned ? `<div class="tiny" style="color:var(--acc)">Nach dem ${esc(ki.planned.t)}: +${kc(ki.planned.k)} kcal, sobald es gespeichert ist</div>` : ''}`;
 }
 function woTitle(w) {
   if (GYM.includes(w.type)) return FIT.SESSIONS[w.type].name + (w.home ? ' daheim' : '');
@@ -1640,7 +1654,7 @@ $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : 
 $('#v-psyche').addEventListener('click', psyClick);
 $('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-hxtech],[data-kreis],[data-gut],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-hxtech],[data-kreis],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -1657,7 +1671,6 @@ document.addEventListener('click', e => {
   if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
   if (ds.sos != null) return nightSheet();
   if (ds.kreis != null) return kreisSheet();
-  if (ds.gut) { const d = fDate || today(), { r } = gutState(d); S.gut = S.gut || {}; (S.gut[d] = S.gut[d] || {})[ds.gut] = r[ds.gut] ? 0 : 1; save(); return renderAll(); }
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
   if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderAll(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
   if (ds.water) { const d = today(), was = S.water[d] || 0, g = waterGoal(d); S.water[d] = Math.max(0, was + +ds.water); save(); renderWater(); if (was < g && S.water[d] >= g) toast('💧 Wasserziel erreicht'); return; }
@@ -1733,5 +1746,5 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 // Für Tests
 setInterval(() => { if (today() !== lastDay) { lastDay = today(); if (S.set.home && S.set.homeDay !== today()) S.set.home = false; renderAll(); } }, 60000);
 window.__fitBooted = true;
-window.__fit = { get S() { return S; }, planFor, weekFood, renderAll };
+window.__fit = { get S() { return S; }, planFor, weekFood, renderAll, kcalInfo };
 })();

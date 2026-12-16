@@ -596,10 +596,11 @@ FIT.PSY = {
 /* Darm-Plus: drei einfache Tagesziele statt Ballaststoff-Gramm zählen. Die App erkennt sie aus den Einträgen (Stichworte). */
 FIT.GUT = {
   goals: [
-    { id: 'b', t: 'Ballaststoff-Basis', s: 'Hülsenfrüchte, Hafer, Vollkorn, Lein- oder Chiasamen', kw: ['linsen', 'bohnen', 'kichererbs', 'erbsen', 'edamame', 'hafer', 'porridge', 'müsli', 'muesli', 'vollkorn', 'leinsamen', 'chia', 'quinoa', 'buchweizen', 'hirse', 'grünkern', 'amaranth', 'roggen', 'pumpernickel', 'dinkelvoll', 'lupine', 'falafel', 'hummus', 'flohsamen', 'haferkleie', 'graupen', 'chili sin', 'soja', 'tempeh'] },
-    { id: 'c', t: 'Bunt', s: 'Mindestens 2 Handvoll Gemüse und 1 Obst, gern verschieden', kw: null },
-    { id: 'f', t: 'Fermentiert', s: 'Kefir, Naturjoghurt, Skyr, Sauerkraut, Kimchi, Tempeh, Miso', kw: ['kefir', 'joghurt', 'skyr', 'sauerkraut', 'kimchi', 'tempeh', 'miso', 'ayran', 'buttermilch', 'kombucha', 'quark'] }
+    { id: 'b', t: 'Ballaststoff-Basis', s: 'Hülsenfrüchte, Hafer, Vollkorn, Lein- oder Chiasamen', idea: 'Ballaststoffe: Haferflocken, Linsen oder ein Vollkornbrot.', kw: ['linsen', 'bohnen', 'kichererbs', 'erbsen', 'edamame', 'hafer', 'porridge', 'müsli', 'muesli', 'vollkorn', 'leinsamen', 'chia', 'quinoa', 'buchweizen', 'hirse', 'grünkern', 'amaranth', 'roggen', 'pumpernickel', 'dinkelvoll', 'lupine', 'falafel', 'hummus', 'flohsamen', 'haferkleie', 'graupen', 'chili sin', 'soja', 'tempeh'] },
+    { id: 'c', t: 'Bunt', s: 'Mindestens 3 verschiedene Gemüse- oder Obstsorten', idea: 'Bunt: ein Apfel, eine Handvoll Tomaten oder ein Salat zum Essen.', kw: null },
+    { id: 'f', t: 'Fermentiert', s: 'Kefir, Naturjoghurt, Skyr, Sauerkraut, Kimchi, Tempeh, Miso', idea: 'Fermentiert: ein Glas Kefir, Naturjoghurt oder ein paar Gabeln Sauerkraut.', kw: ['kefir', 'joghurt', 'skyr', 'sauerkraut', 'kimchi', 'tempeh', 'miso', 'ayran', 'buttermilch', 'kombucha', 'quark'] }
   ],
+  plants: ['gemüse', 'gemuese', 'salat', 'tomate', 'paprika', 'zucchini', 'brokkoli', 'spinat', 'karotte', 'möhre', 'gurke', 'zwiebel', 'pilz', 'champignon', 'kohl', 'blumenkohl', 'aubergine', 'kürbis', 'erbsen', 'mais', 'bohnen', 'lauch', 'fenchel', 'spargel', 'rote bete', 'sellerie', 'rucola', 'apfel', 'banane', 'beeren', 'birne', 'orange', 'mandarine', 'kiwi', 'mango', 'ananas', 'trauben', 'kirschen', 'erdbeer', 'himbeer', 'heidelbeer', 'pflaume', 'pfirsich', 'melone', 'obst', 'avocado', 'sauerkraut', 'kimchi', 'ajvar', 'salsa', 'tomatensauce', 'passiert', 'rosinen', 'datteln'],
   tips: [
     ['Ziel etwa 30 g Ballaststoffe am Tag', 'Ohne Zählen: 60 g Haferflocken bringen ca. 6 g, eine Portion Linsen oder Bohnen 8–10 g, 1 EL Leinsamen ca. 3 g, 2 Scheiben Vollkornbrot ca. 6 g. Gemüse und Obst machen den Rest.'],
     ['Eiweiß und Ballaststoffe in einem', 'Linsen, Kichererbsen, Bohnen, Edamame, Lupinen und Haferflocken mit Skyr oder Quark zahlen auf beide Ziele ein. Ideal für deine Abendessen.'],
