@@ -34,7 +34,7 @@ async def invariants(pg, tag):
     for b in bad: results['fail'].append(f'{tag}: {b}')
 
 async def all_tabs(pg, tag):
-    for v in ['heute', 'training', 'essen', 'fortschritt', 'schlaf', 'profil']:
+    for v in ['heute', 'training', 'essen', 'fortschritt', 'psyche', 'profil']:
         await pg.goto(URL + '#' + v); await pg.wait_for_timeout(80)
         await invariants(pg, f'{tag}/{v}')
     await pg.goto(URL + '#heute'); await pg.wait_for_timeout(80)
@@ -98,6 +98,22 @@ async def do_home(pg):
     ok('Steigerung für Zirkel gespeichert', len(await S(pg, 'S.hprog||{}')) > 0)
     ok('Bestzeit gespeichert', await S(pg, f"(S.hbest||{{}})['{hc}'] !== undefined"))
     await pg.click('#sheetX')
+
+async def do_psyche(pg, act):
+    await pg.goto(URL + '#psyche'); await pg.wait_for_timeout(80)
+    n0 = await S(pg, "(S.psy&&S.psy.n||[]).length")
+    await pg.click('#pyKreis'); await pg.wait_for_timeout(60)
+    await pg.locator('#kTh [data-th]').first.click()
+    await pg.click('[data-sc="u0"] [data-v="7"]'); await pg.click('#kWave'); await pg.wait_for_timeout(60)
+    for u in (6, 4, 2):
+        await pg.click(f'[data-sc="u"] [data-v="{u}"]'); await pg.wait_for_timeout(30)
+    await pg.click('#wDone'); await pg.wait_for_timeout(60)
+    await pg.click(f'[data-act="{act}"]'); await pg.click('#dSave'); await pg.wait_for_timeout(80)
+    e = await S(pg, "S.psy.n[S.psy.n.length-1]")
+    ok('Psyche: Kreis mit Welle gespeichert', (await S(pg, "S.psy.n.length")) == n0 + 1 and len(e['cv']) == 4 and e['act'] == act, e)
+    await pg.click('[data-pt="muster"]'); await pg.wait_for_timeout(60)
+    if n0 + 1 >= 3: ok('Psyche: Muster zeigt Lern-Satz', 'Wellen' in await pg.locator('#pyStats').inner_text())
+    await pg.click('[data-pt="jetzt"]')
 
 async def do_gym(pg, fail_ex=None, miss=False):
     await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
@@ -251,11 +267,12 @@ async def main():
             # ---------- Nacht ----------
             if n % 9 == 0:
                 await set_now(pg, d, 23, 10)
-                await pg.goto(URL + '#schlaf'); await pg.wait_for_timeout(80)
+                await do_psyche(pg, random.choice(['los', 'los', 'teil', 'abs']))
+                await pg.goto(URL + '#psyche'); await pg.wait_for_timeout(80); await pg.click('[data-pt="schlaf"]'); await pg.wait_for_timeout(60)
                 ok('Schlaf-Bereich zeigt Abendroutine', await pg.locator('#slEve [data-slev]').count() == 3)
                 await pg.check('#slEve [data-slev="dim"]')
                 ok('Abendroutine wird gespeichert', await S(pg, f"(S.sleep['{ds}']||{{}}).ev?.dim") == 1)
-                await pg.click('#v-schlaf [data-sos]'); await pg.wait_for_timeout(50)
+                await pg.click('#v-psyche [data-pp="schlaf"] [data-sos]'); await pg.wait_for_timeout(50)
                 ok('Nachthilfe öffnet', 'paradoxe Intention' in await pg.locator('.sheet').inner_text())
                 await pg.click('#sheetX')
             # ---------- Prüfungen ----------
@@ -280,6 +297,11 @@ async def main():
         lt = await pg.locator('#fLog').inner_text()
         ok('Mahlzeit lässt sich ändern', 'Abend' in lt and 'Frühstück' not in lt, lt[:80])
         ok('Noch übrig angezeigt', 'Noch übrig' in await pg.locator('#fHero').inner_text())
+        await click_food(pg, 'muesliP', 'ba') if False else None
+        gt = await pg.locator('#gutCard').inner_text()
+        ok('Darm-Plus-Karte sichtbar', 'Darm-Plus' in gt)
+        await pg.click('#gutCard [data-gut="c"]'); await pg.wait_for_timeout(60)
+        ok('Darm-Plus: Bunt von Hand abhakbar', await S(pg, f"(S.gut||{{}})['{nxt.isoformat()}']?.c") == 1)
         # ---------- Abschlussprüfungen ----------
         prog = await S(pg, 'S.prog')
         ok('Bankdrücken steigt über die Wochen', bank_w[-1][1] > bank_w[0][1], bank_w[:3] + bank_w[-2:])

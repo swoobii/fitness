@@ -11,7 +11,8 @@ Die eingetragenen Daten werden nur auf dem Gerät gespeichert (localStorage), ni
 
 ## Anpassen
 
-- `data.js`: Profil, Kalorienziele, Übungen und Startgewichte, Home-Zirkel, Laufphasen, Lebensmittel, Rezepte, Nahrungsergänzung, Festtage.
+- `data.js`: Profil, Kalorienziele, Übungen und Startgewichte, Home-Workouts, Laufphasen, Lebensmittel und Baukasten-Zutaten, Rezepte, Nahrungsergänzung, Festtage, Inhalte für Schlaf und Psyche.
+- Tagebuch-Einträge im Bereich Psyche werden nur lokal im Browser-Speicher des Geräts gespeichert, nie im Repo.
 - `app.js`: Logik. Nach Änderungen in `sw.js` die `VERSION` erhöhen, damit das iPhone die neue Version lädt.
 
 Alle Kalorien- und Eiweißwerte sind Schätzungen. Hinweise zu Nahrungsergänzung sind allgemein und ersetzen keine ärztliche Beratung.

@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-15.4';
+const VERSION = '2026-12-16.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -217,6 +217,22 @@ function proteinGap(d) {
   for (const r of ranked) { const key = r.c[0].id; if (seen.has(key)) continue; seen.add(key); out.push(r); if (out.length >= 3) break; }
   return { gap, left, hadDinner, sug: out };
 }
+/* Darm-Plus: drei Tagesziele, automatisch aus den Einträgen erkannt, von Hand umschaltbar (S.gut[d][id] = 1 an, 0 aus) */
+function gutAuto(d) {
+  const names = dayFood(d).flatMap(f => [f.n, ...(f.parts || partsOf(f) || []).map(x => x.n)]).map(n => norm(String(n)));
+  const r = {};
+  for (const g of FIT.GUT.goals) if (g.kw) r[g.id] = names.some(n => g.kw.some(k => n.includes(norm(k))));
+  return r;
+}
+function gutState(d) { const a = gutAuto(d), m = (S.gut || {})[d] || {}, r = {}; for (const g of FIT.GUT.goals) r[g.id] = m[g.id] != null ? !!m[g.id] : !!a[g.id]; return { r, a }; }
+function renderGut(d) {
+  const { r, a } = gutState(d), n = Object.values(r).filter(Boolean).length;
+  const wk = Array.from({ length: 7 }, (_, i) => addD(d, -6 + i)).map(x => Object.values(gutState(x).r).filter(Boolean).length);
+  $('#gutCard').innerHTML = `<div class="row sb"><h2>Darm-Plus</h2><span class="pill ${n === 3 ? 'ok' : ''}">${n} von 3</span></div>
+   <div style="display:grid;gap:8px;margin-top:10px">${FIT.GUT.goals.map(g => `<button class="gutb ${r[g.id] ? 'on' : ''}" data-gut="${g.id}" aria-pressed="${r[g.id]}"><i>${r[g.id] ? '✓' : ''}</i><span><b>${esc(g.t)}</b><span class="tiny">${esc(g.s)}${r[g.id] && a[g.id] && !((S.gut || {})[d] || {})[g.id] ? ' · erkannt' : ''}</span></span></button>`).join('')}</div>
+   <div class="row sb" style="margin-top:10px"><span class="tiny">Letzte 7 Tage</span><span class="gutwk">${wk.map(v => `<i style="opacity:${0.25 + v * 0.25}"></i>`).join('')}</span></div>
+   <details style="margin-top:8px"><summary class="tiny" style="cursor:pointer;padding:6px 0">Tipps für einen gesunden Darm</summary>${FIT.GUT.tips.map(([t, x]) => `<p style="font-size:14px;margin:8px 0 0"><b>${esc(t)}.</b> ${esc(x)}</p>`).join('')}</details>`;
+}
 /* Mahlzeiten: aus der Eintragszeit abgeleitet, im Bearbeiten-Dialog änderbar (Feld m) */
 const MEALS = [['f', 'Frühstück'], ['m', 'Mittag'], ['s', 'Snacks'], ['a', 'Abend'], ['x', 'Ohne Zuordnung']];
 function mealOf(f) {
@@ -353,7 +369,7 @@ function setHeader() {
   const chips = [w >= 1 ? `Woche ${w} · ${phaseName(d)}` : `Start am ${dShort(S.set.start)}`, `Sommer in ${weeksLeft()} Wochen`];
   $('#hSub').innerHTML = route === 'heute' ? chips.map(c => `<span class="pill">${esc(c)}</span>`).join('') : '';
   const hr = new Date().getHours(), greet = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend';
-  const titles = { heute: greet, training: 'Training', essen: 'Essen', fortschritt: 'Fortschritt', schlaf: 'Schlaf', profil: 'Profil' };
+  const titles = { heute: greet, training: 'Training', essen: 'Essen', fortschritt: 'Fortschritt', psyche: 'Psyche', profil: 'Profil' };
   $('#hTitle').textContent = titles[route];
   const mt = $('#mTheme'); if (mt) mt.content = S.set.theme === 'light' ? '#F5F4FA' : '#1A1D2B';
 }
@@ -498,8 +514,8 @@ function eveningList(ev) {
 function renderSleep() {
   const el = $('#sleepCard'), d = today(), h = new Date().getHours(), sl = S.sleep[d];
   if (h >= 4 && h < 12 && !(sl && sl.q)) { el.innerHTML = `<div class="row sb"><h3>🌙 Schlaf</h3></div>${sleepMorningQ(d)}`; return; }
-  const txt = h >= 17 || h < 4 ? 'Abendroutine und Hilfe, falls du wach liegst' : caffeineLine(h);
-  el.innerHTML = `<div class="slmini"><div class="moon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div><div style="flex:1"><h3>Schlaf</h3><div class="tiny">${esc(txt)}</div></div><button class="btn ghost sm" data-go="schlaf">Öffnen</button></div>`;
+  const eve = h >= 20 || h < 4, txt = eve ? 'Abendroutine und Hilfe, falls du wach liegst' : 'Kopf voll? Kurz notieren und die Welle reiten.';
+  el.innerHTML = `<div class="slmini"><div class="moon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><div style="flex:1;min-width:0"><h3>Psyche</h3><div class="tiny">${esc(txt)}</div></div>${eve ? '<button class="btn ghost sm" data-go="schlaf">Schlaf</button>' : '<button class="btn sm" data-kreis>Kreis</button>'}</div>`;
 }
 /* Schlaf-Bereich (KVT-I-Bausteine): kein Messen, keine Punkte. */
 function renderSchlaf() {
@@ -944,6 +960,7 @@ function renderEssen() {
   { const n = shopOpen(); $('#shopTop').innerHTML = `🛒 Liste${n ? ` <span class="pill acc">${n}</span>` : ''}`; $('#shopTop').setAttribute('aria-label', `Einkaufsliste${n ? ', ' + n + ' offen' : ''}`); }
   $('#gapHost').innerHTML = d === today() && new Date().getHours() >= 15 ? gapCompact(d) : '';
   renderPlan();
+  safe(() => renderGut(d), '#gutCard');
   const L = dayFood(d), groups = {};
   L.forEach((f, i) => { const m = mealOf(f); (groups[m] = groups[m] || []).push([f, i]); });
   const item = ([f, i]) => `<li><div class="grow"><b style="font-size:15px">${f.x !== 1 ? nf(f.x) + ' × ' : ''}${esc(f.n)}</b>${f.parts && f.parts.length > 1 && f.edited ? `<div class="tiny">${f.parts.map(x => esc(x.n) + ' ' + esc(fmtAmt(x))).join(' · ')}</div>` : ''}<div class="tiny">${kc(f.k * f.x)} kcal · ${Math.round(f.p * f.x)} g Eiweiß${f.g ? ' · Genuss' : ''}</div></div><button class="x" data-fedit="${i}" aria-label="Mengen bearbeiten, Mahlzeit ändern oder löschen">✎</button></li>`;
@@ -1017,6 +1034,7 @@ function builderItems() {
     return { key: g.id + j, n: it[0].replace(/ \(.*\)$/, ''), full: it[0], k: it[1], p: it[2], base, unit, step: unit === 'g' ? (base >= 100 ? 25 : 10) : unit === 'ml' ? 50 : 0.5 };
   }));
 }
+const BD_SHOW = 12;
 function builderSheet() {
   // Jeder Baustein hat eine Grundmenge (aus dem Namen, z. B. „(60 g roh)“) oder zählt in Portionen; Menge frei anpassbar.
   const items = builderItems();
@@ -1036,7 +1054,7 @@ function builderSheet() {
   openSheet(`<h2>🧩 Baukasten</h2><p class="mute">Bausteine antippen, dann unten die Menge anpassen.</p>
   <input class="inp" id="bdSearch" type="search" placeholder="🔍 Zutat suchen, z. B. Quark" autocomplete="off" style="margin-top:10px">
   <p class="tiny hide" id="bdNone" style="margin-top:8px">Nichts gefunden. Fehlt etwas? Über „+ Eigenes“ kannst du es anlegen.</p>
-  ${FIT.BUILDER.map(g => `<div data-bdgroup><h3 style="margin-top:12px">${esc(g.t)}</h3><div class="seg" style="flex-wrap:wrap">${g.items.map((it, j) => `<button data-bk="${g.id + j}" aria-pressed="false">${esc(it[0])}<span class="tiny" style="margin-left:6px">${it[2]} g</span></button>`).join('')}</div></div>`).join('')}
+  ${FIT.BUILDER.map(g => `<div data-bdgroup><h3 style="margin-top:12px">${esc(g.t)} <span class="tiny">${g.items.length}</span></h3><div class="seg" style="flex-wrap:wrap">${g.items.map((it, j) => `<button data-bk="${g.id + j}" data-bj="${j}" aria-pressed="false" class="${j >= BD_SHOW ? 'hide' : ''}">${esc(it[0])}<span class="tiny" style="margin-left:6px">${it[2]} g</span></button>`).join('')}</div>${g.items.length > BD_SHOW ? `<button class="btn ghost sm" data-bdmore style="margin-top:6px">Alle ${g.items.length} anzeigen</button>` : ''}</div>`).join('')}
   <div id="bdList" style="margin-top:12px"></div>
   <div class="banner" id="bdSum" style="position:sticky;bottom:0"></div>
   <div class="two"><select class="inp" id="bdCat"><option value="ab">Abendessen</option><option value="mi">Mittag</option><option value="fr">Frühstück</option></select><input class="inp" id="bdName" placeholder="Name (freiwillig)"></div>
@@ -1044,6 +1062,8 @@ function builderSheet() {
   <button class="btn" id="bdGo" disabled>Eintragen</button>`);
   const sh = $('.sheet');
   sh.addEventListener('click', e => {
+    const mo = e.target.closest('[data-bdmore]');
+    if (mo) { const g = mo.closest('[data-bdgroup]'); g.dataset.open = '1'; g.querySelectorAll('[data-bk]').forEach(x => x.classList.remove('hide')); mo.classList.add('hide'); return; }
     const b = e.target.closest('[data-bk]');
     if (b) { const i = items.find(x => x.key === b.dataset.bk); amt.has(i.key) ? amt.delete(i.key) : amt.set(i.key, i.base); draw(); return; }
     const st = e.target.closest('[data-bdstep]');
@@ -1058,7 +1078,7 @@ function builderSheet() {
   $('#bdSearch').oninput = () => {
     const q = norm($('#bdSearch').value.trim());
     let any = false;
-    $$('[data-bdgroup]').forEach(g => { let vis = 0; g.querySelectorAll('[data-bk]').forEach(b => { const on = !q || norm(b.textContent).includes(q) || amt.has(b.dataset.bk); b.classList.toggle('hide', !on); if (on) vis++; }); g.classList.toggle('hide', !vis); if (vis) any = true; });
+    $$('[data-bdgroup]').forEach(g => { let vis = 0; const open = g.dataset.open === '1'; g.querySelectorAll('[data-bk]').forEach(b => { const on = q ? norm(b.textContent).includes(q) || amt.has(b.dataset.bk) : (open || +b.dataset.bj < BD_SHOW || amt.has(b.dataset.bk)); b.classList.toggle('hide', !on); if (on) vis++; }); const mb = g.querySelector('[data-bdmore]'); if (mb) mb.classList.toggle('hide', !!q || open); g.classList.toggle('hide', !vis); if (vis) any = true; });
     $('#bdNone').classList.toggle('hide', any);
   };
   $('#bdCat').value = new Date().getHours() < 11 ? 'fr' : new Date().getHours() < 16 ? 'mi' : 'ab';
@@ -1336,9 +1356,267 @@ function onboarding(i = 0) {
 }
 
 /* ---------- Routing & Events ---------- */
-const VIEWS = ['heute', 'training', 'essen', 'fortschritt', 'schlaf', 'profil'];
+/* ---------- Psyche: Kreise, Welle, Mut-Leiter, Muster ----------
+   Alles bleibt in localStorage auf diesem Gerät. Neutral benannt. Kein Ersatz für Therapie.
+   Idee: Nicht die Gedanken zählen, sondern üben, anders zu reagieren (da sein lassen statt absichern). */
+let pyTab = 'jetzt', pyRange = 4;
+function psy() {
+  const P = S.psy = (S.psy && typeof S.psy === 'object') ? S.psy : {};
+  for (const k of ['n', 'lad', 'lx']) if (!Array.isArray(P[k])) P[k] = [];
+  if (!P.day || typeof P.day !== 'object') P.day = {};
+  if (!Array.isArray(P.th) || !P.th.length) P.th = FIT.PSY.themes.slice();
+  return P;
+}
+const uEnd = e => e.cv && e.cv.length > 1 ? e.cv[e.cv.length - 1][1] : (e.u1 ?? null);
+const isWave = e => !!(e.cv && e.cv.length > 1);
+const mmss = s => Math.floor(s / 60) + ':' + pad2(Math.floor(s % 60));
+const wkOf = d => addD(d, -wd(d));
+const ACT = { los: ['Da sein lassen', 'var(--acc)'], teil: ['Ein bisschen abgesichert', 'var(--lav)'], abs: ['Abgesichert', 'var(--hot)'] };
+const MOODS = ['schwer', 'mäh', 'okay', 'gut', 'stark'];
+function scaleHTML(name, v, lo = 'gar nicht', hi = 'sehr stark') {
+  return `<div class="sc" data-sc="${name}" role="group">${Array.from({ length: 11 }, (_, i) => `<button type="button" data-v="${i}" aria-pressed="${v === i}" aria-label="${i}">${i}</button>`).join('')}</div><div class="sclbl"><span>${lo}</span><span>${hi}</span></div>`;
+}
+function bindScales(root, st) {
+  root.querySelectorAll('[data-sc]').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    st[g.dataset.sc] = +b.dataset.v; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (st._on) st._on(g.dataset.sc);
+  }));
+}
+function curveSVG(cv, w = 300, h = 120) {
+  if (!cv || cv.length < 2) return '';
+  const T = Math.max(cv[cv.length - 1][0], 60), x = s => 8 + (w - 16) * s / T, y = u => 8 + (h - 24) * (1 - u / 10);
+  const pts = cv.map(([s, u]) => `${x(s).toFixed(1)},${y(u).toFixed(1)}`).join(' ');
+  return `<svg class="curve" viewBox="0 0 ${w} ${h}" role="img" aria-label="Unruhe-Verlauf von ${cv[0][1]} auf ${cv[cv.length - 1][1]}"><line x1="8" x2="${w - 8}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><polyline points="${pts}" fill="none" stroke="var(--lav)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${cv.map(([s, u]) => `<circle cx="${x(s)}" cy="${y(u)}" r="4" fill="var(--lav)"/>`).join('')}<text x="8" y="${h - 2}" font-size="10" fill="var(--mute)">0 Min.</text><text x="${w - 8}" y="${h - 2}" font-size="10" fill="var(--mute)" text-anchor="end">${Math.round(T / 60)} Min.</text></svg>`;
+}
+
+/* Schritt 1: kurz benennen */
+function kreisSheet() {
+  const P = psy(), st = { th: null, u0: null, dr: null };
+  openSheet(`<h2>Ein Kreis läuft</h2><p class="mute">Kurz benennen reicht. Du musst den Inhalt nicht aufschreiben und nichts prüfen.</p>
+  <h3 style="margin-top:12px">Worum dreht es sich grob?</h3>
+  <div class="seg" id="kTh" style="flex-wrap:wrap">${P.th.map(t => `<button data-th="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}<button data-thnew>+ eigenes</button></div>
+  <div class="fld" style="margin-top:10px"><label for="kTxt">Stichwort (freiwillig, bleibt nur auf dem iPhone)</label><input id="kTxt" autocomplete="off" placeholder="Mein Kopf sagt mir gerade, dass …"></div>
+  <h3 style="margin-top:14px">Wie stark ist die Unruhe?</h3>${scaleHTML('u0', null)}
+  <h3 style="margin-top:14px">Wie stark ist der Drang, etwas zu tun (nachschauen, fragen, grübeln)?</h3>${scaleHTML('dr', null)}
+  <button class="btn" id="kWave" style="margin-top:16px">Welle reiten</button>
+  <button class="btn ghost" id="kOnly" style="margin-top:8px">Nur notieren</button>
+  <p class="tiny" style="margin-top:8px">Welle reiten heißt: nichts tun, die Unruhe beobachten und alle paar Minuten kurz einschätzen. Sie sinkt von allein.</p>`);
+  const sh = $('#sheetHost .sheet'); bindScales(sh, st);
+  $('#kTh').addEventListener('click', e => {
+    const nb = e.target.closest('[data-thnew]');
+    if (nb) { const t = (prompt('Eigenes Thema (kurz, neutral):') || '').trim().slice(0, 24); if (t && !P.th.includes(t)) { P.th.push(t); save(); } if (t) { st.th = t; kreisSheetRefresh(); } return; }
+    const b = e.target.closest('[data-th]'); if (!b) return; st.th = b.dataset.th; $$('#kTh [data-th]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  function kreisSheetRefresh() { $('#kTh').insertAdjacentHTML('afterbegin', ''); $$('#kTh [data-th]').forEach(x => x.setAttribute('aria-pressed', x.dataset.th === st.th)); if (!$$('#kTh [data-th]').some(x => x.dataset.th === st.th)) $('#kTh [data-thnew]').insertAdjacentHTML('beforebegin', `<button data-th="${esc(st.th)}" aria-pressed="true">${esc(st.th)}</button>`); }
+  const mk = () => {
+    if (st.u0 == null) { toast('Bitte kurz die Unruhe einschätzen (0–10).'); return null; }
+    const e = { id: 'k' + Date.now(), t: Date.now(), d: today(), th: st.th || 'Sonstiges', txt: $('#kTxt').value.trim().slice(0, 200), u0: st.u0, dr: st.dr ?? null, cv: [] };
+    P.n.push(e); save(); return e;
+  };
+  $('#kWave').onclick = () => { const e = mk(); if (e) waveSheet(e); };
+  $('#kOnly').onclick = () => { const e = mk(); if (e) doneSheet(e); };
+}
+
+/* Schritt 2: Welle reiten (Unruhe beobachten, nichts tun) */
+function waveSheet(e) {
+  e.cv = e.cv && e.cv.length ? e.cv : [[0, e.u0]];
+  const t0 = Date.now() - (e.cv[e.cv.length - 1][0] * 1000), st = {};
+  let mi = 0, tm = 0;
+  openSheet(`<div class="wave"><div class="tiny">Welle reiten · nichts tun, nur beobachten</div><div class="big" id="wT">0:00</div>
+  <div class="msg" id="wMsg">${esc(FIT.PSY.wave[0])}</div>
+  <div id="wCv">${curveSVG(e.cv)}</div>
+  <h3 style="margin-top:12px;text-align:left">Wie stark ist die Unruhe jetzt?</h3><div style="text-align:left">${scaleHTML('u', null)}</div>
+  <p class="tiny" id="wHint" style="margin-top:6px">Alle 2–3 Minuten kurz antippen. Es geht nicht ums Messen, sondern darum, zu sehen, dass es sinkt.</p>
+  <button class="btn" id="wDone" style="margin-top:14px">Fertig</button></div>`);
+  const sh = $('#sheetHost .sheet');
+  st._on = () => { const s = Math.round((Date.now() - t0) / 1000); e.cv.push([Math.max(s, (e.cv[e.cv.length - 1] || [0])[0] + 1), st.u]); save(); $('#wCv').innerHTML = curveSVG(e.cv); setTimeout(() => $$('[data-sc="u"] button').forEach(x => x.setAttribute('aria-pressed', false)), 600);
+    if (st.u <= Math.max(2, e.u0 - 4)) $('#wHint').textContent = 'Deutlich gesunken. Du kannst jetzt aufhören, das war eine ganze Welle.'; };
+  bindScales(sh, st);
+  const tick = () => { if (!$('#wT')) return clearInterval(tm); const s = (Date.now() - t0) / 1000; $('#wT').textContent = mmss(s); const m = Math.floor(s / 25) % FIT.PSY.wave.length; if (m !== mi) { mi = m; $('#wMsg').textContent = FIT.PSY.wave[m]; } };
+  tm = setInterval(tick, 1000); tick();
+  $('#wDone').onclick = () => { clearInterval(tm); e.dur = Math.round((Date.now() - t0) / 1000); save(); doneSheet(e); };
+}
+
+/* Schritt 3: Abschluss ohne Bewertung */
+function doneSheet(e) {
+  const st = { act: e.act || null, how: new Set(e.how || []) };
+  const ue = uEnd(e), wave = isWave(e);
+  openSheet(`<h2>${wave ? 'Welle geschafft' : 'Notiert'}</h2>
+  ${wave ? `<p class="mute">Unruhe ${e.u0} → ${ue}${e.dur ? ` in ${Math.max(1, Math.round(e.dur / 60))} Min.` : ''}.</p>${curveSVG(e.cv)}` : '<p class="mute">Gut, dass du es bemerkt hast. Bemerken ist schon der erste Schritt raus.</p>'}
+  <h3 style="margin-top:14px">Hast du etwas zur Absicherung gemacht?</h3>
+  <p class="tiny">Ehrlich und ohne Urteil. Beides ist okay, es hilft nur beim Lernen.</p>
+  <div class="seg" id="dAct" style="flex-wrap:wrap"><button data-act="los" aria-pressed="${st.act === 'los'}">Nein, da sein lassen</button><button data-act="teil" aria-pressed="${st.act === 'teil'}">Ein bisschen</button><button data-act="abs" aria-pressed="${st.act === 'abs'}">Ja</button></div>
+  <div id="dHow" class="${st.act && st.act !== 'los' ? '' : 'hide'}"><p class="tiny" style="margin-top:8px">Was genau? (mehrere möglich)</p><div class="seg" style="flex-wrap:wrap">${FIT.PSY.safety.map(([k, l]) => `<button data-how="${k}" aria-pressed="${st.how.has(k)}">${esc(l)}</button>`).join('')}</div></div>
+  <div class="fld" style="margin-top:12px"><label for="dL">Was nimmst du mit? (freiwillig)</label><input id="dL" autocomplete="off" value="${esc(e.lrn || '')}" placeholder="z. B. Es ist von allein leiser geworden."></div>
+  <button class="btn" id="dSave" style="margin-top:12px">Speichern</button>`);
+  $('#dAct').onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b) return; st.act = b.dataset.act; $$('#dAct button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#dHow').classList.toggle('hide', st.act === 'los'); };
+  $('#dHow').onclick = ev => { const b = ev.target.closest('[data-how]'); if (!b) return; const k = b.dataset.how; st.how.has(k) ? st.how.delete(k) : st.how.add(k); b.setAttribute('aria-pressed', st.how.has(k)); };
+  $('#dSave').onclick = () => {
+    e.act = st.act || null; e.how = st.act && st.act !== 'los' ? [...st.how] : []; e.lrn = $('#dL').value.trim().slice(0, 200); save(); closeSheet(); renderAll();
+    const drop = wave && ue != null ? e.u0 - ue : 0;
+    toast(e.act === 'los' && drop >= 2 ? 'Gesunken, ohne Absicherung. Genau so lernt dein Kopf, dass der Kreis vorbeigeht. 💚' : e.act === 'los' ? 'Da sein lassen ist die eigentliche Übung. Stark.' : e.act ? 'Danke für die Ehrlichkeit. Nächstes Mal vielleicht ein paar Minuten später absichern.' : 'Gespeichert.');
+  };
+}
+
+function breathSheet() {
+  openSheet(`<h2>Durchatmen</h2><p class="mute">2 Minuten durch die Nase: 4 Sekunden ein, 6 Sekunden aus. Nicht um Gedanken wegzumachen, sondern um den Körper herunterzufahren.</p><div class="breath" id="br">Bereit</div><button class="btn" id="brGo">Starten</button>`);
+  let tm = 0;
+  $('#brGo').onclick = () => { const b = $('#br'); let phase = 0, n = 0; const step = () => { if (!$('#br')) return; phase = 1 - phase; b.classList.toggle('in', phase === 1); b.style.transitionDuration = phase ? '4s' : '6s'; b.textContent = phase ? 'Ein' : 'Aus'; clearTimeout(tm); if (++n > 24) { b.textContent = 'Gut gemacht'; return; } tm = setTimeout(step, phase ? 4000 : 6000); }; step(); $('#brGo').classList.add('hide'); };
+}
+
+/* Mut-Leiter: Übungen in kleinen Stufen (Exposition). Erwartung vorher, Wirklichkeit nachher. */
+function ladAddSheet(s) {
+  const P = psy(), st = { ex: s ? s.ex : null };
+  openSheet(`<h2>${s ? 'Stufe bearbeiten' : 'Neue Stufe'}</h2><p class="mute">Eine Situation, die du sonst meidest oder nur mit Absicherung schaffst. Klein anfangen.</p>
+  <div class="fld"><label for="lT">Was übst du?</label><input id="lT" autocomplete="off" value="${esc(s ? s.t : '')}" placeholder="z. B. Herd nur einmal anschauen, dann gehen"></div>
+  <h3 style="margin-top:12px">Wie schwer schätzt du sie ein?</h3>${scaleHTML('ex', st.ex, 'leicht', 'sehr schwer')}
+  <button class="btn" id="lSave" style="margin-top:14px">Speichern</button>${s ? '<button class="btn ghost" id="lDel" style="margin-top:8px">Stufe löschen</button>' : ''}`);
+  bindScales($('#sheetHost .sheet'), st);
+  $('#lSave').onclick = () => { const t = $('#lT').value.trim().slice(0, 120); if (!t || st.ex == null) return toast('Bitte Text und Schwierigkeit angeben.'); if (s) { s.t = t; s.ex = st.ex; } else P.lad.push({ id: 'l' + Date.now(), t, ex: st.ex }); save(); closeSheet(); renderAll(); };
+  if (s) $('#lDel').onclick = () => { if (!confirm('Diese Stufe löschen?')) return; P.lad = P.lad.filter(x => x !== s); save(); closeSheet(); renderAll(); };
+}
+function ladPracticeSheet(s) {
+  const P = psy(), st = { p: null, u0: null, pk: null, u1: null, hap: null };
+  const page1 = () => {
+    openSheet(`<h2>${esc(s.t)}</h2><h3 style="margin-top:6px">Vorher</h3>
+    <div class="fld"><label for="pF">Was befürchtest du, was passiert?</label><input id="pF" autocomplete="off" placeholder="kurz, in eigenen Worten"></div>
+    <h3 style="margin-top:12px">Wie wahrscheinlich ist das? (0 = sicher nicht, 10 = sicher)</h3>${scaleHTML('p', null, 'sicher nicht', 'sicher')}
+    <h3 style="margin-top:12px">Unruhe jetzt</h3>${scaleHTML('u0', null)}
+    <button class="btn" id="pGo" style="margin-top:14px">Ich mache es jetzt</button>
+    <p class="tiny" style="margin-top:8px">Während der Übung: keine Absicherung. Bleib drin, bis die Unruhe merklich sinkt, oder mindestens ein paar Minuten.</p>`);
+    bindScales($('#sheetHost .sheet'), st);
+    $('#pGo').onclick = () => { if (st.p == null || st.u0 == null) return toast('Bitte beide Werte antippen.'); st.f = $('#pF').value.trim().slice(0, 160); st.t0 = Date.now(); page2(); };
+  };
+  const page2 = () => {
+    openSheet(`<h2>Nachher</h2><p class="mute">${esc(s.t)}</p>
+    <h3 style="margin-top:10px">Wie hoch war die Unruhe am stärksten Punkt?</h3>${scaleHTML('pk', null)}
+    <h3 style="margin-top:12px">Und jetzt?</h3>${scaleHTML('u1', null)}
+    <h3 style="margin-top:12px">Ist das Befürchtete eingetreten?</h3>
+    <div class="seg" id="pHap"><button data-hap="0" aria-pressed="false">Nein</button><button data-hap="1" aria-pressed="false">Teilweise</button><button data-hap="2" aria-pressed="false">Ja</button></div>
+    <div class="fld" style="margin-top:10px"><label for="pW">Was ist tatsächlich passiert?</label><input id="pW" autocomplete="off" placeholder="freiwillig"></div>
+    <button class="btn" id="pSave" style="margin-top:12px">Speichern</button>`);
+    bindScales($('#sheetHost .sheet'), st);
+    $('#pHap').onclick = ev => { const b = ev.target.closest('[data-hap]'); if (!b) return; st.hap = +b.dataset.hap; $$('#pHap button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    $('#pSave').onclick = () => {
+      if (st.pk == null || st.u1 == null || st.hap == null) return toast('Bitte die drei Fragen kurz beantworten.');
+      P.lx.push({ id: s.id, t: Date.now(), d: today(), f: st.f, p: st.p, u0: st.u0, pk: st.pk, u1: st.u1, hap: st.hap, w: $('#pW').value.trim().slice(0, 160), dur: Math.round((Date.now() - st.t0) / 1000) });
+      const n = P.lx.filter(x => x.id === s.id), easy = n.length >= 2 && n.slice(-2).every(x => x.pk <= 3);
+      if (easy && !s.done) s.done = today();
+      save(); closeSheet(); renderAll();
+      toast(easy ? 'Diese Stufe ist geschafft. Zeit für die nächste. 🧗' : st.hap === 0 ? `Befürchtet: ${st.p * 10} %. Eingetreten: nein. Das merkt sich dein Kopf.` : 'Gespeichert. Mutig, dass du es gemacht hast.');
+    };
+  };
+  page1();
+}
+
+/* Rendering */
+function pyStats(weeks) {
+  const P = psy(), from = addD(today(), -7 * weeks + 1), E = P.n.filter(e => e.d >= from), W = E.filter(isWave);
+  const withAct = E.filter(e => e.act), los = withAct.filter(e => e.act === 'los').length;
+  const drops = W.map(e => e.u0 - uEnd(e)), sunk = drops.filter(x => x >= 2).length;
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const L = P.lx.filter(x => x.d >= from);
+  return { E, W, withAct, los, sunk, u0: avg(W.map(e => e.u0)), u1: avg(W.map(uEnd)), dur: avg(W.filter(e => e.dur).map(e => e.dur)), L };
+}
+function renderPsyche() {
+  const P = psy();
+  $$('#psySeg [data-pt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pt === pyTab));
+  $$('#v-psyche [data-pp]').forEach(x => x.classList.toggle('hide', x.dataset.pp !== pyTab));
+  const d = today(), td = P.day[d] || {}, nToday = P.n.filter(e => e.d === d);
+  // Heute
+  const next = P.lad.filter(s => !s.done).sort((a, b) => a.ex - b.ex)[0];
+  $('#pyToday').innerHTML = `<div class="row sb"><h2>Heute</h2><span class="pill lav">${nToday.length ? nToday.length + ' notiert' : 'ruhig bisher'}</span></div>
+   <p class="tiny" style="margin-top:8px">Wie geht’s dir insgesamt?</p>
+   <div class="seg" id="pyMood" style="flex-wrap:nowrap">${MOODS.map((m, i) => `<button data-mood="${i + 1}" aria-pressed="${td.m === i + 1}" style="flex:1;padding:0 4px">${m}</button>`).join('')}</div>
+   <div class="fld" style="margin-top:10px"><label for="pyBrave">Heute trotzdem gemacht (mutig, wertvoll)</label><input id="pyBrave" autocomplete="off" value="${esc(td.b || '')}" placeholder="z. B. Training trotz Kopfkino"></div>
+   <div class="fld"><label for="pyGood">Etwas Gutes heute</label><input id="pyGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>
+   ${next ? `<div class="lad" style="margin-top:12px"><div class="lv">${next.ex}</div><div style="flex:1;min-width:0"><div class="tiny">Nächste Stufe deiner Mut-Leiter</div><b>${esc(next.t)}</b></div><button class="btn sm" data-lpr="${next.id}">Üben</button></div>` : ''}`;
+  // Werkzeuge
+  $('#pyTools').innerHTML = `<h2>Werkzeuge</h2><p class="tiny" style="margin-top:4px">Für den Moment und zum Üben an guten Tagen.</p>` + FIT.PSY.tools.map(t => `<details class="rec" style="margin-top:8px"><summary><div><b>${esc(t.t)}</b><div class="tiny">${esc(t.s)}</div></div></summary><div class="body"><ul style="margin:0;padding-left:18px">${t.b.map(x => `<li style="margin:4px 0;font-size:15px">${esc(x)}</li>`).join('')}</ul>${t.id === 'delay' ? '<button class="btn sm" id="pyDelay" style="margin-top:10px">Welle starten</button>' : ''}</div></details>`).join('');
+  // Muster
+  const s = pyStats(pyRange), weeks = pyRange <= 4 ? 8 : 12;
+  let html = `<div class="row sb"><h2>Muster</h2><div class="seg" id="pyRng" style="margin:0"><button data-rng="4" aria-pressed="${pyRange === 4}">4 Wo.</button><button data-rng="12" aria-pressed="${pyRange === 12}">12 Wo.</button></div></div>`;
+  if (P.n.length < 3) html += `<p class="mute" style="margin-top:10px">Ab drei Notizen zeigt dir die App hier, was sich verändert: wie oft du Kreise da sein lässt und wie die Unruhe von allein sinkt.</p>`;
+  else {
+    const pct = s.withAct.length ? Math.round(s.los / s.withAct.length * 100) : null;
+    const half = Math.floor(pyRange * 7 / 2), mid = addD(today(), -half), A = s.withAct.filter(e => e.d < mid), B = s.withAct.filter(e => e.d >= mid);
+    const pA = A.length >= 2 ? Math.round(A.filter(e => e.act === 'los').length / A.length * 100) : null, pB = B.length >= 2 ? Math.round(B.filter(e => e.act === 'los').length / B.length * 100) : null;
+    const lessons = [];
+    if (s.W.length) lessons.push(`In ${s.sunk} von ${s.W.length} Wellen ist die Unruhe um mindestens 2 Punkte gesunken, im Schnitt von ${nf(s.u0, 1)} auf ${nf(s.u1, 1)}${s.dur ? ` in ${Math.round(s.dur / 60)} Minuten` : ''}.`);
+    if (pA != null && pB != null && pB !== pA) lessons.push(pB > pA ? `Du lässt Kreise häufiger da sein als zu Beginn des Zeitraums (${pA} % → ${pB} %).` : `Zuletzt hast du öfter abgesichert (${pA} % → ${pB} % da sein lassen). Das ist normal, Fortschritt verläuft in Wellen.`);
+    const Lh = s.L.filter(x => x.hap === 0).length;
+    if (s.L.length) lessons.push(`Mut-Leiter: ${s.L.length}× geübt. ${Lh} von ${s.L.length} Befürchtungen sind nicht eingetreten.`);
+    html += lessons.length ? `<div class="learn">${lessons.map(esc).join('<br><br>')}</div>` : '';
+    html += `<div class="kpis"><div class="kpi"><b>${s.E.length}</b><span>Kreise notiert</span></div><div class="kpi"><b>${pct == null ? '–' : pct + ' %'}</b><span>da sein lassen</span></div><div class="kpi"><b>${s.W.length}</b><span>Wellen geritten</span></div><div class="kpi"><b>${s.W.length ? nf(s.u0 - s.u1, 1) : '–'}</b><span>Punkte gesunken (Schnitt)</span></div></div>`;
+    // Wochen-Balken
+    const wk0 = wkOf(today()), cols = Array.from({ length: weeks }, (_, i) => addD(wk0, -7 * (weeks - 1 - i)));
+    const per = cols.map(w => P.n.filter(e => e.d >= w && e.d < addD(w, 7))), mx = Math.max(1, ...per.map(a => a.length));
+    html += `<h3 style="margin-top:16px">Wochen</h3><div class="wkchart" style="grid-template-columns:repeat(${weeks},minmax(0,1fr))">${per.map(a => `<div style="height:${Math.max(4, a.length / mx * 100)}%" title="${a.length}">${['los', 'teil', 'abs', null].map(k => { const n = a.filter(e => (e.act || null) === k).length; return n ? `<i style="height:${n / a.length * 100}%;background:${k ? ACT[k][1] : 'var(--line)'}"></i>` : ''; }).join('')}</div>`).join('')}</div>
+      <div class="wkx" style="grid-template-columns:repeat(${weeks},minmax(0,1fr))">${cols.map((w, i) => `<span>${i === weeks - 1 ? 'jetzt' : dShort(w).split('.').slice(0, 2).join('.')}</span>`).join('')}</div>
+      <div class="lg"><span><i style="background:var(--acc)"></i>da sein lassen</span><span><i style="background:var(--lav)"></i>ein bisschen</span><span><i style="background:var(--hot)"></i>abgesichert</span><span><i style="background:var(--line)"></i>offen</span></div>`;
+    const top = (arr, f) => { const m = {}; arr.forEach(x => (f(x) || []).forEach(k => m[k] = (m[k] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 4); };
+    const bars = (t, L, lab = k => k) => { if (!L.length) return ''; const m = L[0][1]; return `<h3 style="margin-top:16px">${t}</h3>` + L.map(([k, n]) => `<div class="hbar"><span>${esc(lab(k))}</span><i style="width:${n / m * 100}%"></i><b>${n}</b></div>`).join(''); };
+    const tod = e => { const h = new Date(e.t).getHours(); return [h < 5 ? 'Nachts' : h < 11 ? 'Morgens' : h < 17 ? 'Tagsüber' : h < 22 ? 'Abends' : 'Nachts']; };
+    html += bars('Themen', top(s.E, e => [e.th]));
+    html += bars('Tageszeit', top(s.E, tod));
+    html += bars('Häufigste Absicherung', top(s.E, e => e.how), k => (FIT.PSY.safety.find(x => x[0] === k) || [0, k])[1]);
+    const moods = Object.entries(P.day).filter(([k, v]) => k >= addD(today(), -7 * pyRange + 1) && v.m).map(([, v]) => v.m);
+    if (moods.length >= 3) html += `<p class="tiny" style="margin-top:12px">Stimmung im Schnitt: ${nf(moods.reduce((a, b) => a + b, 0) / moods.length, 1)} von 5 (${moods.length} Tage).</p>`;
+    html += `<p class="tiny" style="margin-top:12px">Wie oft Kreise kommen, kannst du nicht direkt steuern. Wie du darauf reagierst, schon. Darauf kommt es an.</p>`;
+  }
+  $('#pyStats').innerHTML = html;
+  // Verlauf
+  const last = P.n.slice(-30).reverse();
+  $('#pyLog').innerHTML = `<div class="row sb"><h2>Verlauf</h2>${P.n.length ? '<button class="btn ghost sm" id="pyExport">Zusammenfassung kopieren</button>' : ''}</div>
+   <p class="tiny" style="margin-top:6px">Tipp: Alte Einträge nicht immer wieder durchlesen. Das kann selbst zur Absicherung werden. Die Muster oben reichen.</p>
+   ${last.length ? last.map(e => `<div class="pyent"><div class="row sb" style="flex-wrap:nowrap"><div style="min-width:0"><b style="font-size:15px">${esc(e.th)}</b> <span class="tiny">${dShort(e.d)} · ${pad2(new Date(e.t).getHours())}:${pad2(new Date(e.t).getMinutes())}</span><div class="tiny">Unruhe ${e.u0}${uEnd(e) != null ? ' → ' + uEnd(e) : ''}${e.act ? ' · ' + ACT[e.act][0] : ''}</div></div><button class="x" data-pydel="${e.id}" aria-label="Eintrag löschen">✕</button></div>${e.txt || e.lrn ? `<details><summary class="tiny" style="cursor:pointer;padding:4px 0">Text anzeigen</summary><p style="font-size:14px;margin:4px 0">${e.txt ? esc(e.txt) : ''}${e.lrn ? `<br><span class="tiny">Mitgenommen: ${esc(e.lrn)}</span>` : ''}</p></details>` : ''}</div>`).join('') : '<p class="mute" style="margin-top:8px">Noch keine Einträge.</p>'}
+   ${P.n.length || P.lx.length ? '<button class="btn ghost sm" id="pyWipe" style="margin-top:12px">Alle Psyche-Einträge löschen</button>' : ''}
+   <p class="tiny" style="margin-top:10px">🔒 Gespeichert nur auf diesem iPhone. Nichts wird hochgeladen. Achtung: Die Sicherung im Profil enthält diese Einträge auch.</p>`;
+  // Mut-Leiter
+  const lad = P.lad.slice().sort((a, b) => a.ex - b.ex);
+  $('#pyLad').innerHTML = `<div class="row sb"><h2>Mut-Leiter</h2><button class="btn sm" id="pyLadAdd">+ Stufe</button></div>
+   <p class="mute" style="margin-top:6px">Schritt für Schritt das tun, was der Kreis verbietet, ohne Absicherung. Von leicht nach schwer. Eine Stufe gilt als geschafft, wenn die Unruhe zweimal hintereinander höchstens 3 war.</p>
+   ${lad.length ? lad.map(s2 => { const x = P.lx.filter(y => y.id === s2.id), l = x[x.length - 1]; return `<div class="lad ${s2.done ? 'done' : ''}"><div class="lv">${s2.done ? '✓' : s2.ex}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(s2.t)}</b><div class="tiny">${x.length ? `${x.length}× geübt · zuletzt Spitze ${l.pk}, danach ${l.u1}` : 'noch nicht geübt'}</div></div><button class="x" data-ledit="${s2.id}" aria-label="Bearbeiten">✎</button><button class="btn sm" data-lpr="${s2.id}">Üben</button></div>`; }).join('') : '<p class="tiny" style="margin-top:10px">Beispiele: etwas nur einmal kontrollieren und dann gehen · eine Frage nicht stellen, die du sonst zur Beruhigung stellst · einen gemiedenen Ort besuchen · einen unangenehmen Gedanken absichtlich aufschreiben und liegen lassen.</p>'}`;
+  // Wissen & Hilfe
+  $('#pyKnow').innerHTML = FIT.PSY.know.map(k => `<li>${esc(k)}</li>`).join('');
+  $('#pyHelp').innerHTML = `<h2>Wenn es zu viel wird</h2><p class="mute" style="margin-top:6px">Die App kann eine Therapie unterstützen, aber nicht ersetzen. Mit diesen Übungen (KVT mit Exposition) arbeiten auch Therapeut:innen. Die Zusammenfassung unter „Muster“ kannst du in ein Gespräch mitnehmen.</p>
+   ${FIT.PSY.help.map(([t, n]) => `<a class="btn ghost" href="tel:${n.replace(/\s/g, '')}" style="margin-top:8px;display:flex;justify-content:space-between"><span>${esc(t)}</span><b>${esc(n)}</b></a>`).join('')}
+   <p class="tiny" style="margin-top:10px">Bei akuter Gefahr: 112.</p>`;
+  renderSchlaf();
+}
+function pyExportText() {
+  const s = pyStats(12), P = psy();
+  return [`Zusammenfassung der letzten 12 Wochen (${dShort(addD(today(), -83))} bis ${dShort(today())})`,
+    `Kreise notiert: ${s.E.length}`, `Davon da sein lassen: ${s.los} von ${s.withAct.length}`,
+    `Wellen: ${s.W.length}, Unruhe im Schnitt ${nf(s.u0, 1)} → ${nf(s.u1, 1)}${s.dur ? `, ${Math.round(s.dur / 60)} Min.` : ''}`,
+    `Mut-Leiter: ${s.L.length}× geübt, Befürchtung nicht eingetreten: ${s.L.filter(x => x.hap === 0).length}`,
+    `Stufen: ${P.lad.map(x => `${x.t} (${x.ex}/10${x.done ? ', geschafft' : ''})`).join('; ') || 'keine'}`].join('\n');
+}
+function psyClick(e) {
+  const b = e.target.closest('button,[data-pt]'); if (!b) return;
+  const P = psy(), ds = b.dataset, d = today();
+  if (ds.pt) { pyTab = ds.pt; renderPsyche(); window.scrollTo(0, 0); return; }
+  if (b.id === 'pyKreis') return kreisSheet();
+  if (b.id === 'pyBreath') return breathSheet();
+  if (b.id === 'pyDelay') return kreisSheet();
+  if (b.id === 'pyLadAdd') return ladAddSheet();
+  if (ds.ledit) return ladAddSheet(P.lad.find(x => x.id === ds.ledit));
+  if (ds.lpr) return ladPracticeSheet(P.lad.find(x => x.id === ds.lpr));
+  if (ds.rng) { pyRange = +ds.rng; return renderPsyche(); }
+  if (ds.mood) { const t = (P.day[d] = P.day[d] || {}); t.m = t.m === +ds.mood ? null : +ds.mood; save(); return renderPsyche(); }
+  if (ds.pydel) { if (!confirm('Diesen Eintrag löschen?')) return; P.n = P.n.filter(x => x.id !== ds.pydel); save(); return renderPsyche(); }
+  if (b.id === 'pyWipe') { if (!confirm('Alle Psyche-Einträge, Mut-Leiter-Übungen und Tagesnotizen löschen? Das lässt sich nicht rückgängig machen.')) return; P.n = []; P.lx = []; P.day = {}; save(); return renderPsyche(); }
+  if (b.id === 'pyExport') { const t = pyExportText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Zusammenfassung kopiert (nur Zahlen, keine Texte).'), () => openSheet(`<h2>Zusammenfassung</h2><textarea class="inp" rows="9" style="width:100%">${esc(t)}</textarea>`)); }
+}
+function psyInput(e) {
+  const P = psy(), d = today(), t = e.target;
+  if (t.id === 'pyBrave' || t.id === 'pyGood') { const x = (P.day[d] = P.day[d] || {}); x[t.id === 'pyBrave' ? 'b' : 'g'] = t.value.trim().slice(0, 160); save(); }
+}
+
+const VIEWS = ['heute', 'training', 'essen', 'fortschritt', 'psyche', 'profil'];
 function go() {
-  const h = location.hash.slice(1); route = VIEWS.includes(h) ? h : 'heute';
+  let h = location.hash.slice(1); if (h === 'schlaf') { h = 'psyche'; pyTab = 'schlaf'; try { history.replaceState(null, '', '#psyche'); } catch (x) { } } route = VIEWS.includes(h) ? h : 'heute';
   for (const v of VIEWS) $('#v-' + v).classList.toggle('hide', v !== route);
   $$('nav a').forEach(a => a.getAttribute('href') === '#' + route ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#menuBtn').innerHTML = route === 'profil' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -1354,13 +1632,15 @@ function renderAll() {
   if (route === 'training') safe(renderTraining, '#sessList');
   if (route === 'essen') safe(renderEssen, '#fGrid');
   if (route === 'fortschritt') safe(renderFortschritt, '#wtCard');
-  if (route === 'schlaf') safe(renderSchlaf, '#slNow');
+  if (route === 'psyche') safe(renderPsyche, '#pyToday');
   if (route === 'profil') safe(renderProfil, '#pTop');
 }
 window.addEventListener('hashchange', go);
 $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : '#profil'; };
+$('#v-psyche').addEventListener('click', psyClick);
+$('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-hxtech],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-hxtech],[data-kreis],[data-gut],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -1376,6 +1656,8 @@ document.addEventListener('click', e => {
   if (ds.fk) { const k = ds.fk, v = S.fokus[k]; if (v === undefined) S.fokus[k] = 1; else if (v === 1) S.fokus[k] = 0; else delete S.fokus[k]; save(); return renderFokus(); }
   if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
   if (ds.sos != null) return nightSheet();
+  if (ds.kreis != null) return kreisSheet();
+  if (ds.gut) { const d = fDate || today(), { r } = gutState(d); S.gut = S.gut || {}; (S.gut[d] = S.gut[d] || {})[ds.gut] = r[ds.gut] ? 0 : 1; save(); return renderAll(); }
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
   if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderAll(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
   if (ds.water) { const d = today(), was = S.water[d] || 0, g = waterGoal(d); S.water[d] = Math.max(0, was + +ds.water); save(); renderWater(); if (was < g && S.water[d] >= g) toast('💧 Wasserziel erreicht'); return; }
