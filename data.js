@@ -611,3 +611,55 @@ FIT.GUT = {
     ['Darm und Kopf hängen zusammen', 'Regelmäßige Mahlzeiten, Bewegung und Schlaf tun dem Darm gut, und ein ruhiger Darm dem Kopf. Alles, was du in der App machst, zahlt also auch hier ein.']
   ]
 };
+
+/* Souverän: für Angst vor Rotwerden, Schwitzen, Stocken und Bewertung (Bausteine der kognitiven Therapie bei sozialer Angst).
+   Kernidee: Du kannst nicht steuern, ob du rot wirst. Du kannst steuern, was du als Nächstes tust. Das ist die Kontrolle, die zählt.
+   Nicht gegen die Körperreaktion kämpfen, Aufmerksamkeit nach außen, Schutzmanöver weglassen, Erwartung mit Wirklichkeit vergleichen. */
+FIT.SOUV = {
+  core: 'Du kannst nicht steuern, ob du rot wirst. Du kannst steuern, was du als Nächstes tust. Das ist die Kontrolle, die zählt.',
+  anchor: [
+    { t: 'Boden spüren, lang ausatmen', s: 'Beide Füße fest auf den Boden. Durch die Nase ein, doppelt so lang aus. Drei Mal.', breath: 1 },
+    { t: 'Benennen', s: 'Sag dir innerlich: „Das ist nur Wärme. Mein Körper ist aufgeregt. Ich bin trotzdem handlungsfähig.“' },
+    { t: 'Blick nach außen', s: 'Such dir drei Dinge beim Gegenüber oder im Raum: was die Person sagt, ihre Augen, ein Detail. Weg vom eigenen Gesicht.' },
+    { t: 'Nächster kleiner Schritt', s: 'Sag einen Satz oder stell eine Frage. Nicht perfekt, nur der nächste Satz. Damit hast du das Steuer wieder in der Hand.' }
+  ],
+  lines: [
+    '„Puh, mir wird gerade warm. Also, wo war ich?“',
+    '„Gute Frage, lass mich kurz überlegen.“',
+    '„Ich bin noch neu hier, kannst du mir das kurz erklären?“',
+    '„Da muss ich nachschauen und melde mich.“',
+    '„Ich sortiere kurz meine Gedanken.“'
+  ],
+  body: [
+    { id: 'warm', t: 'Warm werden und reden', s: '30 Sekunden auf der Stelle laufen oder Treppen steigen. Danach sofort eine Minute laut erzählen, was du heute gemacht hast.', why: 'Du merkst: Mit heißem Kopf und Puls kannst du trotzdem klar sprechen.' },
+    { id: 'face', t: 'Warmes Gesicht', s: 'Heißen Tee trinken oder warme Hände auf die Wangen. Dann in den Spiegel schauen und drei Sätze über dich sagen.', why: 'Rot sehen und dabei weiterreden, ohne wegzuschauen.' },
+    { id: 'blush', t: 'Absichtlich rot werden lassen', s: '30 Sekunden an eine peinliche Szene denken und die Wärme hochkommen lassen, ohne sie wegzumachen. Dabei eine Nachricht laut vorlesen.', why: 'Die Wärme kommt, erreicht einen Gipfel und geht wieder, ganz ohne Kampf.' },
+    { id: 'video', t: 'Video-Check', s: 'Schätz vorher, wie rot und nervös du wirkst. Nimm dann eine Minute Selfie-Video auf, in der du etwas erzählst, und schau es an, als wärst du ein Fremder.', why: 'Von außen wirkt man fast immer viel ruhiger, als es sich innen anfühlt.' },
+    { id: 'sweat', t: 'Schwitzen erlauben', s: 'Nach dem Training nicht sofort abtrocknen oder umziehen. Fünf Minuten ganz normal weitermachen, mit jemandem reden oder einkaufen.', why: 'Schwitzen ist sichtbar normal und fällt anderen kaum auf.' }
+  ],
+  ladder: [
+    ['An der Kasse oder beim Bäcker Smalltalk anfangen', 2],
+    ['Sprachnachricht oder kurzes Video von mir aufnehmen und anhören', 3],
+    ['In einer Runde mit Freunden etwas erzählen und warm werden lassen', 3],
+    ['Am ersten Tag kurz vorstellen, ohne Spickzettel', 5],
+    ['Im Meeting eine Frage stellen', 5],
+    ['Im Meeting als Erster etwas sagen', 6],
+    ['Laut sagen „Mir wird gerade warm“ und einfach weiterreden', 7],
+    ['Etwas vor der Gruppe präsentieren', 8]
+  ],
+  boost: [
+    'Du hast im letzten Job souverän vor vielen Menschen gesprochen. Das bist du heute.',
+    'Der alte Film ist eine Erinnerung, keine Vorhersage.',
+    'Neue Leute erwarten von dir am Anfang nichts außer Interesse.',
+    'Rotwerden wirkt auf andere meist sympathisch und ehrlich, nicht schwach.',
+    'Andere sind mit sich selbst beschäftigt. Niemand beobachtet dich so genau wie du.',
+    'Du musst nicht ruhig sein, um gut zu sein.',
+    'Mut ist nicht, keine Angst zu haben. Mut ist, mit Angst den nächsten Satz zu sagen.'
+  ],
+  know: [
+    'Andere bemerken Rotwerden und Schwitzen viel seltener, als man selbst glaubt. Das Gefühl innen ist viel stärker als das Bild außen.',
+    'Wer sich beim Reden selbst beobachtet, wird nervöser. Wer dem Gegenüber zuhört, wird ruhiger.',
+    'Schutzmanöver wie Gesicht verstecken, kaum reden oder alles auswendig lernen beruhigen kurz, halten die Angst aber am Leben.',
+    'Nach einem Gespräch alles noch einmal durchzugehen ist kein Lernen, sondern Grübeln. Ein kurzer Rückblick reicht, dann Film aus.'
+  ]
+};

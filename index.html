@@ -311,6 +311,12 @@ body.haspill main.wrap{padding-bottom:180px}
 .lad{background:var(--card2);border-radius:18px;padding:12px 14px;margin-top:8px;display:flex;gap:12px;align-items:center}
 .lad .lv{width:40px;height:40px;border-radius:14px;background:var(--lav2);color:var(--lav);display:grid;place-items:center;font-weight:800;flex:none}
 .lad.done .lv{background:var(--acc);color:var(--acc-ink)}
+.boost{margin-top:14px;padding:12px 14px;border-radius:18px;background:rgb(255 255 255/.05);font-weight:600;line-height:1.45}
+.svcore{font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+.anc{text-align:center}.anc .no{font-size:13px;color:var(--mute);font-weight:700}.anc h2{font-size:26px;margin:6px 0 8px}.anc p{font-size:18px;line-height:1.45;min-height:110px}
+.ancdots{display:flex;gap:6px;justify-content:center;margin:10px 0 16px}.ancdots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.ancdots i.on{background:var(--acc);width:22px}
+.proof{background:var(--card2);border-radius:16px;padding:10px 14px;margin-top:8px;display:flex;gap:10px;align-items:flex-start}.proof span{flex:1;font-size:15px;line-height:1.4}
+.line{background:var(--card2);border-radius:16px;padding:12px 14px;margin-top:8px;font-size:16px;font-weight:600}
 .pyent{border-top:1px solid var(--line);padding:10px 0}.pyent:first-child{border-top:0}
 .hero-sl .moon{width:72px;height:72px;border-radius:36px;background:var(--lav2);color:var(--lav);display:grid;place-items:center;margin:0 auto 12px}
 .facts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
@@ -388,17 +394,26 @@ body.haspill main.wrap{padding-bottom:180px}
 
 <main class="wrap hide" id="v-psyche">
  <div class="seg psyseg" id="psySeg" role="tablist" aria-label="Bereiche">
-  <button data-pt="jetzt" aria-pressed="true">Jetzt</button><button data-pt="muster" aria-pressed="false">Muster</button><button data-pt="leiter" aria-pressed="false">Mut-Leiter</button><button data-pt="schlaf" aria-pressed="false">Schlaf</button><button data-pt="wissen" aria-pressed="false">Wissen</button>
+  <button data-pt="jetzt" aria-pressed="true">Jetzt</button><button data-pt="souv" aria-pressed="false">Souverän</button><button data-pt="muster" aria-pressed="false">Muster</button><button data-pt="leiter" aria-pressed="false">Mut-Leiter</button><button data-pt="schlaf" aria-pressed="false">Schlaf</button><button data-pt="wissen" aria-pressed="false">Wissen</button>
  </div>
  <div data-pp="jetzt">
   <section class="card psyhero">
    <h2>Kopf voll?</h2>
    <p class="mute">Ein Gedanke hakt sich fest? Notier ihn kurz und reite die Welle, bis die Unruhe von selbst sinkt.</p>
    <button class="btn" id="pyKreis" style="margin-top:14px">Ein Kreis läuft</button>
+   <button class="btn ghost" data-anchor style="margin-top:10px">Mir wird warm</button>
    <div class="two" style="margin-top:10px"><button class="btn ghost" id="pyBreath">Durchatmen</button><button class="btn ghost" data-sos>Ich liege wach</button></div>
+   <div id="pyBoost"></div>
   </section>
   <section class="card" id="pyToday"></section>
   <section class="card" id="pyTools"></section>
+ </div>
+ <div data-pp="souv" class="hide">
+  <section class="card psyhero" id="svHero"></section>
+  <section class="card" id="svEve"></section>
+  <section class="card" id="svProof"></section>
+  <section class="card" id="svBody"></section>
+  <section class="card" id="svLines"></section>
  </div>
  <div data-pp="muster" class="hide">
   <section class="card" id="pyStats"></section>
@@ -484,9 +499,9 @@ body.haspill main.wrap{padding-bottom:180px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-16.5"></script>
-<script src="anim.js?v=2026-12-16.5"></script>
-<script src="app.js?v=2026-12-16.5"></script>
+<script src="data.js?v=2026-12-16.6"></script>
+<script src="anim.js?v=2026-12-16.6"></script>
+<script src="app.js?v=2026-12-16.6"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

@@ -117,8 +117,23 @@ async def do_psyche(pg, act):
     e = await S(pg, "S.psy.n[S.psy.n.length-1]")
     ok('Psyche: Kreis mit Welle gespeichert', (await S(pg, "S.psy.n.length")) == n0 + 1 and len(e['cv']) == 4 and e['act'] == act, e)
     await pg.click('[data-pt="muster"]'); await pg.wait_for_timeout(60)
-    if n0 + 1 >= 3: ok('Psyche: Muster zeigt Lern-Satz', 'Wellen' in await pg.locator('#pyStats').inner_text())
+    if n0 + 1 >= 3: ok('Psyche: Muster zeigt Lern-Satz', ('Wellen' in (await pg.locator('#pyStats').inner_text()) or 'Experimente' in (await pg.locator('#pyStats').inner_text())))
     await pg.click('[data-pt="jetzt"]')
+    if not CUR.get('souv'):
+        CUR['souv'] = 1
+        await pg.click('[data-pt="souv"]'); await pg.wait_for_timeout(60)
+        await pg.click('#svHero [data-anchor]')
+        for _ in range(4): await pg.click('#anN'); await pg.wait_for_timeout(30)
+        await pg.click('#anX'); await pg.wait_for_timeout(60)
+        ok('Souverän: Anker durchlaufen und gezählt', await S(pg, 'S.psy.ax.length') >= 1)
+        await pg.click('[data-bx="warm"]'); await pg.click('[data-sc="u"] [data-v="7"]'); await pg.click('[data-sc="c"] [data-v="3"]'); await pg.click('#bxGo')
+        await pg.click('#bxDone'); await pg.click('[data-sc="u2"] [data-v="4"]'); await pg.click('[data-sc="c2"] [data-v="8"]'); await pg.click('#bxSave'); await pg.wait_for_timeout(60)
+        ok('Souverän: Körper-Experiment gespeichert', await S(pg, 'S.psy.kx.length') == 1)
+        await pg.fill('#rbOk', 'Lief gut'); await pg.click('#rbSave'); await pg.wait_for_timeout(60)
+        ok('Souverän: Rückblick wird zum Beweis', await S(pg, 'S.psy.bew.length') >= 1)
+        await pg.click('#svJob'); await pg.wait_for_timeout(60)
+        ok('Souverän: Job-Mut-Leiter angelegt', await S(pg, 'S.psy.lad.length') >= 8)
+        await pg.click('[data-pt="jetzt"]')
 
 async def do_gym(pg, fail_ex=None, miss=False):
     await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)

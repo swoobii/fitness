@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-16.5';
+const VERSION = '2026-12-16.6';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1378,7 +1378,7 @@ function onboarding(i = 0) {
 let pyTab = 'jetzt', pyRange = 4;
 function psy() {
   const P = S.psy = (S.psy && typeof S.psy === 'object') ? S.psy : {};
-  for (const k of ['n', 'lad', 'lx']) if (!Array.isArray(P[k])) P[k] = [];
+  for (const k of ['n', 'lad', 'lx', 'bew', 'kx', 'ax']) if (!Array.isArray(P[k])) P[k] = [];
   if (!P.day || typeof P.day !== 'object') P.day = {};
   if (!Array.isArray(P.th) || !P.th.length) P.th = FIT.PSY.themes.slice();
   return P;
@@ -1535,6 +1535,73 @@ function pyStats(weeks) {
   const L = P.lx.filter(x => x.d >= from);
   return { E, W, withAct, los, sunk, u0: avg(W.map(e => e.u0)), u1: avg(W.map(uEnd)), dur: avg(W.filter(e => e.dur).map(e => e.dur)), L };
 }
+/* ---------- Souverän: Rotwerden, Schwitzen, Stocken ----------
+   Kontrolle dort zurückholen, wo sie möglich ist: Atem, Blick nach außen, nächster Satz. Erwartung vs. Wirklichkeit sammeln. */
+const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
+const dayIdx = () => Math.floor(Date.now() / 864e5);
+function anchorSheet() {
+  const P = psy(), A = FIT.SOUV.anchor; let i = 0, tm = 0;
+  P.ax.push({ t: Date.now(), d: today() }); save();
+  const show = () => {
+    const s = A[i];
+    openSheet(`<div class="anc"><div class="no">Schritt ${i + 1} von ${A.length}</div><div class="ancdots">${A.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <h2>${esc(s.t)}</h2>${s.breath ? '<div class="breath" id="anB">Aus</div>' : ''}<p>${esc(s.s)}</p>
+      <button class="btn" id="anN">${i < A.length - 1 ? 'Weiter' : 'Fertig'}</button></div>`);
+    clearInterval(tm);
+    if (s.breath) { let ph = 0; const b = $('#anB'); const st = () => { if (!$('#anB')) return clearInterval(tm); ph = 1 - ph; b.classList.toggle('in', ph === 1); b.style.transitionDuration = ph ? '4s' : '7s'; b.textContent = ph ? 'Ein' : 'Aus'; }; st(); let n = 0; tm = setInterval(() => { st(); if (++n > 8) clearInterval(tm); }, 5500); }
+    $('#anN').onclick = () => { clearInterval(tm); if (i < A.length - 1) { i++; show(); } else { openSheet(`<div class="anc"><h2>Du hast das Steuer</h2><p class="svcore" style="min-height:0">${esc(FIT.SOUV.core)}</p><p class="mute" style="font-size:15px;min-height:0;margin-top:10px">Sätze für genau solche Momente findest du unter Psyche → Souverän.</p><button class="btn" id="anX" style="margin-top:10px">Zurück ins Gespräch</button></div>`); $('#anX').onclick = () => { closeSheet(); renderAll(); }; } };
+  };
+  show();
+}
+function bodySheet(id) {
+  const P = psy(), x = FIT.SOUV.body.find(b => b.id === id), st = {};
+  openSheet(`<h2>${esc(x.t)}</h2><p class="mute">${esc(x.s)}</p>
+   <h3 style="margin-top:14px">Wie unangenehm wird es, glaubst du?</h3>${scaleHTML('u', null, 'gar nicht', 'sehr')}
+   <h3 style="margin-top:12px">Wie gut wirst du dabei handeln können? (reden, weitermachen)</h3>${scaleHTML('c', null, 'gar nicht', 'völlig')}
+   <button class="btn" id="bxGo" style="margin-top:14px">Ich mache es jetzt</button>`);
+  bindScales($('#sheetHost .sheet'), st);
+  $('#bxGo').onclick = () => {
+    if (st.u == null || st.c == null) return toast('Bitte beide Werte kurz antippen.');
+    const t0 = Date.now(); let tm = 0;
+    openSheet(`<div class="wave"><div class="tiny">${esc(x.t)}</div><div class="big" id="bxT">0:00</div><div class="msg">${esc(x.s)}</div><p class="tiny">Kein Wegmachen, kein Verstecken. Einfach weitermachen.</p><button class="btn" id="bxDone" style="margin-top:14px">Geschafft</button></div>`);
+    tm = setInterval(() => { if (!$('#bxT')) return clearInterval(tm); $('#bxT').textContent = mmss((Date.now() - t0) / 1000); }, 1000);
+    $('#bxDone').onclick = () => {
+      clearInterval(tm); const s2 = {};
+      openSheet(`<h2>Und wie war es wirklich?</h2>
+       <h3 style="margin-top:10px">Wie unangenehm war es?</h3>${scaleHTML('u2', null, 'gar nicht', 'sehr')}
+       <h3 style="margin-top:12px">Wie gut konntest du handeln?</h3>${scaleHTML('c2', null, 'gar nicht', 'völlig')}
+       <p class="tiny" style="margin-top:10px">${esc(x.why)}</p><button class="btn" id="bxSave" style="margin-top:12px">Speichern</button>`);
+      bindScales($('#sheetHost .sheet'), s2);
+      $('#bxSave').onclick = () => {
+        if (s2.u2 == null || s2.c2 == null) return toast('Bitte beide Werte kurz antippen.');
+        P.kx.push({ id: x.id, t: Date.now(), d: today(), u: st.u, c: st.c, u2: s2.u2, c2: s2.c2, dur: Math.round((Date.now() - t0) / 1000) }); save(); closeSheet(); renderAll();
+        toast(s2.c2 > st.c ? `Erwartet: ${st.c}/10 handlungsfähig. Tatsächlich: ${s2.c2}/10. Merk dir das. 💪` : s2.u2 < st.u ? `Unangenehmer erwartet (${st.u}) als erlebt (${s2.u2}).` : 'Gemacht ist gemacht. Jede Wiederholung zählt.');
+      };
+    };
+  };
+}
+function renderSouv() {
+  const P = psy(), d = today(), rb = (P.day[d] || {}).rb || {};
+  const added = P.lad.some(s => FIT.SOUV.ladder.some(([t]) => t === s.t));
+  $('#svHero').innerHTML = `<div class="svcore">${esc(FIT.SOUV.core)}</div>
+   <button class="btn" data-anchor style="margin-top:14px">Mir wird warm</button>
+   <p class="tiny" style="margin-top:8px">90 Sekunden, vier Schritte. Auch unauffällig im Meeting.</p>
+   <div class="boost">${esc(pick(FIT.SOUV.boost, dayIdx()))}</div>
+   ${added ? '' : '<button class="btn ghost" id="svJob" style="margin-top:12px">Mut-Leiter für den Jobstart anlegen</button>'}`;
+  $('#svEve').innerHTML = `<h2>Rückblick heute</h2><p class="tiny" style="margin-top:4px">Drei kurze Zeilen statt den Tag im Kopf noch einmal durchzuspielen.</p>
+   <div class="fld" style="margin-top:10px"><label for="rbOk">Was lief okay?</label><input id="rbOk" autocomplete="off" value="${esc(rb.ok || '')}" placeholder="z. B. Im Call meine Idee erklärt"></div>
+   <div class="fld"><label for="rbMut">Wo war ich mutig?</label><input id="rbMut" autocomplete="off" value="${esc(rb.mut || '')}" placeholder="z. B. Trotz Wärme weitergeredet"></div>
+   <div class="fld"><label for="rbNb">Was hat wahrscheinlich niemand bemerkt?</label><input id="rbNb" autocomplete="off" value="${esc(rb.nb || '')}" placeholder="z. B. dass ich kurz rot war"></div>
+   <button class="btn" id="rbSave" style="margin-top:4px">${rb.done ? 'Aktualisieren' : 'Speichern und Film aus'}</button>
+   ${rb.done ? '<p class="tiny" style="margin-top:8px">Film aus. Für heute ist genug analysiert.</p>' : ''}`;
+  $('#svProof').innerHTML = `<h2>Beweise</h2><p class="tiny" style="margin-top:4px">Momente, in denen du souverän warst, auch aus dem alten Job. Der Kopf vergisst sie gern, die App nicht.</p>
+   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="inp" id="pfNew" autocomplete="off" placeholder="z. B. Vor 40 Leuten das Projekt präsentiert" style="flex:1;min-width:0"><button class="btn sm" id="pfAdd" style="flex:none">+</button></div>
+   ${P.bew.slice().reverse().map(b => `<div class="proof"><span>${esc(b.txt)}<br><span class="tiny">${dShort(b.d)}</span></span><button class="x" data-pfdel="${b.id}" aria-label="Beweis löschen">✕</button></div>`).join('') || '<p class="tiny" style="margin-top:8px">Noch keine. Fang mit zwei, drei Momenten aus dem letzten Job an.</p>'}`;
+  $('#svBody').innerHTML = `<h2>Körper-Experimente</h2><p class="tiny" style="margin-top:4px">Wärme, Röte und Schweiß absichtlich hervorrufen, zu Hause und in kleiner Dosis. So lernt der Körper: Das ist unangenehm, aber du bleibst am Steuer.</p>
+   ${FIT.SOUV.body.map(b => { const n = P.kx.filter(k => k.id === b.id); return `<div class="lad"><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(b.t)}</b><div class="tiny">${n.length ? `${n.length}× gemacht · zuletzt handlungsfähig ${n[n.length - 1].c2}/10` : esc(b.why)}</div></div><button class="btn sm" data-bx="${b.id}">Los</button></div>`; }).join('')}`;
+  $('#svLines').innerHTML = `<h2>Sätze für den Moment</h2><p class="tiny" style="margin-top:4px">Etwas laut zu benennen nimmt ihm die Macht. Such dir einen aus, der zu dir passt.</p>${FIT.SOUV.lines.map(l => `<div class="line">${esc(l)}</div>`).join('')}
+   <h3 style="margin-top:16px">Gut zu wissen</h3><ul class="facts">${FIT.SOUV.know.map(k => `<li>${esc(k)}</li>`).join('')}</ul>`;
+}
 function renderPsyche() {
   const P = psy();
   $$('#psySeg [data-pt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pt === pyTab));
@@ -1553,7 +1620,7 @@ function renderPsyche() {
   // Muster
   const s = pyStats(pyRange), weeks = pyRange <= 4 ? 8 : 12;
   let html = `<div class="row sb"><h2>Muster</h2><div class="seg" id="pyRng" style="margin:0"><button data-rng="4" aria-pressed="${pyRange === 4}">4 Wo.</button><button data-rng="12" aria-pressed="${pyRange === 12}">12 Wo.</button></div></div>`;
-  if (P.n.length < 3) html += `<p class="mute" style="margin-top:10px">Ab drei Notizen zeigt dir die App hier, was sich verändert: wie oft du Kreise da sein lässt und wie die Unruhe von allein sinkt.</p>`;
+  if (P.n.length < 3 && !P.kx.length) html += `<p class="mute" style="margin-top:10px">Ab drei Notizen zeigt dir die App hier, was sich verändert: wie oft du Kreise da sein lässt und wie die Unruhe von allein sinkt.</p>`;
   else {
     const pct = s.withAct.length ? Math.round(s.los / s.withAct.length * 100) : null;
     const half = Math.floor(pyRange * 7 / 2), mid = addD(today(), -half), A = s.withAct.filter(e => e.d < mid), B = s.withAct.filter(e => e.d >= mid);
@@ -1562,6 +1629,8 @@ function renderPsyche() {
     if (s.W.length) lessons.push(`In ${s.sunk} von ${s.W.length} Wellen ist die Unruhe um mindestens 2 Punkte gesunken, im Schnitt von ${nf(s.u0, 1)} auf ${nf(s.u1, 1)}${s.dur ? ` in ${Math.round(s.dur / 60)} Minuten` : ''}.`);
     if (pA != null && pB != null && pB !== pA) lessons.push(pB > pA ? `Du lässt Kreise häufiger da sein als zu Beginn des Zeitraums (${pA} % → ${pB} %).` : `Zuletzt hast du öfter abgesichert (${pA} % → ${pB} % da sein lassen). Das ist normal, Fortschritt verläuft in Wellen.`);
     const Lh = s.L.filter(x => x.hap === 0).length;
+    const K = P.kx.filter(k => k.d >= addD(today(), -7 * pyRange + 1));
+    if (K.length) { const av = f => K.reduce((a, k) => a + k[f], 0) / K.length; lessons.push(`Körper-Experimente: ${K.length}× gemacht. Erwartet hattest du ${nf(av('c'), 1)}/10 Handlungsfähigkeit, erlebt hast du ${nf(av('c2'), 1)}/10.`); }
     if (s.L.length) lessons.push(`Mut-Leiter: ${s.L.length}× geübt. ${Lh} von ${s.L.length} Befürchtungen sind nicht eingetreten.`);
     html += lessons.length ? `<div class="learn">${lessons.map(esc).join('<br><br>')}</div>` : '';
     html += `<div class="kpis"><div class="kpi"><b>${s.E.length}</b><span>Kreise notiert</span></div><div class="kpi"><b>${pct == null ? '–' : pct + ' %'}</b><span>da sein lassen</span></div><div class="kpi"><b>${s.W.length}</b><span>Wellen geritten</span></div><div class="kpi"><b>${s.W.length ? nf(s.u0 - s.u1, 1) : '–'}</b><span>Punkte gesunken (Schnitt)</span></div></div>`;
@@ -1600,6 +1669,8 @@ function renderPsyche() {
    ${FIT.PSY.help.map(([t, n]) => `<a class="btn ghost" href="tel:${n.replace(/\s/g, '')}" style="margin-top:8px;display:flex;justify-content:space-between"><span>${esc(t)}</span><b>${esc(n)}</b></a>`).join('')}
    <p class="tiny" style="margin-top:10px">Bei akuter Gefahr: 112.</p>`;
   renderSchlaf();
+  renderSouv();
+  { const pr = P.bew.length ? pick(P.bew, dayIdx()).txt : pick(FIT.SOUV.boost, dayIdx()); $('#pyBoost').innerHTML = `<div class="boost">${P.bew.length ? '💡 Beweis: ' : ''}${esc(pr)}</div>`; }
 }
 function pyExportText() {
   const s = pyStats(12), P = psy();
@@ -1607,6 +1678,7 @@ function pyExportText() {
     `Kreise notiert: ${s.E.length}`, `Davon da sein lassen: ${s.los} von ${s.withAct.length}`,
     `Wellen: ${s.W.length}, Unruhe im Schnitt ${nf(s.u0, 1)} → ${nf(s.u1, 1)}${s.dur ? `, ${Math.round(s.dur / 60)} Min.` : ''}`,
     `Mut-Leiter: ${s.L.length}× geübt, Befürchtung nicht eingetreten: ${s.L.filter(x => x.hap === 0).length}`,
+    `Körper-Experimente: ${P.kx.length}, Anker genutzt: ${P.ax.length}, Beweise gesammelt: ${P.bew.length}`,
     `Stufen: ${P.lad.map(x => `${x.t} (${x.ex}/10${x.done ? ', geschafft' : ''})`).join('; ') || 'keine'}`].join('\n');
 }
 function psyClick(e) {
@@ -1614,6 +1686,14 @@ function psyClick(e) {
   const P = psy(), ds = b.dataset, d = today();
   if (ds.pt) { pyTab = ds.pt; renderPsyche(); window.scrollTo(0, 0); return; }
   if (b.id === 'pyKreis') return kreisSheet();
+  if (ds.anchor != null) return anchorSheet();
+  if (ds.bx) return bodySheet(ds.bx);
+  if (b.id === 'svJob') { FIT.SOUV.ladder.forEach(([t, ex], k) => { if (!P.lad.some(x => x.t === t)) P.lad.push({ id: 'l' + Date.now() + k, t, ex }); }); save(); toast('Mut-Leiter angelegt: 8 Stufen von leicht nach schwer.'); pyTab = 'leiter'; return renderPsyche(); }
+  if (b.id === 'pfAdd') { const v = $('#pfNew').value.trim().slice(0, 200); if (!v) return; P.bew.push({ id: 'b' + Date.now(), t: Date.now(), d: today(), txt: v }); save(); return renderPsyche(); }
+  if (ds.pfdel) { if (!confirm('Diesen Beweis löschen?')) return; P.bew = P.bew.filter(x => x.id !== ds.pfdel); save(); return renderPsyche(); }
+  if (b.id === 'rbSave') { const r = ((P.day[d] = P.day[d] || {}).rb = P.day[d].rb || {}); r.ok = $('#rbOk').value.trim().slice(0, 160); r.mut = $('#rbMut').value.trim().slice(0, 160); r.nb = $('#rbNb').value.trim().slice(0, 160);
+    if (!r.done && (r.ok || r.mut)) P.bew.push({ id: 'b' + Date.now(), t: Date.now(), d, txt: r.ok || r.mut });
+    r.done = 1; save(); toast('Gespeichert. Film aus für heute. 🌙'); return renderPsyche(); }
   if (b.id === 'pyBreath') return breathSheet();
   if (b.id === 'pyDelay') return kreisSheet();
   if (b.id === 'pyLadAdd') return ladAddSheet();
@@ -1622,7 +1702,7 @@ function psyClick(e) {
   if (ds.rng) { pyRange = +ds.rng; return renderPsyche(); }
   if (ds.mood) { const t = (P.day[d] = P.day[d] || {}); t.m = t.m === +ds.mood ? null : +ds.mood; save(); return renderPsyche(); }
   if (ds.pydel) { if (!confirm('Diesen Eintrag löschen?')) return; P.n = P.n.filter(x => x.id !== ds.pydel); save(); return renderPsyche(); }
-  if (b.id === 'pyWipe') { if (!confirm('Alle Psyche-Einträge, Mut-Leiter-Übungen und Tagesnotizen löschen? Das lässt sich nicht rückgängig machen.')) return; P.n = []; P.lx = []; P.day = {}; save(); return renderPsyche(); }
+  if (b.id === 'pyWipe') { if (!confirm('Alle Psyche-Einträge, Mut-Leiter-Übungen, Experimente, Beweise und Tagesnotizen löschen? Das lässt sich nicht rückgängig machen.')) return; P.n = []; P.lx = []; P.kx = []; P.bew = []; P.ax = []; P.day = {}; save(); return renderPsyche(); }
   if (b.id === 'pyExport') { const t = pyExportText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Zusammenfassung kopiert (nur Zahlen, keine Texte).'), () => openSheet(`<h2>Zusammenfassung</h2><textarea class="inp" rows="9" style="width:100%">${esc(t)}</textarea>`)); }
 }
 function psyInput(e) {
