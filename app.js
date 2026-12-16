@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-16.4';
+const VERSION = '2026-12-16.5';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,6 +49,8 @@ function load(o) {
     for (const [k, v] of Object.entries(FIT.SESSIONS)) S.sess[k] = v.ex.map(e => JSON.parse(JSON.stringify(e)));
   }
   for (const k of FIT.ROTATION) for (const e of S.sess[k]) initProg(e);
+  // Home-Varianten (Übungsname für daheim) immer aus data.js übernehmen; Gewichte und Fortschritt bleiben unberührt
+  for (const [k, v] of Object.entries(FIT.SESSIONS)) for (const e of (S.sess[k] || [])) { const f = v.ex.find(x => x.id === e.id); if (f && f.home) e.home = JSON.parse(JSON.stringify(f.home)); }
   if ((S.restV || 1) < (FIT.REST_V || 1)) { for (const k of FIT.ROTATION) for (const e of S.sess[k]) if (FIT.REST[e.id]) e.rest = FIT.REST[e.id]; S.restV = FIT.REST_V; }
   if (!Array.isArray(S.shopX)) S.shopX = [];
 }
@@ -712,7 +714,7 @@ function startSession(k) {
 function confirmReplace() { return confirm('Es läuft noch ein Training. Verwerfen und neu starten?'); }
 function openPlayer() {
   const c = S.cur; if (!c) return;
-  $('#player').classList.remove('hide'); document.body.style.overflow = 'hidden'; keepAwake();
+  $('#player').classList.remove('hide'); document.body.style.overflow = 'hidden'; keepAwake(); safe(renderPill);
   renderPlayer();
 }
 /* Zirkel: nach einer Übung direkt die nächste derselben Runde; nach der letzten Übung Rundenpause */
@@ -729,7 +731,7 @@ function zirkelNext(c, i, j) {
   save(); renderPlayer(); $('#player').scrollTop = 0;
   if (sec) startRest(sec, msg);
 }
-function closePlayer() { clearInterval(plT); $('#player').classList.add('hide'); document.body.style.overflow = ''; stopRest(); try { wakeLock && wakeLock.release(); } catch (e) { } wakeLock = null; }
+function closePlayer() { clearInterval(plT); setTimeout(() => safe(renderPill), 0); $('#player').classList.add('hide'); document.body.style.overflow = ''; stopRest(); try { wakeLock && wakeLock.release(); } catch (e) { } wakeLock = null; }
 const restTxt = r => r >= 60 ? Math.floor(r / 60) + ':' + pad2(r % 60) : r + ' Sek.';
 const exGoal = e => e.tk ? `${e.sets.length} ${e.grp != null ? 'Runden' : 'Sätze'} × ${e.sets[0].r}${e.kind === 't' ? ' Sek.' : ''}` : `${e.sets.length} × ${e.lo}–${e.hi}${e.kind === 't' ? ' Sek.' : ''}`;
 const exLoad = e => e.kind === 'w' ? nf(e.sets[0].w) + ' kg' : e.kind === 't' ? 'Halten' : e.tk ? (e.grp != null ? 'Zirkel' : 'Kraft') : 'Körpergewicht';
@@ -1640,7 +1642,17 @@ function go() {
 function safe(fn, host) {
   try { fn(); } catch (e) { console.error(e); const h = host && $(host); if (h) h.innerHTML = `<p class="mute">Dieser Bereich konnte nicht geladen werden. Bitte App neu öffnen.</p>`; }
 }
+let pillT = 0;
+function renderPill() {
+  const el = $('#curPill'), c = S.cur, show = !!c && $('#player').classList.contains('hide');
+  el.classList.toggle('hide', !show); document.body.classList.toggle('haspill', show);
+  clearInterval(pillT); if (!show) return;
+  const upd = () => { if (!S.cur) return; const m = Math.max(0, Math.floor((Date.now() - S.cur.start) / 1000)), done = S.cur.ex.reduce((a, e) => a + e.sets.filter(x => x.ok).length, 0), all = S.cur.ex.reduce((a, e) => a + e.sets.length, 0);
+    el.innerHTML = `<i class="dot" aria-hidden="true"></i><div class="tx">Training läuft · ${Math.floor(m / 60)}:${pad2(m % 60)}<span>${done}/${all} Sätze · ${esc(S.cur.name)}</span></div><span class="go">Fortsetzen</span>`; };
+  upd(); pillT = setInterval(upd, 1000);
+}
 function renderAll() {
+  safe(renderPill);
   safe(setHeader);
   if (route === 'heute') safe(renderHeute, '#steps');
   if (route === 'training') safe(renderTraining, '#sessList');

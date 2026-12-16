@@ -67,7 +67,7 @@ FIT.SESSIONS = {
         tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht.',
         home: { n: 'Klimmzüge an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
       { id: 'dips', n: 'Barrenstütze (Dips)', s: 3, lo: 8, hi: 12, w: 0, inc: 0, rest: 75, kind: 'bw',
-        home: { n: 'Dips in den Schlaufen', kind: 'bw', lo: 6, hi: 12 } },
+        home: { n: 'Dips am Stuhl oder an der Sofakante', kind: 'bw', lo: 8, hi: 15 } },
       { id: 'latbreit', n: 'Latzug mit breitem Obergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 75, kind: 'w', main: 1,
         home: { n: 'Latzug mit Teraband (Band oben fixiert)', kind: 'bw', lo: 12, hi: 20 } },
       { id: 'rudern', n: 'Kabelrudern sitzend, breiter Parallelgriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 75, kind: 'w', main: 1,
@@ -113,7 +113,7 @@ FIT.REST = {"bank": 120, "schraeg": 90, "arnold": 75, "seiten": 45, "crunch": 40
 /* Mittagspause daheim: 20–25 Min. Kettlebell-Zirkel, abwechselnd A/B/C.
    Wegen des Hustens: Tempo so, dass du überwiegend durch die Nase atmen kannst. */
 /* Home-Workouts im Freeletics-Stil, nur mit deiner Ausrüstung:
-   Kettlebell 16 kg · Kurzhantel bis 10 kg · Curlstange bis 20 kg · Teraband · lose Deckengriffe · Liegestützgriffe · Bauch-/Dip-Schlaufen · Matte.
+   Kettlebell 16 kg · Kurzhantel bis 10 kg · Curlstange bis 20 kg · Teraband · lose Deckengriffe · Liegestützgriffe · Bauchschlaufen (nur Bauch) · Matte. Dips am Stuhl oder an der Sofakante.
    Aufbau wie im Studio: erst ein Kraft-Block (Sätze + Pause), dann ein Zirkel (Runden, Pause nach jeder Runde).
    Husten: Nasenatmung ist die Tempo-Grenze. Jede Sprungübung hat eine Variante ohne Springen (easy). */
 FIT.HX = {
@@ -130,7 +130,7 @@ FIT.HX = {
   thruster: { n: 'Kettlebell-Thruster (16 kg)', anim: 'thruster', how: ['Kettlebell an den Hörnern vor der Brust, tief in die Kniebeuge.', 'Kraftvoll aufstehen und den Schwung nutzen, um die Kettlebell über den Kopf zu drücken.', 'Kontrolliert zurück zur Brust und direkt in die nächste Kniebeuge.'], err: ['Hohlkreuz oben', 'Kettlebell zu weit vor dem Körper'] },
   kbrow: { n: 'Kettlebell-Rudern je Seite', anim: 'kbrow', how: ['Eine Hand auf Stuhl oder Knie, Rücken gerade.', 'Kettlebell Richtung Hüfte ziehen, Ellbogen nah am Körper.', 'Langsam ablassen, dann Seite wechseln.'], err: ['Oberkörper aufdrehen'] },
   pullup: { n: 'Klimmzüge an den Griffen', anim: 'pullup', how: ['An den Deckengriffen hängen, Schultern aktiv nach unten.', 'Hochziehen, bis die Hände auf Brusthöhe sind.', 'Langsam ganz runter. Zu schwer? Nur langsam ablassen (negativ, 4 Sek.).'], err: ['Pendeln an den losen Griffen'] },
-  dips: { n: 'Dips in den Schlaufen', anim: 'dips', how: ['Im Stütz in den Schlaufen, Arme eng am Körper.', 'Absenken, bis die Oberarme etwa waagerecht sind.', 'Hochdrücken. Die Schlaufen wackeln, also langsam.'], err: ['Arme rutschen nach außen'] },
+  dips: { n: 'Dips am Stuhl oder an der Sofakante', anim: 'benchdip', how: ['Hände schulterbreit hinter dir auf die Kante eines stabilen Stuhls oder des Sofas, Finger zeigen nach vorn.', 'Po knapp vor der Kante, langsam senken, bis die Oberarme etwa waagerecht sind. Ellbogen zeigen nach hinten.', 'Hochdrücken. Leichter: Knie gebeugt. Schwerer: Beine gestreckt oder Füße erhöht.'], err: ['Schultern rutschen zu den Ohren', 'Zu tief, wenn die Schulter vorne zieht', 'Stuhl rutscht weg: an die Wand stellen'] },
   curl: { n: 'Curls mit der Curlstange', anim: 'curl', how: ['Aufrecht, Stange im Untergriff, Ellbogen am Körper.', 'Zu den Schultern beugen.', 'Langsam ablassen.'], err: ['Mit dem Rücken schwingen'] },
   knee: { n: 'Hängendes Knieheben (Bauchschlaufen)', anim: 'hanglegraise', how: ['Arme in den Bauchschlaufen, ruhig hängen.', 'Knie Richtung Brust, Becken einrollen.', 'Langsam ablassen, nicht pendeln.'], err: ['Schwung holen'] },
   face: { n: 'Face Pulls mit Teraband', anim: 'facepull', how: ['Band auf Gesichtshöhe fixieren.', 'Zur Stirn ziehen, Hände nach außen.', 'Langsam zurück.'], err: ['Ellbogen sacken ab'] },
@@ -146,7 +146,7 @@ FIT.HOME = [
     blocks: [
       { t: 'k', sets: 3, rest: 75, ex: [['goblet', 10, 15, 1], ['pushup', 10, 20, 1], ['kbrow', 10, 15, 1]] },
       { t: 'z', rounds: 4, rest: 60, ex: [['burpee', 8, 15, 1], ['swing', 15, 25, 2], ['climber', 20, 40, 4], ['plank', 30, 60, 5]] }] },
-  { id: 'B', name: 'Welle · Oberkörper & Bauch', dur: 25, note: 'Ziehen und Drücken an Griffen und Schlaufen, dann ein Bauch-Zirkel.',
+  { id: 'B', name: 'Welle · Oberkörper & Bauch', dur: 25, note: 'Ziehen an den Griffen, Drücken am Stuhl, dann ein Bauch-Zirkel mit den Schlaufen.',
     blocks: [
       { t: 'k', sets: 3, rest: 90, ex: [['pullup', 5, 10, 1], ['dips', 8, 15, 1], ['curl', 10, 15, 1]] },
       { t: 'z', rounds: 3, rest: 60, ex: [['pushup', 10, 20, 1], ['situp', 15, 25, 2], ['knee', 8, 15, 1], ['jack', 30, 50, 5]] }] },
@@ -504,7 +504,7 @@ FIT.TECH = {
   h_pushdown: { anim: 'ohtri', how: ['Band unter dem Fuß, Ende hinter dem Kopf.', 'Arme nach oben strecken, Ellbogen zeigen nach vorn-oben.', 'Langsam hinter den Kopf zurück.'], err: ['Ellbogen weit nach außen'] },
   h_latengP: { anim: 'ringrow', how: ['Griffe auf Brusthöhe, Körper schräg, gerade wie ein Brett.', 'Brust zu den Griffen ziehen, Schulterblätter zusammen.', 'Langsam zurück. Je flacher, desto schwerer.'], err: ['Hüfte knickt ein'] },
   h_klimm: { anim: 'pullup', how: ['An den Deckengriffen hängen, Schultern aktiv nach unten.', 'Hochziehen, bis die Hände auf Brusthöhe sind.', 'Langsam ganz runter. Zu schwer? Nur langsam ablassen (negativ).'], err: ['Pendeln an den losen Griffen'] },
-  h_dips: { anim: 'dips', how: ['Im Stütz in den Schlaufen, Arme eng am Körper halten.', 'Absenken, bis die Oberarme etwa waagerecht sind.', 'Hochdrücken. Die Schlaufen wackeln, also langsam.'], err: ['Arme rutschen nach außen'] },
+  h_dips: { anim: 'benchdip', how: ['Hände schulterbreit hinter dir auf die Kante eines stabilen Stuhls oder des Sofas, Finger nach vorn.', 'Langsam senken, bis die Oberarme etwa waagerecht sind, Ellbogen zeigen nach hinten.', 'Hochdrücken. Leichter mit gebeugten Knien, schwerer mit gestreckten Beinen.'], err: ['Schultern zu den Ohren', 'Stuhl rutscht: an die Wand stellen'] },
   h_latbreit: { anim: 'latpull', how: ['Band oben fixiert, kniend oder sitzend.', 'Enden zur oberen Brust ziehen, Ellbogen nach unten.', 'Langsam zurück.'], err: ['Mit dem Oberkörper ziehen'] },
   h_rudern: { anim: 'kbrow', how: ['Eine Hand auf Stuhl oder Knie, Rücken gerade.', 'Kettlebell Richtung Hüfte ziehen, Ellbogen nah am Körper.', 'Langsam ablassen, Seite wechseln.'], err: ['Oberkörper aufdrehen'] },
   h_face: { anim: 'facepull', how: ['Band auf Gesichtshöhe fixieren.', 'Zur Stirn ziehen, Hände nach außen.', 'Langsam zurück.'], err: ['Ellbogen sacken ab'] },

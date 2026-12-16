@@ -1,4 +1,4 @@
-/* Technik-Animationen: einfache Strichfiguren, selbst gezeichnet.
+/* Technik-Animationen: selbst gezeichnete Figuren (Glieder mit Kleidung), aus Gelenkwinkeln berechnet.
    Winkel absolut in Grad: 0 = nach oben, 90 = nach rechts (Blickrichtung), 180 = nach unten, -90 = nach links.
    Jede Bewegung hat zwei Stellungen (A = Start, B = Endpunkt); die Figur pendelt mit Tempo 1 s hin, 2 s zurück. */
 (() => {
@@ -33,7 +33,16 @@ function front(P) {
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerpP = (A, B, t) => { const o = {}; for (const k in A) o[k] = typeof A[k] === 'number' ? lerp(A[k], B[k] ?? A[k], t) : Array.isArray(A[k]) ? A[k].map((v, i) => typeof v === 'number' ? lerp(v, (B[k] || A[k])[i], t) : v) : A[k]; return o; };
 
-const ln = (p, q, w = 4, o = 1) => `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke-width="${w}" opacity="${o}"/>`;
+const ln = (p, q, w = 4, o = 1, c = '') => `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke-width="${w}"${o < 1 ? ` opacity="${o}"` : ''}${c ? ` class="${c}"` : ''}/>`;
+/* Körper statt Strichen: Segmente als runde Glieder mit Kleidung (Shirt, Shorts, Haut, Schuhe), abgewandte Seite abgedunkelt */
+const W = { ua: 7.5, fa: 6.5, th: 11, sh: 8.5, ft: 5.5, torso: 15, neck: 5 };
+const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+function limbArm(sh, el, ha, far) { const c = far ? ' far' : ''; return ln(sh, el, W.ua, 1, 'fs' + c) + ln(el, ha, W.fa, 1, 'fk' + c) + `<circle cx="${ha[0].toFixed(1)}" cy="${ha[1].toFixed(1)}" r="3.6" class="fkf${c}"/>`; }
+function limbLeg(hip, kn, an, ft, far) { const c = far ? ' far' : ''; const mid = lerp2(kn, an, 0.18); return ln(hip, kn, W.th, 1, 'fp' + c) + ln(kn, mid, W.sh, 1, 'fp' + c) + ln(mid, an, W.sh - 1, 1, 'fk' + c) + (ft ? ln(an, ft, W.ft, 1, 'fo' + c) : ''); }
+function headSide(sh, hd, dir) {
+  const nk = lerp2(sh, hd, 0.45), r = L.head + 1.2, bx = hd[0] - dir * 1.6, by = hd[1] - 1.4;
+  return ln(sh, nk, W.neck, 1, 'fk') + `<circle cx="${hd[0].toFixed(1)}" cy="${hd[1].toFixed(1)}" r="${r}" class="fkf"/><path d="M${(hd[0] - r * 0.95).toFixed(1)},${(hd[1] + 0.5).toFixed(1)} A${r},${r} 0 0 1 ${(hd[0] + r * 0.95).toFixed(1)},${(hd[1] - 0.5).toFixed(1)} Q${hd[0].toFixed(1)},${(hd[1] - r * 0.35).toFixed(1)} ${(hd[0] - r * 0.95).toFixed(1)},${(hd[1] + 0.5).toFixed(1)}Z" class="fh" transform="rotate(${(Math.atan2(hd[1] - sh[1], hd[0] - sh[0]) * 180 / Math.PI + 90 - dir * 12).toFixed(1)} ${hd[0].toFixed(1)} ${hd[1].toFixed(1)})"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="0" />`;
+}
 const bench = (x1, y1, x2, y2) => `<g class="pr">${ln([x1, y1], [x2, y2], 5)}${ln([x1 + 6, y1 + 2], [x1 + 6, 110], 2)}${ln([x2 - 6, y2 + 2], [x2 - 6, 110], 2)}</g>`;
 const PROPS = {
   plate: p => `<circle class="wt" cx="${p.ha[0]}" cy="${p.ha[1]}" r="8"/>`,
@@ -59,6 +68,7 @@ const PAT = {
   latpull: { A: { hip: [76, 86], t: -12, a: [8, 6], l: [88, 178] }, B: { hip: [76, 86], t: -16, a: [160, 8], l: [88, 178] }, bg: p => `${cable(p.ha[0], 4)(p)}<g class="pr">${ln([60, 88], [96, 88], 4)}${ln([96, 70], [106, 70], 4)}</g>`, hold: 'bar' },
   pullup: { A: { t: 0, a: [4, 2], l: [184, 176], anchor: ['ha', 82, 14] }, B: { t: -6, a: [158, 14], l: [150, 196], anchor: ['ha', 82, 14] }, bg: () => `<g class="pr">${ln([50, 12], [120, 12], 3)}</g>` },
   hang: { A: { t: 0, a: [3, 2], l: [182, 178], anchor: ['ha', 82, 14] }, B: { t: 2, a: [4, 2], l: [180, 180], anchor: ['ha', 82, 14] }, bg: () => `<g class="pr">${ln([50, 12], [120, 12], 3)}</g>` },
+  benchdip: { A: { t: 2, a: [202, 190], l: [118, 182, 90], anchor: ['ha', 60, 70] }, B: { t: 10, a: [272, 184], l: [98, 170, 90], anchor: ['ha', 60, 70] }, bg: () => bench(22, 72, 62, 72) + `<g class="pr">${ln([24, 72], [24, 42], 4)}</g>` },
   dips: { A: { t: 8, a: [182, 180], l: [176, 205], anchor: ['ha', 84, 62] }, B: { t: 24, a: [-88, 172], l: [160, 220], anchor: ['ha', 84, 62] }, bg: () => `<g class="pr">${ln([60, 64], [110, 64], 4)}${ln([104, 64], [104, 110], 2)}</g>` },
   row: { A: { hip: [58, 92], t: 8, a: [92, 92], l: [80, 100] }, B: { hip: [58, 92], t: -4, a: [-158, 90], l: [80, 100] }, bg: p => `${cable(146, 84)(p)}<g class="pr">${ln([40, 96], [78, 96], 4)}${ln([100, 90], [104, 110], 3)}</g>` },
   facepull: { A: { hip: [64, 66], t: -2, a: [78, 80], l: [178, 182] }, B: { hip: [64, 66], t: -6, a: [-80, 30], l: [178, 182] }, bg: p => cable(150, 26)(p) },
@@ -95,13 +105,20 @@ function draw(svg, key, t) {
   let p, body;
   if (pat.front) {
     p = front(P);
-    body = ln(p.shL, p.shR, 4) + ln([p.shL[0] + 4, p.shL[1]], p.hip, 4) + ln([p.shR[0] - 4, p.shR[1]], p.hip, 4) + ln(p.shL, p.elL) + ln(p.elL, p.haL) + ln(p.shR, p.elR) + ln(p.elR, p.haR) + ln(p.hip, p.knL) + ln(p.knL, p.ftL) + ln(p.hip, p.knR) + ln(p.knR, p.ftR) + `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="${L.head}" class="hd"/>`;
+    const nk = [p.hip[0], (p.shL[1] + p.head[1]) / 2 + 3];
+    body = limbArm(p.shL, p.elL, p.haL) + limbArm(p.shR, p.elR, p.haR)
+      + limbLeg([p.hip[0] - 5, p.hip[1]], p.knL, p.ftL, null) + limbLeg([p.hip[0] + 5, p.hip[1]], p.knR, p.ftR, null)
+      + `<path d="M${p.shL[0] - 2},${p.shL[1] - 2} L${p.shR[0] + 2},${p.shR[1] - 2} L${p.hip[0] + 9},${p.hip[1]} L${p.hip[0] - 9},${p.hip[1]} Z" class="fsf" stroke-linejoin="round" stroke-width="6"/>`
+      + `<path d="M${p.hip[0] - 10},${p.hip[1] - 2} L${p.hip[0] + 10},${p.hip[1] - 2} L${p.hip[0] + 11},${p.hip[1] + 7} L${p.hip[0] - 11},${p.hip[1] + 7} Z" class="fpf" stroke-linejoin="round" stroke-width="3"/>`
+      + ln(nk, [p.head[0], p.head[1] + 4], W.neck, 1, 'fk')
+      + `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="${L.head + 1.2}" class="fkf"/><path d="M${p.head[0] - L.head - 1.2},${p.head[1]} A${L.head + 1.2},${L.head + 1.2} 0 0 1 ${p.head[0] + L.head + 1.2},${p.head[1]} Q${p.head[0]},${p.head[1] - 4} ${p.head[0] - L.head - 1.2},${p.head[1]}Z" class="fh"/>`;
   } else {
     p = side(P);
-    const far = 0.38;
-    body = ln(p.sh, p.el2, 4, far) + ln(p.el2, p.ha2, 4, far) + ln(p.hip, p.kn2, 4, far) + ln(p.kn2, p.an2, 4, far) + ln(p.an2, p.ft2, 3, far)
-      + ln(p.hip, p.sh, 5) + ln(p.hip, p.kn) + ln(p.kn, p.an) + ln(p.an, p.ft, 3) + ln(p.sh, p.el) + ln(p.el, p.ha)
-      + `<circle cx="${p.head[0].toFixed(1)}" cy="${p.head[1].toFixed(1)}" r="${L.head}" class="hd"/>`;
+    const dir = (pat.face || 1);
+    const torsoMid = lerp2(p.hip, p.sh, 0.5);
+    body = limbArm(p.sh, p.el2, p.ha2, 1) + limbLeg(p.hip, p.kn2, p.an2, p.ft2, 1)
+      + ln(p.hip, p.sh, W.torso, 1, 'fs') + ln(p.hip, lerp2(p.hip, p.sh, 0.22), W.torso + 1, 1, 'fp') + ln(torsoMid, p.sh, W.torso - 1, 1, 'fs')
+      + limbLeg(p.hip, p.kn, p.an, p.ft) + headSide(p.sh, p.head, dir) + limbArm(p.sh, p.el, p.ha);
   }
   svg.setAttribute('viewBox', pat.tall ? '-10 -18 180 134' : '0 0 160 116');
   svg.innerHTML = `<line x1="-10" y1="110" x2="170" y2="110" class="gr"/>${pat.bg ? pat.bg(p) : ''}<g class="bd">${body}</g>${pat.hold && PROPS[pat.hold] ? PROPS[pat.hold](p) : ''}`;

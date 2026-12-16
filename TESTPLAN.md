@@ -67,7 +67,7 @@ Besondere Ereignisse: Woche 5 krank (Di–So), Woche 6 wieder fit, Woche 7 und 1
 
 16 Wochen simuliert: 76 Einheiten (46 Studio, 20 Läufe, 10 Home), 113 Tage mit Essen und Wasser, 16 Wochenpläne mit Einkaufsliste.
 
-**735 Prüfungen bestanden (Stand 16.12.: Psyche, 619 Zutaten, B12, Darm-Plus automatisch, Trainings-kcal erst nach dem Training), 0 fehlgeschlagen, 0 JavaScript-Fehler.** (Ein Fehlschlag im Lauf lag am Test selbst: D3 war am geprüften Tag schon abgehakt und wurde korrekt angezeigt; mit frischen Daten separat bestätigt.)
+**753 Prüfungen bestanden (Stand 16.12.: Training überall fortsetzbar, neue Figuren, Dips am Stuhl), 0 fehlgeschlagen, 0 JavaScript-Fehler.** (Ein Fehlschlag im Lauf lag am Test selbst: D3 war am geprüften Tag schon abgehakt und wurde korrekt angezeigt; mit frischen Daten separat bestätigt.)
 
 Durch die Tests gefunden und behoben:
 - Versions-Mix nach Updates (neue Seite, alte Logik aus dem Cache → leere Karte): Skripte haben jetzt eine Versionsnummer in der URL, der Service Worker lädt beide immer passend zueinander.
