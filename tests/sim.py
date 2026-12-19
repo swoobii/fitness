@@ -143,6 +143,7 @@ async def do_gym(pg, fail_ex=None, miss=False):
     if ki0['planned'] and not ki0['done']:
         ok('Trainings-kcal erst nach dem Training (vorher nur Vorschau)', ki0['total'] == ki0['base'], ki0)
         CUR['kcal0'] = ki0['total']
+        ok('Wasser: vor dem Training nur Vorschau', 'sobald es gespeichert ist' in await pg.locator('#waterCard').inner_text())
     await btn.click(); await pg.wait_for_timeout(80)
     # Wiederholungen eintragen: meist oberes Ende (Progression), eine Übung bleibt hängen (Plateau-Test)
     cur = await S(pg, 'S.cur')
@@ -167,6 +168,8 @@ async def do_gym(pg, fail_ex=None, miss=False):
     await pg.click('[data-rest="0"]') if await pg.locator('[data-rest="0"]').count() else None
     await pg.click('#plDone'); await pg.wait_for_timeout(80)
     await pg.click('#sheetX')
+    await pg.goto(URL + '#heute'); await pg.wait_for_timeout(80)
+    ok('Wasser: +0,5 l erst nach dem Training', 'Nach dem Training: +0,5 l' in await pg.locator('#waterCard').inner_text())
     if CUR.get('kcal0'):
         ki1 = await pg.evaluate("(()=>{const d=new Date();const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return window.__fit.kcalInfo(s)})()")
         ok('Nach dem Training steigt das kcal-Ziel', ki1['total'] > CUR['kcal0'], ki1); CUR['kcal0'] = None

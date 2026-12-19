@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-16.6';
+const VERSION = '2026-12-19.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -114,13 +114,12 @@ function longRunMin(d) {
   const m = Math.min(ph.long[1], ph.long[0] + w * 5);
   return [m, m];
 }
-const isTrainDay = d => { const w = woOn(d); if (w.some(x => GYM.includes(x.type) || x.type === 'run')) return true; if (d < today()) return false; const p = planFor(d); return p.kind === 'gym' || p.kind === 'run'; };
 /* Kalorienziel = Grundbedarf ohne Training + Zuschlag je nach tatsächlichem (bzw. heute noch geplantem) Training */
 function woBonus(w) {
   const B = S.set.bonus;
   if (GYM.includes(w.type)) return Math.round((B[w.type] || 300) * (w.home ? 0.7 : 1));
   if (w.type === 'run') return Math.round((w.min || 0) * B.run);
-  if (w.type === 'home') return B.home;
+  if (w.type === 'home') return w.dur ? clamp(Math.round(w.dur * 8), B.home, 400) : B.home; // ca. 8 kcal pro Minute Zirkel
   return Math.round((w.dur || 30) * B.other);
 }
 const WO_LBL = { push: 'Push', pull: 'Pull', legs: 'Beine', run: 'Lauf', home: 'Home-Training', other: 'Training' };
@@ -131,7 +130,7 @@ function kcalInfo(d) {
     const p = planFor(d), B = S.set.bonus;
     if (p.kind === 'gym' && !woOn(d).some(w => GYM.includes(w.type))) planned = { t: FIT.SESSIONS[p.s].name.split(' ·')[0], k: Math.round((B[p.s] || 300) * (S.set.home ? 0.7 : 1)) };
     if (p.kind === 'run' && !woOn(d).some(w => w.type === 'run')) planned = { t: 'Lauf', k: Math.round((p.min[0] + p.min[1]) / 2 * B.run) };
-    if (p.kind === 'home' && !woOn(d).some(w => w.type === 'home')) planned = { t: 'Home-Workout', k: B.home };
+    if (p.kind === 'home' && !woOn(d).some(w => w.type === 'home')) planned = { t: 'Home-Workout', k: clamp(Math.round(p.c.dur * 8), B.home, 400) };
   }
   // Trainings-Bonus zählt erst, wenn das Training gespeichert ist. Geplantes wird nur als Vorschau gezeigt.
   const total = S.set.kcalRest + done.reduce((a, x) => a + x.k, 0);
@@ -332,6 +331,7 @@ function kcalAdvice() {
   const rate = (last.t - old.t) / weeks;
   const gap = last.t - S.set.goal;
   if (gap > 0.3 && rate > -0.1) return { dir: -100, text: `Dein Trend sinkt seit ${nf(weeks, 0)} Wochen kaum (${nf(rate, 2)} kg/Woche). Vorschlag: täglich 100 kcal weniger.` };
+  if (gap <= 0 && rate < -0.2) return { dir: 100, text: `Ziel erreicht und du nimmst weiter ab (${nf(rate, 2)} kg/Woche). Zum Halten: täglich 100–200 kcal mehr.` };
   if (rate < -0.7) return { dir: 100, text: `Du nimmst gerade sehr schnell ab (${nf(rate, 2)} kg/Woche). Damit die Muskeln bleiben: täglich 100 kcal mehr.` };
   return null;
 }
@@ -355,7 +355,7 @@ function lastPerf(id) {
 }
 const e1rm = (w, r) => w * (1 + r / 30);
 function bestE1(sets) { let b = 0; for (const s of sets) if (s.r > 0) b = Math.max(b, s.w ? e1rm(s.w, s.r) : s.r); return b; }
-function progress(e, sets, home, deload) {
+function progress(e, sets, home, deload, reduced) {
   const pid = home ? 'h_' + e.id : e.id;
   const pr = S.prog[pid] = S.prog[pid] || { w: 0, t: home ? e.home.lo : e.lo, st: 0 };
   const lo = home ? e.home.lo : e.lo, hi = home ? e.home.hi : e.hi, kind = home ? e.home.kind : e.kind;
@@ -370,6 +370,7 @@ function progress(e, sets, home, deload) {
     if (kind === 'w' && e.inc) { pr.w = roundTo(pr.w + e.inc, e.inc); pr.t = lo; msg = `${e.n}: nächstes Mal ${nf(pr.w)} kg`; }
     else { pr.t = hi; msg = kind === 'w' ? null : `${home ? e.home.n : e.n}: ${hi} Wdh. sitzen. Zeit für eine schwerere Variante.`; }
   } else if (minR >= pr.t) pr.t = Math.min(hi, minR + 1);
+  if (reduced) return msg; // nach Krankheit mit 90 %: kein Plateau-Zähler, Vergleichsvolumen bleibt
   pr.st = vol > prevVol || msg ? 0 : (pr.st || 0) + 1;
   pr.vol = vol;
   return msg;
@@ -429,7 +430,7 @@ function renderHeute() {
     const nextT = FIT.SUPP_TIMES.find(([k]) => req.some(s => s.at === k && !taken[s.id]));
     items.push({ k: 'sup', ico: '💊', h: 'Nahrungsergänzung', done: nT === req.length,
       p: nT === req.length ? 'Alles für heute genommen.' : `${nT} von ${req.length} genommen${nextT ? ' · als Nächstes: ' + nextT[1].split(' (')[0].toLowerCase() : ''}.`,
-      extra: FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k && !(s.wk && s.wk.done)); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.cyc ? (s.cyc.on ? ` · Woche ${s.cyc.wk}/${s.cyc.of}` : ` · Pause bis ${dShort(s.cyc.until)}`) : s.wk ? ` · ${s.wk.n}/${s.wk.of} diese Woche` : s.optNow ? ' · freiwillig' : ''}${s.cyc === 'ashwa' && dayFood(d).some(f => (foodById(f.id) || {}).alc) ? ' · heute mit Alkohol: lieber auslassen' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('') });
+      extra: FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k && !(s.wk && s.wk.done)); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.cyc ? (s.cyc.on ? ` · Woche ${s.cyc.wk}/${s.cyc.of}` : ` · Pause bis ${dShort(s.cyc.until)}`) : s.wk ? ` · ${s.wk.n}/${s.wk.of} diese Woche` : s.optNow ? ' · freiwillig' : ''}${s.id === 'ashwa' && dayFood(d).some(f => (foodById(f.id) || {}).alc) ? ' · heute mit Alkohol: lieber auslassen' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('') });
   }
   // 4 Wiegen
   if (wd(d) === +S.set.weighDay) {
@@ -461,7 +462,6 @@ function renderHeute() {
   if (ash && ash.cyc && ash.cyc.on && ash.cyc.left <= 3) bn += `<div class="banner warn"><b>Ashwagandha:</b> In ${ash.cyc.left} Tag${ash.cyc.left > 1 ? 'en' : ''} beginnt die geplante Pause (3 Wochen). Danach startet ein neuer Zyklus.</div>`;
   if (ash && ash.cyc && !ash.cyc.on) bn += `<div class="banner"><b>Ashwagandha-Pause</b> bis ${dShort(ash.cyc.until)}. Einfach nicht nehmen, die App erinnert dich, wenn es wieder losgeht.</div>`;
   if (isDeload(d)) bn += `<div class="banner warn"><b>Entlastungswoche:</b> Ein Satz weniger, 90 % Gewicht. Danach kommst du stärker zurück. Das ist Teil des Plans gegen das Stagnieren.</div>`;
-  if (S.cur) bn = `<div class="banner hot"><b>Training läuft noch:</b> ${esc(S.cur.name)}. <button class="btn sm hot" data-resume style="margin-top:8px">Weiter</button></div>` + bn;
   $('#hBanners').innerHTML = bn;
   safe(renderWater, '#waterCard');
   safe(renderWeekCard, '#weekCard');
@@ -507,13 +507,16 @@ function renderWeekCard() {
 }
 
 /* Wasser: einfach antippen, kein Erinnerungs-Druck */
-const waterGoal = d => (S.set.water || 2500) + (isTrainDay(d) ? 500 : 0);
+/* Wasser: +0,5 l erst, wenn heute wirklich trainiert wurde (Studio, Lauf, Home-Workout oder mind. 30 Min. anderes Training) */
+const sweaty = w => GYM.includes(w.type) || w.type === 'run' || w.type === 'home' || (w.dur || 0) >= 30;
+const trainedOn = d => woOn(d).some(sweaty);
+const waterGoal = d => (S.set.water || 2500) + (trainedOn(d) ? 500 : 0);
 function renderWater() {
   const d = today(), v = S.water[d] || 0, g = waterGoal(d), f = v / g;
   $('#waterCard').innerHTML = `<div class="row sb"><h3>💧 Wasser</h3><span class="tiny">${nf(v / 1000, 2)} / ${nf(g / 1000, 1)} l</span></div>
   <div class="bar sky" style="margin-top:10px"><i style="width:${clamp(f, 0, 1) * 100}%"></i></div>
   <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost sm" data-water="250" style="flex:1">🥛 +250 ml</button><button class="btn ghost sm" data-water="500" style="flex:1">🍶 +500 ml</button><button class="x" data-water="-250" aria-label="250 ml zurücknehmen">−</button></div>
-  <p class="tiny" style="margin-top:8px">${f >= 1 ? 'Ziel erreicht. Ab jetzt einfach nach Durst trinken.' : isTrainDay(d) ? 'Trainingstag: +0,5 l eingeplant. Mit Kreatin ist genug Wasser besonders wichtig.' : 'Wasser und ungesüßter Tee zählen. Ein Glas zu jeder Mahlzeit macht schon viel aus.'}</p>`;
+  <p class="tiny" style="margin-top:8px">${f >= 1 ? 'Ziel erreicht. Ab jetzt einfach nach Durst trinken.' : trainedOn(d) ? 'Nach dem Training: +0,5 l dazu. Mit Kreatin ist genug Wasser besonders wichtig.' : ['gym', 'run', 'home'].includes(planFor(d).kind) ? 'Nach dem Training kommen 0,5 l dazu, sobald es gespeichert ist.' : 'Wasser und ungesüßter Tee zählen. Ein Glas zu jeder Mahlzeit macht schon viel aus.'}</p>`;
 }
 
 /* Schlaf (KVT-I-Bausteine): kein Messen, keine Punkte. Nur Routine und Hilfe in der Nacht. */
@@ -618,7 +621,8 @@ function weekSummary(m) {
   const wts = Object.entries(S.wt).filter(([d]) => d >= m && d <= e).map(x => x[1]);
   const need = sick >= 4 ? 1 : sick >= 2 ? 2 : 3;
   const good = str >= need && (wf.logged < 3 || (wf.protDays >= Math.min(4, wf.logged) && (wf.quote == null || wf.quote >= 0.9)));
-  return { m, str, runs, wf, sick, good, wt: wts.length ? wts[wts.length - 1] : null, need };
+  let cl = 0, inR = 0; for (let i = 0; i < 7; i++) { const x = addD(m, i); if (fest(x)) continue; const ev = dayEval(x); if (ev.closed && ev.t.n) { cl++; if (ev.ok) inR++; } }
+  return { m, str, runs, wf, sick, good, wt: wts.length ? wts[wts.length - 1] : null, need, cl, inR };
 }
 function focusFor(s) {
   const pl = FIT.ROTATION.flatMap(k => sessEx(k)).filter(e => plateau(e.id));
@@ -640,6 +644,7 @@ function renderReview() {
   $('#reviewHost').innerHTML = `<section class="card"><div class="row sb"><h2>Wochenrückblick</h2><span class="pill ${s.good ? 'ok' : 'warn'}">${s.good ? 'Gute Woche ✓' : 'Ausbaufähig'}</span></div>
   <p class="mute">Woche ${weekNo(m)} · ${dShort(m)}–${dShort(addD(m, 6))}</p>
   <div class="stats"><div class="stat"><b>${s.str}</b><span>Kraft</span></div><div class="stat"><b>${s.runs}</b><span>Läufe</span></div><div class="stat"><b>${s.wf.quote == null ? '–' : Math.round(s.wf.quote * 100) + '%'}</b><span>sinnvoll</span></div></div>
+  ${s.cl ? `<p class="tiny" style="margin-top:8px">Tage im Rahmen: ${s.inR} von ${s.cl} abgeschlossenen.</p>` : ''}
   <div class="banner" style="margin-bottom:0"><b>Fokus nächste Woche:</b> ${esc(focusFor(s))}</div>
   <button class="btn ghost" data-revok="${m}" style="margin-top:12px">Gelesen</button></section>`;
 }
@@ -708,7 +713,7 @@ function startSession(k) {
       last: lp ? lp.sets.map(s => (s.w ? nf(s.w) + '×' : '') + s.r).join(', ') + ' (' + dShort(lp.d) + ')' : '',
       sets: Array.from({ length: t.s }, () => ({ w: t.w, r: t.t, ok: 0 })) };
   });
-  S.cur = { type: k, name: FIT.SESSIONS[k].name + (home ? ' daheim' : ''), home, date: d, start: Date.now(), deload: isDeload(d) && !home, ex, stretch: FIT.SESSIONS[k].stretch.map(() => 0) };
+  S.cur = { type: k, name: FIT.SESSIONS[k].name + (home ? ' daheim' : ''), home, date: d, start: Date.now(), deload: isDeload(d) && !home, reduced: !!S.reduceNext && !home, ex, stretch: FIT.SESSIONS[k].stretch.map(() => 0) };
   save(); openPlayer();
 }
 function confirmReplace() { return confirm('Es läuft noch ein Training. Verwerfen und neu starten?'); }
@@ -831,7 +836,7 @@ function finishSession() {
     }
     w.ex[e.id] = sets;
     const def = findEx(e.id);
-    if (def) { const m = progress(def, sets, c.home, c.deload); if (m) msgs.push(m); }
+    if (def) { const m = progress(def, sets, c.home, c.deload, c.reduced); if (m) msgs.push(m); }
   }
   w.prs = prs;
   let best = '';
@@ -1276,12 +1281,12 @@ function renderProfil() {
   const fl = { ...FIT.FESTTAGE, ...S.fest };
   $('#festList').innerHTML = Object.entries(fl).sort().filter(([x]) => x >= addD(d, -7)).map(([x, n]) => `<li><span class="grow">${dLong(x)}<div class="tiny">${esc(n)}</div></span>${S.fest[x] ? `<button class="x" data-delfest="${x}" aria-label="Ausnahmetag löschen">×</button>` : ''}</li>`).join('') || '<li class="mute">Keine kommenden Festtage.</li>';
   $('#bkLast').textContent = S.bk ? `Letzte Sicherung: ${dLong(ymd(new Date(S.bk)))}` : 'Noch keine Sicherung gespeichert.';
-  $('#infoTxt').innerHTML = `<p><b>Kalorien:</b> Grundumsatz nach Mifflin-St-Jeor ≈ 1.810 kcal, mit Bürojob und Training ≈ 2.600 kcal Erhaltung. Grundbedarf ohne Training ${kc(S.set.kcalRest)} kcal. Dazu kommt, was du an dem Tag trainierst: Push/Pull +${S.set.bonus.push}, Beine +${S.set.bonus.legs} (größere Muskeln, mehr Verbrauch), Home-Zirkel +${S.set.bonus.home}, Laufen ${nf(S.set.bonus.run)} kcal pro Minute, anderes Training ${S.set.bonus.other} kcal pro Minute; daheim statt Studio 70 %. Heute geplantes Training ist schon eingerechnet; wird es nichts, zählt beim Abschließen nur, was du wirklich gemacht hast. Ein Tag ist „im Rahmen“, wenn die Kalorien ±10 % um das Ziel liegen und du mindestens 90 % deines Eiweißziels erreichst. Bewegt sich der Gewichtstrend 3 Wochen kaum, schlägt die App 100 kcal weniger Grundbedarf vor.</p>
+  $('#infoTxt').innerHTML = `<p><b>Kalorien:</b> Grundumsatz nach Mifflin-St-Jeor ≈ 1.810 kcal, mit Bürojob und Training ≈ 2.600 kcal Erhaltung. Grundbedarf ohne Training ${kc(S.set.kcalRest)} kcal. Dazu kommt, was du an dem Tag wirklich trainiert hast, sobald das Training gespeichert ist: Push/Pull +${S.set.bonus.push}, Beine +${S.set.bonus.legs} (größere Muskeln, mehr Verbrauch), Home-Workout ca. 8 kcal pro Minute (mindestens ${S.set.bonus.home}), Laufen ${nf(S.set.bonus.run)} kcal pro Minute, anderes Training ${S.set.bonus.other} kcal pro Minute; daheim statt Studio 70 %. Geplantes Training siehst du vorher nur als Vorschau. Genauso beim Wasser: +0,5 l erst nach dem Training. Ein Tag ist „im Rahmen“, wenn die Kalorien ±10 % um das Ziel liegen und du mindestens 90 % deines Eiweißziels erreichst. Bewegt sich der Gewichtstrend 3 Wochen kaum, schlägt die App 100 kcal weniger Grundbedarf vor.</p>
   <p><b>Eiweiß:</b> ${S.set.protein} g ≈ 1,8 g pro kg. Bei überwiegend vegetarischem Essen der wichtigste Hebel für Muskeln.</p>
   <p><b>90/10:</b> Bis zu 10 % der Wochenkalorien sind Genuss. Festtage zählen nicht mit. Kaffee mit Oatly ist Basis, kein Genuss.</p>
   <p><b>Training:</b> Doppelte Progression. Schaffst du in allen Sätzen das obere Ende des Wiederholungsbereichs, steigt das Gewicht um eine Stufe. Bleibt eine Übung 3 Einheiten ohne Fortschritt, meldet die App ein Plateau und bietet einen Neustart mit 10 % weniger an. In den Wochen ${DELOAD.join(', ')} ist Entlastung.</p>
   <p><b>Gewicht:</b> 1× pro Woche wiegen, die App glättet die Werte zu einem Trend. Kreatin (${FIT.SUPPS[0].dose}) lagert in den ersten 3 Wochen 1–2 kg Wasser ein; Kalorien-Vorschläge kommen frühestens 5 Wochen nach dem Start.</p>
-  <p><b>Nahrungsergänzung:</b> Kreatin, D3/K2 und Ashwagandha zum Frühstück (D3 abends kann den Schlaf stören), Omega-3 zum Abendessen. Magnesium je 1 Kapsel morgens und abends, Ashwagandha 1 Kapsel morgens, Omega-3 2 Kapseln zum Abendessen, D3/K2 an 5 Tagen pro Woche (Oktober bis März). Ashwagandha läuft in Zyklen (8 Wochen an, 3 Wochen Pause), nicht mit Alkohol.</p>
+  <p><b>Nahrungsergänzung:</b> Kreatin, B12 + Folat, D3/K2 und Ashwagandha zum Frühstück (D3 abends kann den Schlaf stören), Omega-3 zum Abendessen. Magnesium je 1 Kapsel morgens und abends, Ashwagandha 1 Kapsel morgens, Omega-3 2 Kapseln zum Abendessen, D3/K2 an 5 Tagen pro Woche (Oktober bis März). Ashwagandha läuft in Zyklen (8 Wochen an, 3 Wochen Pause), nicht mit Alkohol.</p>
   <p><b>Aus deinen Gemini-Chats übernommen:</b> Kaffee erst nach dem Frühstück, nicht nüchtern. Süßes lieber direkt nach einer Mahlzeit statt allein (vermeidet Zucker-Absturz, Schwitzen, Unruhe). Eis und Gebäck wie Croissants oder Pastel de Nata haben bei dir schon Schwummrigkeit ausgelöst, Hafermilch und normales Brot verträgst du. Eiweiß überwiegend pflanzlich und aus Milchprodukten, rotes und verarbeitetes Fleisch selten, Alkohol selten. Sport wirkt bei dir gegen Unruhe nach Kaffee. Du läufst schon 60 Min. am Stück, deshalb startet der Laufplan bei 30–45 Min.</p>
   <p><b>Schlaf:</b> Bausteine aus der Verhaltenstherapie bei Schlafstörungen (KVT-I): feste Aufstehzeit, Koffein nur bis 12 Uhr, Gedanken früh am Abend parken, erst müde ins Bett, nachts nicht kämpfen (paradoxe Intention), bei langem Wachliegen aufstehen. Die App misst bewusst keinen Schlaf, weil Messen die Angst vor dem Nicht-Schlafen eher verstärkt. Halten die Probleme über Wochen an, ist eine KVT-I bei Therapeut*innen oder als ärztlich verordnete App (DiGA) der wirksamste nächste Schritt.</p>
   <p><b>Laufen:</b> Wegen des Hustens bestimmt die Nasenatmung das Tempo.</p>
@@ -1828,7 +1833,7 @@ if (S.cur && S.cur.date !== today()) toast('Ein Training von ' + dShort(S.cur.da
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const ask = w => { if (!w) return; const b = document.createElement('div'); b.className = 'banner'; b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:55;box-shadow:var(--shadow-l);background:var(--card);border:2px solid var(--acc)'; b.innerHTML = '<b>Neue Version verfügbar.</b> Deine Daten bleiben erhalten. <button class="btn" style="margin-top:10px">Jetzt aktualisieren</button>'; document.body.append(b); b.querySelector('button').onclick = () => w.postMessage('skip'); };
+    const ask = w => { if (!w) return; const b = document.createElement('div'); b.className = 'banner'; b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(' + (S.cur ? 150 : 96) + 'px + env(safe-area-inset-bottom));z-index:55;box-shadow:var(--shadow-l);background:var(--card);border:2px solid var(--acc)'; b.innerHTML = '<b>Neue Version verfügbar.</b> Deine Daten bleiben erhalten. <button class="btn" style="margin-top:10px">Jetzt aktualisieren</button>'; document.body.append(b); b.querySelector('button').onclick = () => w.postMessage('skip'); };
     if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); }); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => { }); });
