@@ -664,40 +664,36 @@ FIT.SOUV = {
   ]
 };
 
-/* Mut-Challenges: Verhaltensexperimente in 5 Stufen. Alltagstauglich, nichts Inszeniertes oder Peinliches.
+/* Mut-Challenges: Verhaltensexperimente in 5 Stufen, abgestimmt auf: rot werden, schwitzen, im neuen Job bewertet werden, unperfekt liefern. Nichts Inszeniertes oder Peinliches.
    Jede Challenge: vorher Befürchtung + Wahrscheinlichkeit, nachher Wirklichkeit. Eine Stufe öffnet sich nach 3 erledigten der vorigen. */
 FIT.CHAL = {
-  levels: ['Warm werden', 'Ins Gespräch', 'Schutz weglassen', 'Job-nah', 'Souverän'],
+  levels: ['Mittelpunkt', 'Sichtbar sein', 'Neu im Job', 'Unperfekt liefern', 'Souverän'],
   list: [
-    { id: 'c1', l: 1, t: 'Beim Bezahlen einen Satz mehr sagen', s: 'An der Kasse nicht nur „Danke“, sondern z. B. „Schönen Abend noch, viel los heute?“' },
-    { id: 'c2', l: 1, t: 'Bestellen mit Blickkontakt', s: 'Im Café oder beim Bäcker bestellen und dabei die Person anschauen, nicht die Auslage.' },
-    { id: 'c3', l: 1, t: 'Etwas nachfragen', s: 'Im Laden fragen, wo etwas steht, oder beim Bäcker, was in einer Sorte drin ist.' },
-    { id: 'c4', l: 1, t: 'Im Gym fragen, ob frei ist', s: 'Jemanden fragen, ob das Gerät oder die Bank frei ist, statt zu warten.' },
-    { id: 'c5', l: 1, t: 'Drei Details bemerken', s: 'Im nächsten Gespräch bewusst drei Dinge am Gegenüber wahrnehmen: was die Person bewegt, ihre Stimme, ein Detail. Aufmerksamkeit nach außen.' },
-    { id: 'c6', l: 1, t: 'Anrufen statt Online', s: 'Einen Tisch, Termin oder eine Auskunft telefonisch klären.' },
-    { id: 'c7', l: 2, t: 'Smalltalk mit Nachfrage', s: 'Eine offene Frage stellen („Wie war dein Wochenende?“) und auf die Antwort noch einmal nachfragen.' },
-    { id: 'c8', l: 2, t: 'Ein ehrliches Kompliment', s: 'Jemandem etwas Nettes sagen: „Der Kaffee hier ist richtig gut“ oder „Gute Idee vorhin“.' },
-    { id: 'c9', l: 2, t: 'Sprachnachricht statt Text', s: 'Einem Freund eine Sprachnachricht schicken, ohne sie vorher neu aufzunehmen.' },
-    { id: 'c10', l: 2, t: 'Eine kleine Bitte', s: 'Um etwas Kleines bitten: Soße extra, Platz tauschen, kurz helfen lassen.' },
-    { id: 'c11', l: 2, t: 'Kurze Geschichte in der Runde', s: 'Unter Freunden oder in der Familie etwas von dir erzählen, eine Minute reicht.' },
-    { id: 'c12', l: 2, t: 'Im Gym um einen Tipp bitten', s: 'Jemanden kurz nach einer Übung oder Einstellung fragen.' },
-    { id: 'c13', l: 3, t: 'Sprechen ohne Proben', s: 'Etwas erzählen, ohne es vorher im Kopf durchzugehen. Einfach losreden.' },
-    { id: 'c14', l: 3, t: 'Blickkontakt beim Reden', s: 'Während du selbst sprichst, das Gegenüber anschauen, auch wenn es warm wird.' },
-    { id: 'c15', l: 3, t: 'Eine Pause aushalten', s: 'Im Gespräch eine Stille drei Sekunden stehen lassen, ohne sie hastig zu füllen.' },
-    { id: 'c16', l: 3, t: 'Gesicht nicht verstecken', s: 'Wenn dir warm wird: nicht wegdrehen, keine Hand vors Gesicht, nicht aufs Handy schauen. Einfach da bleiben.' },
-    { id: 'c17', l: 3, t: '„Weiß ich nicht genau“', s: 'Auf eine Frage ehrlich sagen, dass du es nicht genau weißt, ohne langes Erklären.' },
-    { id: 'c18', l: 3, t: 'Freundlich anderer Meinung sein', s: 'Bei einer harmlosen Sache sagen: „Ich sehe das ein bisschen anders.“' },
-    { id: 'c19', l: 3, t: 'Videocall mit Kamera an', s: 'Einen Call die ganze Zeit mit Kamera machen, ohne dich selbst im Bild anzuschauen.' },
-    { id: 'c20', l: 4, t: 'In den ersten 10 Minuten etwas sagen', s: 'Im Meeting früh einen Beitrag bringen, auch nur eine Zustimmung mit Begründung.' },
-    { id: 'c21', l: 4, t: 'Eine Frage im Meeting', s: 'Eine echte Frage stellen. Als Neuer ist das ein Zeichen von Interesse.' },
-    { id: 'c22', l: 4, t: 'Dich jemand Neuem vorstellen', s: 'Auf eine Person zugehen: Name, was du machst, eine Frage zurück.' },
-    { id: 'c23', l: 4, t: 'Um Feedback bitten', s: 'Jemanden fragen: „Passt das so, oder würdest du etwas anders machen?“' },
-    { id: 'c24', l: 4, t: 'Mittagessen vorschlagen', s: 'Kollegen fragen, ob sie mit in die Mittagspause kommen.' },
-    { id: 'c25', l: 4, t: 'Freundlich nachhaken', s: 'Bei etwas Unklarem nachfragen statt zu raten: „Wie meintest du das genau?“' },
-    { id: 'c26', l: 5, t: 'Als Erster sprechen', s: 'In einer Runde als Erster etwas sagen.' },
-    { id: 'c27', l: 5, t: '„Mir wird gerade warm“', s: 'Wenn es passiert: es kurz laut sagen und einfach weiterreden.' },
-    { id: 'c28', l: 5, t: 'Kurz vor 3+ Leuten erklären', s: 'Etwas zwei Minuten vor einer kleinen Gruppe erklären oder zeigen.' },
-    { id: 'c29', l: 5, t: 'Einen Versprecher stehen lassen', s: 'Wenn du dich versprichst: nicht entschuldigen, nicht erklären, einfach weiter.' },
-    { id: 'c30', l: 5, t: 'Ein paar Worte bei einem Treffen', s: 'Bei einem Essen oder Anlass kurz etwas sagen: Danke, Glückwunsch, Anstoßen.' }
+    { id: 'd1', l: 1, t: 'Selfie-Video statt Text', s: 'Einem Freund eine 1–2-minütige Videonachricht schicken, in der du etwas erzählst. Nicht neu aufnehmen.' },
+    { id: 'd2', l: 1, t: 'Die Runde unterhalten', s: 'Unter Freunden eine Geschichte erzählen, bei der du zwei Minuten im Mittelpunkt stehst.' },
+    { id: 'd3', l: 1, t: 'Ohne Probe reden', s: 'In einem Gespräch, das dir wichtig ist, nicht vorher im Kopf durchgehen, was du sagst.' },
+    { id: 'd4', l: 1, t: 'Fremde ansprechen', s: 'Im Gym, auf einem Event oder im Zug jemanden in ein Gespräch von mindestens zwei Minuten verwickeln.' },
+    { id: 'd5', l: 1, t: 'Stille stehen lassen', s: 'In einem Gespräch eine Pause bewusst stehen lassen, ohne sie zu füllen.' },
+    { id: 'd6', l: 2, t: 'Verschwitzt ins Gespräch', s: 'Direkt nach dem Training, rot und verschwitzt, ein Gespräch führen. Nicht erwähnen, nicht verbergen.' },
+    { id: 'd7', l: 2, t: 'Tempo rausnehmen', s: 'Bewusst langsamer sprechen als sonst und Pausen lassen, auch wenn es sich ewig anfühlt.' },
+    { id: 'd8', l: 2, t: 'Gegen den Strom', s: 'Unter Freunden oder in der Familie eine Meinung vertreten, die nicht alle teilen, ohne sie gleich abzuschwächen.' },
+    { id: 'd9', l: 2, t: '„Da bin ich gerade nervös“', s: 'In lockerer Runde offen sagen, dass dich etwas nervös macht, z. B. der neue Job.' },
+    { id: 'd10', l: 2, t: 'Wärme nicht wegmachen', s: 'Wenn dir in einer Runde warm wird: Jacke an lassen, nicht wegdrehen, nicht aufs Handy schauen. Einfach weiter.' },
+    { id: 'd11', l: 3, t: 'Früh etwas beitragen', s: 'In einem Meeting in den ersten 10 Minuten etwas sagen, auch nur eine kurze Einschätzung.' },
+    { id: 'd12', l: 3, t: 'Die naive Frage', s: 'Im Meeting eine Frage stellen, bei der du denkst, alle anderen wissen es schon.' },
+    { id: 'd13', l: 3, t: 'Vorstellen ohne Spickzettel', s: 'Dich in einer Runde vorstellen, ohne vorher Wort für Wort festzulegen, was du sagst.' },
+    { id: 'd14', l: 3, t: 'Mittagessen vorschlagen', s: 'Kollegen fragen, ob sie mit in die Pause kommen, auch wenn du sie noch kaum kennst.' },
+    { id: 'd15', l: 3, t: 'Nachhaken statt raten', s: 'Bei einer unklaren Aufgabe nachfragen, auch wenn du fürchtest, es wirkt, als hättest du nicht zugehört.' },
+    { id: 'd16', l: 4, t: 'Ersten Entwurf zeigen', s: 'Etwas Unfertiges zeigen: „Das ist ein erster Stand, was meint ihr?“' },
+    { id: 'd17', l: 4, t: '80 statt 100 Prozent', s: 'Eine Aufgabe abgeben, wenn sie gut genug ist, statt sie noch eine Runde zu polieren.' },
+    { id: 'd18', l: 4, t: 'Fehler kurz zugeben', s: 'Einen kleinen Fehler ansprechen: „Da habe ich mich vertan, ich korrigiere das.“ Ohne lange Rechtfertigung.' },
+    { id: 'd19', l: 4, t: 'Vorschlag mit Risiko', s: 'Eine Idee einbringen, die abgelehnt werden könnte.' },
+    { id: 'd20', l: 4, t: 'Nein oder neue Frist', s: 'Eine zusätzliche Aufgabe ablehnen oder eine Frist neu verhandeln.' },
+    { id: 'd21', l: 5, t: 'Als Erster sprechen', s: 'In einer Runde oder einem Meeting als Erster das Wort ergreifen.' },
+    { id: 'd22', l: 5, t: '„Mir wird gerade warm“', s: 'Wenn es passiert: es kurz laut sagen und einfach weiterreden.' },
+    { id: 'd23', l: 5, t: 'Spontan erklären', s: 'Ohne Vorbereitung etwas vor einer Gruppe erklären, weil gerade jemand fragt.' },
+    { id: 'd24', l: 5, t: 'Versprecher stehen lassen', s: 'Wenn du dich versprichst: nicht entschuldigen, nicht erklären, einfach weiter.' },
+    { id: 'd25', l: 5, t: 'Rot werden und dranbleiben', s: 'Wenn du merkst, dass du rot wirst: Blick halten, Satz zu Ende bringen, die nächste Frage stellen.' }
   ]
 };
+
