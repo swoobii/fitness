@@ -131,6 +131,10 @@ async def do_psyche(pg, act):
         ok('Souverän: Körper-Experiment gespeichert', await S(pg, 'S.psy.kx.length') == 1)
         await pg.fill('#rbOk', 'Lief gut'); await pg.click('#rbSave'); await pg.wait_for_timeout(60)
         ok('Souverän: Rückblick wird zum Beweis', await S(pg, 'S.psy.bew.length') >= 1)
+        for k in range(3):
+            await pg.click('#svChal [data-chstart]'); await pg.click('[data-sc="p"] [data-v="6"]'); await pg.click('[data-sc="u"] [data-v="7"]'); await pg.click('#chGo'); await pg.wait_for_timeout(40)
+            await pg.click('#chDone'); await pg.click('[data-sc="pk"] [data-v="4"]'); await pg.click('[data-hap="0"]'); await pg.click('#chSave'); await pg.wait_for_timeout(40)
+        ok('Challenges: 3 erledigt, Stufe 2 offen', await S(pg, 'S.psy.ch.length') == 3 and 'Stufe 2' in await pg.locator('#svChal').inner_text())
         await pg.click('#svJob'); await pg.wait_for_timeout(60)
         ok('Souverän: Job-Mut-Leiter angelegt', await S(pg, 'S.psy.lad.length') >= 8)
         await pg.click('[data-pt="jetzt"]')

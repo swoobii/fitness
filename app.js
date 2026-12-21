@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-19.1';
+const VERSION = '2026-12-21.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -533,8 +533,8 @@ function eveningList(ev) {
 function renderSleep() {
   const el = $('#sleepCard'), d = today(), h = new Date().getHours(), sl = S.sleep[d];
   if (h >= 4 && h < 12 && !(sl && sl.q)) { el.innerHTML = `<div class="row sb"><h3>🌙 Schlaf</h3></div>${sleepMorningQ(d)}`; return; }
-  const eve = h >= 20 || h < 4, txt = eve ? 'Abendroutine und Hilfe, falls du wach liegst' : 'Kopf voll? Kurz notieren und die Welle reiten.';
-  el.innerHTML = `<div class="slmini"><div class="moon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><div style="flex:1;min-width:0"><h3>Psyche</h3><div class="tiny">${esc(txt)}</div></div>${eve ? '<button class="btn ghost sm" data-go="schlaf">Schlaf</button>' : '<button class="btn sm" data-kreis>Kreis</button>'}</div>`;
+  const eve = h >= 20 || h < 4, P0 = psy(), cc = P0.chp ? FIT.CHAL.list.find(x => x.id === P0.chp.id) : chalOfDay(), txt = eve ? 'Abendroutine und Hilfe, falls du wach liegst' : `${P0.chp ? 'Offene Challenge' : 'Challenge heute'}: ${cc ? cc.t : ''}`;
+  el.innerHTML = `<div class="slmini"><div class="moon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><div style="flex:1;min-width:0"><h3>Psyche</h3><div class="tiny">${esc(txt)}</div></div>${eve ? '<button class="btn ghost sm" data-go="schlaf">Schlaf</button>' : '<button class="btn sm" data-gosouv>Ansehen</button>'}</div>`;
 }
 /* Schlaf-Bereich (KVT-I-Bausteine): kein Messen, keine Punkte. */
 function renderSchlaf() {
@@ -1383,7 +1383,7 @@ function onboarding(i = 0) {
 let pyTab = 'jetzt', pyRange = 4;
 function psy() {
   const P = S.psy = (S.psy && typeof S.psy === 'object') ? S.psy : {};
-  for (const k of ['n', 'lad', 'lx', 'bew', 'kx', 'ax']) if (!Array.isArray(P[k])) P[k] = [];
+  for (const k of ['n', 'lad', 'lx', 'bew', 'kx', 'ax', 'ch']) if (!Array.isArray(P[k])) P[k] = [];
   if (!P.day || typeof P.day !== 'object') P.day = {};
   if (!Array.isArray(P.th) || !P.th.length) P.th = FIT.PSY.themes.slice();
   return P;
@@ -1585,6 +1585,66 @@ function bodySheet(id) {
     };
   };
 }
+/* ---------- Mut-Challenges ---------- */
+function chalLevel() { const P = psy(); let L = 1; for (let l = 1; l < FIT.CHAL.levels.length; l++) { if (P.ch.filter(x => x.l === l && x.done).length >= 3) L = l + 1; else break; } return L; }
+function chalOfDay() {
+  const P = psy(), d = today(), L = chalLevel(), recent = new Set(P.ch.filter(x => x.d >= addD(d, -6)).map(x => x.id));
+  let pool = FIT.CHAL.list.filter(c => c.l === L && !recent.has(c.id));
+  if (!pool.length) pool = FIT.CHAL.list.filter(c => c.l <= L && !recent.has(c.id));
+  if (!pool.length) pool = FIT.CHAL.list.filter(c => c.l <= L);
+  return pool[(dayIdx() + ((P.chOff || {})[d] || 0)) % pool.length];
+}
+function chalStartSheet(c) {
+  const P = psy(), st = {};
+  openSheet(`<div class="tiny">Stufe ${c.l} · ${esc(FIT.CHAL.levels[c.l - 1])}</div><h2>${esc(c.t)}</h2><p class="mute">${esc(c.s)}</p>
+   <div class="fld" style="margin-top:12px"><label for="chF">Was befürchtest du, was passiert? (freiwillig)</label><input id="chF" autocomplete="off" placeholder="z. B. Ich werde rot und die Person schaut komisch"></div>
+   <h3 style="margin-top:10px">Wie wahrscheinlich ist das?</h3>${scaleHTML('p', null, 'sicher nicht', 'sicher')}
+   <h3 style="margin-top:12px">Wie nervös wirst du sein?</h3>${scaleHTML('u', null, 'gar nicht', 'sehr')}
+   <button class="btn" id="chGo" style="margin-top:14px">Challenge annehmen</button>
+   <p class="tiny" style="margin-top:8px">Du musst es nicht jetzt machen. Die Challenge bleibt offen, bis du sie heute oder später einträgst.</p>`);
+  bindScales($('#sheetHost .sheet'), st);
+  $('#chGo').onclick = () => { if (st.p == null || st.u == null) return toast('Bitte beide Werte kurz antippen.'); P.chp = { id: c.id, l: c.l, t: Date.now(), d: today(), f: $('#chF').value.trim().slice(0, 160), p: st.p, u: st.u }; save(); closeSheet(); renderAll(); toast('Angenommen. Viel Erfolg, du schaffst das. 💪'); };
+}
+function chalDoneSheet() {
+  const P = psy(), pd = P.chp; if (!pd) return; const c = FIT.CHAL.list.find(x => x.id === pd.id) || { t: 'Challenge', s: '' }, st = { hap: null, safe: null };
+  openSheet(`<h2>${esc(c.t)}</h2><p class="mute">Und, wie war es wirklich?</p>
+   <h3 style="margin-top:10px">Wie nervös warst du am stärksten Punkt?</h3>${scaleHTML('pk', null, 'gar nicht', 'sehr')}
+   <h3 style="margin-top:12px">Ist eingetreten, was du befürchtet hast?</h3>
+   <div class="seg" id="chHap"><button data-hap="0" aria-pressed="false">Nein</button><button data-hap="1" aria-pressed="false">Teilweise</button><button data-hap="2" aria-pressed="false">Ja</button></div>
+   <h3 style="margin-top:12px">Hast du dich hinter etwas versteckt?</h3><p class="tiny">z. B. weggeschaut, vorher geprobt, schnell aufs Handy geschaut</p>
+   <div class="seg" id="chSafe"><button data-safe="0" aria-pressed="false">Nein, einfach gemacht</button><button data-safe="1" aria-pressed="false">Ein bisschen</button></div>
+   <div class="fld" style="margin-top:10px"><label for="chW">Was ist tatsächlich passiert?</label><input id="chW" autocomplete="off" placeholder="z. B. Sie hat gelächelt und zurückgefragt"></div>
+   <button class="btn" id="chSave" style="margin-top:12px">Speichern</button>`);
+  const sh = $('#sheetHost .sheet'); bindScales(sh, st);
+  const seg = (id, k) => $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; st[k] = +b.dataset[k]; $$(id + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  seg('#chHap', 'hap'); seg('#chSafe', 'safe');
+  $('#chSave').onclick = () => {
+    if (st.pk == null || st.hap == null) return toast('Bitte Nervosität und „Ist es eingetreten?“ antippen.');
+    const lv0 = chalLevel(), w = $('#chW').value.trim().slice(0, 200);
+    P.ch.push({ ...pd, done: 1, dt: Date.now(), pk: st.pk, hap: st.hap, safe: st.safe, w });
+    if (st.hap === 0 && w) P.bew.push({ id: 'b' + Date.now(), t: Date.now(), d: today(), txt: `${c.t}: ${w}` });
+    P.chp = null; save(); closeSheet(); renderAll();
+    const lv1 = chalLevel();
+    toast(lv1 > lv0 ? `Stufe ${lv1} freigeschaltet: ${FIT.CHAL.levels[lv1 - 1]} 🔓` : st.hap === 0 ? `Befürchtet: ${pd.p}/10. Eingetreten: nein. Genau das lernt dein Kopf gerade. 💚` : st.pk < pd.u ? `Weniger nervös als erwartet (${st.pk} statt ${pd.u}).` : 'Gemacht ist gemacht. Mut zählt, nicht das Gefühl dabei.');
+  };
+}
+function chalAllSheet() {
+  const P = psy(), L = chalLevel();
+  openSheet(`<h2>Alle Challenges</h2><p class="mute">Eine Stufe öffnet sich, wenn du drei Challenges der Stufe davor gemacht hast. Wiederholen zählt mit.</p>` +
+    FIT.CHAL.levels.map((name, i) => { const l = i + 1, open = l <= L, n = P.ch.filter(x => x.l === l && x.done).length;
+      return `<h3 style="margin-top:16px">${open ? '' : '🔒 '}Stufe ${l} · ${esc(name)} <span class="tiny">${n}× gemacht</span></h3>` + FIT.CHAL.list.filter(c => c.l === l).map(c => { const k = P.ch.filter(x => x.id === c.id && x.done).length;
+        return `<div class="lad" style="${open ? '' : 'opacity:.5'}"><div class="lv">${k ? '✓' : l}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(c.t)}</b><div class="tiny">${esc(c.s)}${k ? ` · ${k}× gemacht` : ''}</div></div>${open ? `<button class="btn sm" data-chstart="${c.id}">Los</button>` : ''}</div>`; }).join(''); }).join(''));
+  $('#sheetHost .sheet').addEventListener('click', e => { const b = e.target.closest('[data-chstart]'); if (!b) return; if (P.chp && !confirm('Es ist noch eine Challenge offen. Durch diese ersetzen?')) return; chalStartSheet(FIT.CHAL.list.find(x => x.id === b.dataset.chstart)); });
+}
+function renderChal() {
+  const P = psy(), L = chalLevel(), nL = P.ch.filter(x => x.l === L && x.done).length, pd = P.chp;
+  const wk = P.ch.filter(x => x.done && x.d >= monday(today())).length;
+  let h = `<div class="row sb"><h2>Mut-Challenges</h2><span class="pill lav">Stufe ${L} · ${esc(FIT.CHAL.levels[L - 1])}</span></div>`;
+  if (pd) { const c = FIT.CHAL.list.find(x => x.id === pd.id) || {}; h += `<div class="lad" style="margin-top:12px;border:1.5px solid var(--acc)"><div class="lv">${pd.l}</div><div style="flex:1;min-width:0"><div class="tiny">Angenommen${pd.d !== today() ? ' am ' + dShort(pd.d) : ''}</div><b style="font-size:15px">${esc(c.t || '')}</b></div><button class="btn sm" id="chDone">Erledigt</button></div><div class="row" style="margin-top:6px"><button class="btn ghost sm" id="chDrop">Heute nicht, verwerfen</button></div>`; }
+  else { const c = chalOfDay(); h += `<div class="tiny" style="margin-top:10px">Challenge für heute</div><div class="lad" style="margin-top:6px"><div class="lv">${c.l}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(c.t)}</b><div class="tiny">${esc(c.s)}</div></div></div><div class="two" style="margin-top:8px"><button class="btn" data-chstart="${c.id}">Annehmen</button><button class="btn ghost" id="chSwap">Andere</button></div>`; }
+  h += `<div class="row sb" style="margin-top:12px"><span class="tiny">${L < FIT.CHAL.levels.length ? `Nächste Stufe: noch ${Math.max(0, 3 - nL)} Challenge${3 - nL === 1 ? '' : 's'}` : 'Alle Stufen offen'} · diese Woche ${wk}</span><button class="btn ghost sm" id="chAll">Alle ansehen</button></div>`;
+  $('#svChal').innerHTML = h;
+}
 function renderSouv() {
   const P = psy(), d = today(), rb = (P.day[d] || {}).rb || {};
   const added = P.lad.some(s => FIT.SOUV.ladder.some(([t]) => t === s.t));
@@ -1625,7 +1685,7 @@ function renderPsyche() {
   // Muster
   const s = pyStats(pyRange), weeks = pyRange <= 4 ? 8 : 12;
   let html = `<div class="row sb"><h2>Muster</h2><div class="seg" id="pyRng" style="margin:0"><button data-rng="4" aria-pressed="${pyRange === 4}">4 Wo.</button><button data-rng="12" aria-pressed="${pyRange === 12}">12 Wo.</button></div></div>`;
-  if (P.n.length < 3 && !P.kx.length) html += `<p class="mute" style="margin-top:10px">Ab drei Notizen zeigt dir die App hier, was sich verändert: wie oft du Kreise da sein lässt und wie die Unruhe von allein sinkt.</p>`;
+  if (P.n.length < 3 && !P.kx.length && !P.ch.length) html += `<p class="mute" style="margin-top:10px">Ab drei Notizen zeigt dir die App hier, was sich verändert: wie oft du Kreise da sein lässt und wie die Unruhe von allein sinkt.</p>`;
   else {
     const pct = s.withAct.length ? Math.round(s.los / s.withAct.length * 100) : null;
     const half = Math.floor(pyRange * 7 / 2), mid = addD(today(), -half), A = s.withAct.filter(e => e.d < mid), B = s.withAct.filter(e => e.d >= mid);
@@ -1636,6 +1696,8 @@ function renderPsyche() {
     const Lh = s.L.filter(x => x.hap === 0).length;
     const K = P.kx.filter(k => k.d >= addD(today(), -7 * pyRange + 1));
     if (K.length) { const av = f => K.reduce((a, k) => a + k[f], 0) / K.length; lessons.push(`Körper-Experimente: ${K.length}× gemacht. Erwartet hattest du ${nf(av('c'), 1)}/10 Handlungsfähigkeit, erlebt hast du ${nf(av('c2'), 1)}/10.`); }
+    const C = P.ch.filter(x => x.done && x.d >= addD(today(), -7 * pyRange + 1));
+    if (C.length) { const av = f => C.reduce((a, x) => a + x[f], 0) / C.length; lessons.push(`Mut-Challenges: ${C.length}× gemacht. Befürchtung eingetreten: ${C.filter(x => x.hap === 2).length}×. Erwartete Nervosität ${nf(av('u'), 1)}, erlebt ${nf(av('pk'), 1)}.`); }
     if (s.L.length) lessons.push(`Mut-Leiter: ${s.L.length}× geübt. ${Lh} von ${s.L.length} Befürchtungen sind nicht eingetreten.`);
     html += lessons.length ? `<div class="learn">${lessons.map(esc).join('<br><br>')}</div>` : '';
     html += `<div class="kpis"><div class="kpi"><b>${s.E.length}</b><span>Kreise notiert</span></div><div class="kpi"><b>${pct == null ? '–' : pct + ' %'}</b><span>da sein lassen</span></div><div class="kpi"><b>${s.W.length}</b><span>Wellen geritten</span></div><div class="kpi"><b>${s.W.length ? nf(s.u0 - s.u1, 1) : '–'}</b><span>Punkte gesunken (Schnitt)</span></div></div>`;
@@ -1675,6 +1737,7 @@ function renderPsyche() {
    <p class="tiny" style="margin-top:10px">Bei akuter Gefahr: 112.</p>`;
   renderSchlaf();
   renderSouv();
+  renderChal();
   { const pr = P.bew.length ? pick(P.bew, dayIdx()).txt : pick(FIT.SOUV.boost, dayIdx()); $('#pyBoost').innerHTML = `<div class="boost">${P.bew.length ? '💡 Beweis: ' : ''}${esc(pr)}</div>`; }
 }
 function pyExportText() {
@@ -1684,6 +1747,7 @@ function pyExportText() {
     `Wellen: ${s.W.length}, Unruhe im Schnitt ${nf(s.u0, 1)} → ${nf(s.u1, 1)}${s.dur ? `, ${Math.round(s.dur / 60)} Min.` : ''}`,
     `Mut-Leiter: ${s.L.length}× geübt, Befürchtung nicht eingetreten: ${s.L.filter(x => x.hap === 0).length}`,
     `Körper-Experimente: ${P.kx.length}, Anker genutzt: ${P.ax.length}, Beweise gesammelt: ${P.bew.length}`,
+    `Mut-Challenges: ${P.ch.filter(x => x.done).length} (Stufe ${chalLevel()}), Befürchtung eingetreten: ${P.ch.filter(x => x.hap === 2).length}`,
     `Stufen: ${P.lad.map(x => `${x.t} (${x.ex}/10${x.done ? ', geschafft' : ''})`).join('; ') || 'keine'}`].join('\n');
 }
 function psyClick(e) {
@@ -1692,6 +1756,11 @@ function psyClick(e) {
   if (ds.pt) { pyTab = ds.pt; renderPsyche(); window.scrollTo(0, 0); return; }
   if (b.id === 'pyKreis') return kreisSheet();
   if (ds.anchor != null) return anchorSheet();
+  if (ds.chstart) return chalStartSheet(FIT.CHAL.list.find(x => x.id === ds.chstart));
+  if (b.id === 'chDone') return chalDoneSheet();
+  if (b.id === 'chDrop') { P.chp = null; save(); toast('Kein Problem. Morgen ist eine neue Gelegenheit.'); return renderPsyche(); }
+  if (b.id === 'chSwap') { P.chOff = P.chOff || {}; P.chOff[d] = (P.chOff[d] || 0) + 1; save(); return renderPsyche(); }
+  if (b.id === 'chAll') return chalAllSheet();
   if (ds.bx) return bodySheet(ds.bx);
   if (b.id === 'svJob') { FIT.SOUV.ladder.forEach(([t, ex], k) => { if (!P.lad.some(x => x.t === t)) P.lad.push({ id: 'l' + Date.now() + k, t, ex }); }); save(); toast('Mut-Leiter angelegt: 8 Stufen von leicht nach schwer.'); pyTab = 'leiter'; return renderPsyche(); }
   if (b.id === 'pfAdd') { const v = $('#pfNew').value.trim().slice(0, 200); if (!v) return; P.bew.push({ id: 'b' + Date.now(), t: Date.now(), d: today(), txt: v }); save(); return renderPsyche(); }
@@ -1707,7 +1776,7 @@ function psyClick(e) {
   if (ds.rng) { pyRange = +ds.rng; return renderPsyche(); }
   if (ds.mood) { const t = (P.day[d] = P.day[d] || {}); t.m = t.m === +ds.mood ? null : +ds.mood; save(); return renderPsyche(); }
   if (ds.pydel) { if (!confirm('Diesen Eintrag löschen?')) return; P.n = P.n.filter(x => x.id !== ds.pydel); save(); return renderPsyche(); }
-  if (b.id === 'pyWipe') { if (!confirm('Alle Psyche-Einträge, Mut-Leiter-Übungen, Experimente, Beweise und Tagesnotizen löschen? Das lässt sich nicht rückgängig machen.')) return; P.n = []; P.lx = []; P.kx = []; P.bew = []; P.ax = []; P.day = {}; save(); return renderPsyche(); }
+  if (b.id === 'pyWipe') { if (!confirm('Alle Psyche-Einträge, Mut-Leiter-Übungen, Experimente, Beweise und Tagesnotizen löschen? Das lässt sich nicht rückgängig machen.')) return; P.n = []; P.lx = []; P.kx = []; P.bew = []; P.ax = []; P.ch = []; P.chp = null; P.day = {}; save(); return renderPsyche(); }
   if (b.id === 'pyExport') { const t = pyExportText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Zusammenfassung kopiert (nur Zahlen, keine Texte).'), () => openSheet(`<h2>Zusammenfassung</h2><textarea class="inp" rows="9" style="width:100%">${esc(t)}</textarea>`)); }
 }
 function psyInput(e) {
@@ -1751,7 +1820,7 @@ $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : 
 $('#v-psyche').addEventListener('click', psyClick);
 $('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-hxtech],[data-kreis],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -1768,6 +1837,7 @@ document.addEventListener('click', e => {
   if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
   if (ds.sos != null) return nightSheet();
   if (ds.kreis != null) return kreisSheet();
+  if (ds.gosouv != null) { pyTab = 'souv'; location.hash = '#psyche'; return; }
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
   if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderAll(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
   if (ds.water) { const d = today(), was = S.water[d] || 0, g = waterGoal(d); S.water[d] = Math.max(0, was + +ds.water); save(); renderWater(); if (was < g && S.water[d] >= g) toast('💧 Wasserziel erreicht'); return; }
