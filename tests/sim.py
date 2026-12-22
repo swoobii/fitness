@@ -163,6 +163,15 @@ async def do_gym(pg, fail_ex=None, miss=False):
         await pg.locator('#player [data-fx]').nth(1).click(); await pg.wait_for_timeout(60)
         ok('„Danach“ antippen wechselt die Übung', await S(pg, 'S.cur.fi') == 2)
         await pg.locator('#player [data-fx="0"]').click(); await pg.wait_for_timeout(60)
+    if CUR.get('week') == 3 and not CUR.get('altdone'):
+        CUR['altdone'] = 1
+        k = len(cur['ex']) - 1; orig = cur['ex'][k]['id']
+        await pg.locator(f'#player [data-fx="{k}"]').click(); await pg.click(f'#player [data-alt="{k}"]')
+        await pg.click(f'#sheetHost [data-altpick="{k}|0"]'); await pg.wait_for_timeout(60)
+        c2 = await S(pg, 'S.cur'); a = c2['ex'][k]
+        ok('Alternative ersetzt die Übung nur im laufenden Training', a['id'].startswith('a_') and a.get('alt') == orig and await S(pg, f"Object.values(S.sess).flat().some(e=>e.id==='{orig}')"), a['id'])
+        CUR['altchk'] = (orig, a['id'], c2['type'])
+        await pg.locator('#player [data-fx="0"]').click(); await pg.wait_for_timeout(60)
     for i, e in enumerate(cur['ex']):
         if i == 1: ok('Nach letztem Satz springt der Fokus weiter', await S(pg, 'S.cur.fi') == 1) if CUR.get('fx2') != CUR.get('week') and not CUR.update(fx2=CUR.get('week')) else None
         for j, st in enumerate(e['sets']):
@@ -173,6 +182,13 @@ async def do_gym(pg, fail_ex=None, miss=False):
     await pg.click('[data-rest="0"]') if await pg.locator('[data-rest="0"]').count() else None
     await pg.click('#plDone'); await pg.wait_for_timeout(80)
     await pg.click('#sheetX')
+    if CUR.get('altchk'):
+        orig, aid, typ = CUR['altchk']
+        last = await S(pg, 'S.wo[S.wo.length-1]')
+        if last.get('alt'):
+            ok('Alternative gespeichert, mit eigenem Fortschritt', last['alt'].get(aid) == orig and aid in last['ex'] and await S(pg, f"!!S.prog['{aid}']"))
+        elif last.get('type') == typ:
+            ok('Beim nächsten Mal wieder die Originalübung', orig in last['ex'] and aid not in last['ex']); CUR['altchk'] = None
     await pg.goto(URL + '#heute'); await pg.wait_for_timeout(80)
     ok('Wasser: +0,5 l erst nach dem Training', 'Nach dem Training: +0,5 l' in await pg.locator('#waterCard').inner_text())
     if CUR.get('kcal0'):

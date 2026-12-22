@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-22.7';
+const VERSION = '2026-12-22.8';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -706,7 +706,7 @@ function renderTraining() {
 /* ---------- Technik ---------- */
 const vidURL = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(String(n).replace(/\s*\(.*?\)\s*/g, ' ').trim() + ' richtige Ausführung');
 function techHTML(id, home, extraTip, name) {
-  const T = (id.startsWith('hx_') && FIT.TECH[id]) || FIT.TECH[(home ? 'h_' : '') + id] || (!home && FIT.TECH[id]);
+  const T = ((id.startsWith('hx_') || id.startsWith('a_')) && FIT.TECH[id]) || FIT.TECH[(home ? 'h_' : '') + id] || (!home && FIT.TECH[id]);
   if (!T) return `<div class="tech"><p class="tiny">Für diese Übung gibt es noch keine Anleitung.${extraTip ? ' ' + esc(extraTip) : ''}</p></div>`;
   const mus = window.FITANIM && FITANIM.mus ? FITANIM.mus(T.anim) : '', vn = name || T.n || '';
   return `<div class="tech">${window.FITANIM && FITANIM.has(T.anim) ? `<div class="animbox"><svg viewBox="0 0 160 116" data-anim="${T.anim}" role="img" aria-label="Animation der Bewegung${mus ? ', Zielmuskeln: ' + esc(mus) : ''}"></svg><div class="lbl">&nbsp;</div>${mus ? `<div class="mus"><i></i>Zielmuskeln: ${esc(mus)}</div>` : ''}</div>` : ''}
@@ -724,6 +724,62 @@ function techSheet(k, id) {
   const home = !!S.set.home && !!e.home;
   openSheet(`<h2>${esc(home ? e.home.n : e.n)}</h2><p class="mute">${FIT.SESSIONS[k].name}${home ? ' · daheim' : ''}</p>${techHTML(id, home, home ? '' : e.tip, home ? e.home.n : e.n)}`);
   mountAnims($('#sheetHost'));
+}
+
+/* ---------- Alternative Übung: ersetzt eine Übung nur in diesem Training ----------
+   Gleiche Muskeln, eigener Fortschritt unter 'a_<id>'. Der Plan und der Fortschritt der Originalübung bleiben unberührt. */
+(() => { for (const L of [...Object.values(FIT.ALT || {}), ...Object.values(FIT.ALT_H || {})]) for (const a of L)
+  FIT.TECH['a_' + a.id] = { n: a.n, anim: a.anim, how: a.how || ['Bewegung ruhig und vollständig ausführen.', 'Lieber eine Wiederholung weniger als unsauber.', 'Ausatmen bei der Anstrengung, ruhig durch die Nase einatmen.'], err: [] }; })();
+function lastAny(id) { for (let i = S.wo.length - 1; i >= 0; i--) { const w = S.wo[i]; if (w.ex && w.ex[id]) return { d: w.date, sets: w.ex[id] }; } return null; }
+const lastTxt = lp => lp ? lp.sets.map(s => (s.w ? nf(s.w) + '×' : '') + s.r).join(', ') + ' (' + dShort(lp.d) + ')' : '';
+function altOptions(c, e) {
+  const o = e.orig || e;
+  if (c.circuit) return (FIT.ALT_HX[o.hx] || []).map(k => ({ key: k, n: FIT.HX[k].n, anim: FIT.HX[k].anim, kind: FIT.HX[k].kind === 't' ? 't' : 'bw', hx: 1 }));
+  return ((c.home ? FIT.ALT_H : FIT.ALT)[o.id] || []).map(a => ({ key: a.id, n: a.n, anim: a.anim, kind: a.kind || 'bw', a }));
+}
+function altStart(c, e, opt) {
+  const o = e.orig || e, pid = 'a_' + opt.key, a = opt.a;
+  let pr = S.prog[pid];
+  if (!pr) {
+    const ow = (S.prog[o.id] && S.prog[o.id].w) || (o.sets[0] && o.sets[0].w) || 0;
+    pr = { w: opt.kind === 'w' ? roundTo(a.w != null ? a.w : ow * a.f, a.inc || 2.5) : 0, t: opt.kind === 't' ? 30 : o.kind === 't' ? 10 : o.lo, st: 0 };
+  }
+  let w = pr.w; if (c.deload || c.reduced) w = roundTo(w * 0.9, (a && a.inc) || 2.5);
+  return { pr, w };
+}
+function altSheet(i) {
+  const c = S.cur; if (!c) return; const e = c.ex[i], o = e.orig || e, opts = altOptions(c, e);
+  const mus = k => window.FITANIM && FITANIM.mus ? FITANIM.mus(k) : '';
+  const row = (opt, j) => {
+    const cur = e.orig && (c.circuit ? e.hx === opt.key : e.id === 'a_' + opt.key);
+    let meta = mus(opt.anim);
+    if (!c.circuit) { const st = altStart(c, e, opt), lp = lastAny('a_' + opt.key); meta += (meta ? ' · ' : '') + (opt.kind === 'w' ? 'Start ' + nf(st.w) + ' kg' : opt.kind === 't' ? 'Halten' : 'Körpergewicht') + (lp ? ' · zuletzt ' + lastTxt(lp) : ''); }
+    return `<button class="altr" data-altpick="${i}|${j}" ${cur ? 'aria-pressed="true"' : ''}><div><b>${esc(opt.n)}</b><span>${esc(meta)}</span></div><i>${cur ? '✓' : '⇄'}</i></button>`;
+  };
+  openSheet(`<h2>Alternative für heute</h2><p class="mute">Statt <b>${esc(o.n)}</b>. Gleiche Muskeln, gilt nur für dieses Training. Beim nächsten Mal steht wieder die gewohnte Übung im Plan.</p>
+    <div class="altl">${opts.map(row).join('')}</div>
+    ${e.orig ? `<button class="btn ghost" data-altpick="${i}|orig" style="margin-top:12px">↺ Zurück zu ${esc(o.n)}</button>` : ''}
+    <p class="tiny" style="margin-top:12px">Die Alternative hat ihren eigenen Verlauf: Beim nächsten Tausch schlägt die App dein letztes Gewicht vor.</p>`);
+  $('#sheetHost .sheet').addEventListener('click', ev => { const b = ev.target.closest('[data-altpick]'); if (!b) return; const [a, j] = b.dataset.altpick.split('|'); applyAlt(+a, j); });
+}
+function applyAlt(i, j) {
+  const c = S.cur; if (!c) return; const e = c.ex[i], o = e.orig || JSON.parse(JSON.stringify(e));
+  if (j === 'orig') { c.ex[i] = o; save(); closeSheet(); renderPlayer(); toast('Wieder ' + o.n); return; }
+  const opt = altOptions(c, e)[+j]; if (!opt) return;
+  let ne;
+  if (c.circuit) {
+    const hx = FIT.HX[opt.key], kind = opt.kind, same = kind === (o.kind === 't' ? 't' : 'bw');
+    const lo = same ? o.lo : kind === 't' ? 30 : 10, hi = same ? o.hi : kind === 't' ? 60 : 20, id = hKey(c.hc, o.bi, opt.key);
+    const r = clamp((S.hprog || {})[id] || (same ? o.sets[0].r : lo), lo, hi);
+    ne = { ...o, id, hx: opt.key, tk: 'hx_' + opt.key, n: hx.n, kind, lo, hi, easy: hx.easy || '', last: '', sets: o.sets.map(() => ({ w: 0, r, ok: 0 })) };
+    const prev = S.wo.filter(w => w.type === 'home' && w.ex && w.ex[id]).pop(); if (prev) ne.last = prev.ex[id].map(s => s.r).join(', ') + ' (' + dShort(prev.date) + ')';
+  } else {
+    const { pr, w } = altStart(c, e, opt), pid = 'a_' + opt.key, kind = opt.kind;
+    const lo = kind === 't' ? 30 : o.kind === 't' ? 10 : o.lo, hi = kind === 't' ? 60 : o.kind === 't' ? 20 : o.hi;
+    ne = { id: pid, alt: o.id, tk: pid, n: opt.n, kind, lo, hi, inc: (opt.a && opt.a.inc) || 0, tip: '', rest: o.rest, last: lastTxt(lastAny(pid)),
+      note: `Ersatz für „${o.n}“, nur heute.`, sets: o.sets.map(() => ({ w, r: clamp(pr.t, lo, hi), ok: 0 })) };
+  }
+  ne.orig = o; c.ex[i] = ne; save(); closeSheet(); renderPlayer(); $('#player').scrollTop = 0; toast('Heute: ' + ne.n);
 }
 
 /* ---------- Trainings-Player ---------- */
@@ -791,8 +847,9 @@ function renderPlayer() {
     <div class="plhead">${an ? `<div class="plan">${an}</div>` : ''}<div style="flex:1"><h1>${esc(e.n)}</h1>
       <div class="pltgt">${e.grp != null ? `Zirkel: ${e.sets[0].r}${e.kind === 't' ? ' Sek.' : ' Wdh.'} pro Runde · ohne Pause weiter, ${restTxt(e.rr)} Pause nach der Runde` : `Ziel ${exGoal(e)} · Pause ${restTxt(e.rest)}`}</div>
       ${e.last ? `<div class="tiny" style="margin-top:2px">Letztes Mal: ${esc(e.last)}</div>` : ''}
-      <button class="pllink" data-tech="${i}">${e.showTech ? 'Technik ausblenden' : 'Technik ansehen'}</button></div></div>
-    ${e.note && !/Nach der Pause/.test(e.note) ? `<div class="tipx">${esc(e.note)}</div>` : ''}
+      <div class="plbtns"><button class="pllink" data-tech="${i}">${e.showTech ? 'Technik ausblenden' : 'Technik ansehen'}</button>${altOptions(c, e).length && !e.sets.some(s => s.ok) ? `<button class="pllink" data-alt="${i}">⇄ ${e.orig ? 'Andere Übung' : 'Alternative'}</button>` : ''}</div></div></div>
+    ${e.orig ? `<div class="altnote">⇄ Ersatz für <b>${esc(e.orig.n)}</b>, nur heute.${e.sets.some(s => s.ok) ? '' : ` <button class="pllink" data-altpick="${i}|orig">Zurück</button>`}</div>` : ''}
+    ${e.note && !e.orig && !/Nach der Pause/.test(e.note) ? `<div class="tipx">${esc(e.note)}</div>` : ''}
     ${e.easy ? `<div class="tipx">🫁 ${esc(e.easy)}</div>` : ''}
     ${e.kind === 't' ? `<button class="btn ghost sm" data-hold="${e.sets[0].r}" style="margin-top:10px">▶ ${e.sets[0].r} Sek. Countdown</button>` : ''}
     ${e.showTech ? techHTML(e.tk || e.id, c.home, e.tip, e.n) : ''}
@@ -835,6 +892,8 @@ function playerClick(e) {
     save(); renderPlayer(); if (s.ok && last) $('#player').scrollTop = 0;
     if (s.ok) { const nxt = c.ex[c.fi]; startRest(last ? Math.min(60, e0.rest) : e0.rest, last ? (nxt && nxt !== e0 ? 'Als Nächstes: ' + nxt.n : 'Dehnen & speichern') : 'Nächster Satz'); }
   }
+  if (b.dataset.alt) return altSheet(+b.dataset.alt);
+  if (b.dataset.altpick) { const [i, j] = b.dataset.altpick.split('|'); return applyAlt(+i, j); }
   if (b.dataset.hold) { startRest(+b.dataset.hold, 'Halten: ' + c.ex[c.fi].n); return; }
   if (b.dataset.fx) { c.fi = +b.dataset.fx; save(); renderPlayer(); $('#player').scrollTop = 0; return; }
   if (b.dataset.finish != null) return finishSession();
@@ -861,7 +920,9 @@ function finishSession() {
       if (e.kind === 'w' && base && Math.max(...sets.map(s => s.w)) > base) S.ms.pr = S.ms.pr || c.date;
     }
     w.ex[e.id] = sets;
-    const def = findEx(e.id);
+    if (e.orig) { w.alt = w.alt || {}; w.alt[e.id] = e.orig.id; }
+    const def = e.alt ? { id: e.id, n: e.n, kind: e.kind === 'bw' ? 'bw' : e.kind, lo: e.lo, hi: e.hi, inc: e.inc } : findEx(e.id);
+    if (e.alt) { const m = progress(def, sets, false, c.deload, c.reduced); if (m) msgs.push(m); continue; }
     if (def) { const m = progress(def, sets, c.home, c.deload, c.reduced); if (m) msgs.push(m); }
   }
   w.prs = prs;
@@ -946,7 +1007,7 @@ function startHome(id) {
   const c = FIT.HOME.find(x => x.id === id) || FIT.HOME[0], ex = [];
   c.blocks.forEach((bl, bi) => bl.ex.forEach(x => {
     const hx = FIT.HX[x[0]], r = homeTarget(c.id, bi, x), n = bl.t === 'k' ? bl.sets : bl.rounds;
-    ex.push({ id: hKey(c.id, bi, x[0]), tk: 'hx_' + x[0], n: hx.n, kind: hx.kind === 't' ? 't' : 'bw', lo: x[1], hi: x[2], step: x[3] || 1, easy: hx.easy || '',
+    ex.push({ id: hKey(c.id, bi, x[0]), bi, hx: x[0], tk: 'hx_' + x[0], n: hx.n, kind: hx.kind === 't' ? 't' : 'bw', lo: x[1], hi: x[2], step: x[3] || 1, easy: hx.easy || '',
       tip: '', note: '', rest: bl.t === 'k' ? bl.rest : 0, grp: bl.t === 'z' ? bi : null, rr: bl.rest, nr: n, last: '',
       sets: Array.from({ length: n }, () => ({ w: 0, r, ok: 0 })) });
   }));

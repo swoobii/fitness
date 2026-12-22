@@ -187,6 +187,141 @@ FIT.FESTTAGE = {
 };
 
 /* Essen: kcal und Eiweiß sind Schätzungen pro Portion. c = Kategorie, g = Genuss. */
+/* ---------- Alternativen: gleiche Muskeln, einmalig für ein Training ----------
+   Studio: f = Startgewicht als Anteil des aktuellen Gewichts der Originalübung, w = festes Startgewicht.
+   Jede Alternative hat einen eigenen Fortschritt (S.prog['a_' + id]); die Originalübung bleibt unverändert. */
+FIT.ALT = {
+  bank: [
+    { id: 'khbank', n: 'Kurzhantel-Bankdrücken (je Hand)', kind: 'w', f: 0.35, inc: 2, anim: 'bench', how: ['Kurzhanteln über der Brust, Schulterblätter zusammen und nach unten.', 'Bis neben die Brust absenken, Ellbogen etwa 45° vom Körper.', 'Kraftvoll hochdrücken, oben nicht zusammenschlagen.'] },
+    { id: 'brustpresse', n: 'Brustpresse an der Maschine', kind: 'w', f: 0.9, inc: 5, anim: 'bench', how: ['Sitz so einstellen, dass die Griffe auf Brusthöhe sind.', 'Griffe nach vorn drücken, Schultern bleiben hinten.', 'Kontrolliert zurück, bis die Brust gedehnt ist.'] },
+    { id: 'smithbank', n: 'Bankdrücken an der Multipresse', kind: 'w', f: 0.85, inc: 2.5, anim: 'bench', how: ['Bank so stellen, dass die Stange über der unteren Brust läuft.', 'Stange ausklinken, kontrolliert zur Brust senken.', 'Hochdrücken, Füße fest am Boden.'] }],
+  schraeg: [
+    { id: 'lhschraeg', n: 'Schrägbankdrücken mit Langhantel (30°)', kind: 'w', f: 2.2, inc: 2.5, anim: 'incline', how: ['Bank auf etwa 30°, Stange etwas breiter als schulterbreit.', 'Zur oberen Brust absenken.', 'Hochdrücken, Po bleibt auf der Bank.'] },
+    { id: 'smithschraeg', n: 'Schrägbankdrücken an der Multipresse', kind: 'w', f: 2, inc: 2.5, anim: 'incline', how: ['Schrägbank unter die Multipresse, Stange über der oberen Brust.', 'Kontrolliert ablassen, kurz vor der Brust stoppen.', 'Kraftvoll hochdrücken.'] },
+    { id: 'schraegmasch', n: 'Schräge Brustpresse an der Maschine', kind: 'w', f: 2.2, inc: 5, anim: 'incline', how: ['Griffe auf Höhe der oberen Brust einstellen.', 'Schräg nach oben vorn drücken.', 'Langsam zurück in die Dehnung.'] }],
+  arnold: [
+    { id: 'khschulter', n: 'Schulterdrücken mit Kurzhanteln sitzend', kind: 'w', f: 1.2, inc: 2, anim: 'ohp', how: ['Aufrecht sitzen, Lehne steil, Hanteln auf Schulterhöhe.', 'Senkrecht über den Kopf drücken.', 'Langsam bis auf Ohrhöhe ablassen.'] },
+    { id: 'schultermasch', n: 'Schulterpresse an der Maschine', kind: 'w', f: 3.5, inc: 5, anim: 'ohp', how: ['Sitz so einstellen, dass die Griffe auf Schulterhöhe starten.', 'Nach oben drücken, Rücken an der Lehne.', 'Kontrolliert zurück.'] },
+    { id: 'military', n: 'Schulterdrücken mit Langhantel stehend', kind: 'w', f: 3, inc: 2.5, anim: 'ohp', how: ['Stange vor den Schultern, Po und Bauch fest.', 'Gerade nach oben drücken, Kopf kurz zurücknehmen.', 'Oben Kopf durch die Arme, langsam zurück.'] }],
+  seiten: [
+    { id: 'kabelseit', n: 'Seitheben am Kabelzug einarmig', kind: 'w', f: 0.7, inc: 1.25, anim: 'lateral', how: ['Seitlich zum Kabel stehen, Griff in der entfernten Hand.', 'Arm seitlich bis Schulterhöhe heben, Ellbogen leicht gebeugt.', 'Langsam ablassen, Spannung halten.'] },
+    { id: 'seitmasch', n: 'Seitheben an der Maschine', kind: 'w', f: 2.5, inc: 2.5, anim: 'lateral', how: ['Polster liegen außen an den Oberarmen.', 'Arme seitlich bis Schulterhöhe heben.', 'Kontrolliert absenken.'] },
+    { id: 'seitstehend', n: 'Seitheben stehend mit Kurzhanteln', kind: 'w', f: 1, inc: 1, anim: 'lateral', how: ['Leicht vorgebeugt stehen, Hanteln vor den Oberschenkeln.', 'Seitlich bis Schulterhöhe führen, kleine Finger leicht oben.', 'Ohne Schwung langsam ablassen.'] }],
+  kreuz: [
+    { id: 'butterfly', n: 'Butterfly an der Maschine', kind: 'w', f: 2.5, inc: 5, anim: 'cross', how: ['Griffe auf Brusthöhe, Ellbogen leicht gebeugt.', 'Arme vor der Brust zusammenführen.', 'Langsam öffnen, bis die Brust gedehnt ist.'] },
+    { id: 'khflys', n: 'Kurzhantel-Flys auf der Flachbank', kind: 'w', f: 0.8, inc: 1, anim: 'cross', how: ['Hanteln über der Brust, Arme leicht gebeugt.', 'In einem Bogen seitlich absenken.', 'Im selben Bogen wieder zusammenführen.'] }],
+  pushdown: [
+    { id: 'pushstange', n: 'Trizepsdrücken am Kabel mit Stange', kind: 'w', f: 1.6, inc: 2.5, anim: 'pushdown', how: ['Ellbogen eng am Körper, Stange auf Brusthöhe.', 'Nach unten strecken, bis die Arme gerade sind.', 'Langsam hoch, Ellbogen bleiben fixiert.'] },
+    { id: 'ohkabel', n: 'Überkopf-Trizepsstrecken am Kabel', kind: 'w', f: 1, inc: 2.5, anim: 'ohtri', how: ['Mit dem Rücken zum Kabel, Seil hinter dem Kopf.', 'Arme nach vorn oben strecken.', 'Langsam zurück in die Dehnung.'] },
+    { id: 'frenchpress', n: 'French Press mit SZ-Stange', kind: 'w', f: 1.8, inc: 2.5, anim: 'ohtri', how: ['Auf der Bank liegen, Stange über der Stirn.', 'Nur die Unterarme bewegen, Stange zur Stirn senken.', 'Strecken, Oberarme bleiben ruhig.'] }],
+  crunch: [
+    { id: 'kabelcrunch', n: 'Kabel-Crunch kniend', kind: 'w', w: 30, inc: 2.5, anim: 'crunch', how: ['Vor dem Kabel knien, Seil neben dem Kopf.', 'Oberkörper einrollen, Ellbogen Richtung Knie.', 'Langsam aufrollen, Hüfte bleibt still.'] },
+    { id: 'crunchmasch', n: 'Bauchmaschine (Crunch)', kind: 'w', w: 30, inc: 5, anim: 'crunch', how: ['Polster auf der Brust oder Griffe fassen.', 'Oberkörper einrollen, Ausatmen.', 'Kontrolliert zurück.'] },
+    { id: 'matcrunch', n: 'Crunches auf der Matte, langsam', kind: 'bw', anim: 'floorcrunch', how: ['Rückenlage, Knie aufgestellt.', 'Schultern einrollen, unterer Rücken bleibt am Boden.', '2 Sek. zurück.'] }],
+  beinheb: [
+    { id: 'hangbein', n: 'Hängendes Beinheben an der Klimmzugstange', kind: 'bw', anim: 'hanglegraise', how: ['Ruhig hängen, Schultern aktiv.', 'Knie oder gestreckte Beine nach oben, Becken einrollen.', 'Langsam ablassen, nicht schwingen.'] },
+    { id: 'revcrunch', n: 'Reverse Crunches auf der Bank', kind: 'bw', anim: 'legraise', how: ['Auf der Bank liegen, hinter dem Kopf festhalten.', 'Knie zur Brust, Po leicht anheben.', 'Langsam zurück.'] }],
+  klimm: [
+    { id: 'klimmneutral', n: 'Klimmzüge im neutralen Griff', kind: 'bw', anim: 'pullup', how: ['Handflächen zeigen zueinander.', 'Brust zur Stange ziehen.', 'Ganz langsam in den Hang.'] },
+    { id: 'assistklimm', n: 'Klimmzüge mit Gummiband oder Maschine (unterstützt)', kind: 'bw', anim: 'pullup', how: ['Band oder Maschine so wählen, dass die Wiederholungen sauber sind.', 'Brust zur Stange, Schultern unten.', 'Kontrolliert ablassen.'] },
+    { id: 'latschwer', n: 'Latzug breit, schwer', kind: 'w', w: 60, inc: 2.5, anim: 'latpull', how: ['Breit greifen, Oberschenkel unter das Polster.', 'Stange zur oberen Brust ziehen.', 'Langsam nach oben, bis die Arme gestreckt sind.'] }],
+  latbreit: [
+    { id: 'latneutral', n: 'Latzug mit neutralem Griff', kind: 'w', f: 1, inc: 2.5, anim: 'latpull', how: ['Parallelgriff fassen, Brust raus.', 'Griff zur Brust ziehen, Ellbogen nach unten.', 'Langsam zurück.'] },
+    { id: 'latmaschein', n: 'Latzug-Maschine einarmig', kind: 'w', f: 0.5, inc: 2.5, anim: 'latpull', how: ['Einen Griff fassen, leicht zur Seite neigen.', 'Ellbogen zur Hüfte ziehen.', 'Kontrolliert strecken.'] },
+    { id: 'klimmbreit', n: 'Klimmzüge breit', kind: 'bw', anim: 'pullup', how: ['Breiter Obergriff.', 'Brust zur Stange ziehen.', 'Langsam ablassen.'] }],
+  rudern: [
+    { id: 'lhrudern', n: 'Langhantelrudern vorgebeugt', kind: 'w', f: 0.9, inc: 2.5, anim: 'row', how: ['Hüfte nach hinten, Rücken gerade, Oberkörper etwa 45°.', 'Stange zum Bauchnabel ziehen.', 'Langsam ablassen.'] },
+    { id: 'khrudern', n: 'Kurzhantelrudern einarmig auf der Bank', kind: 'w', f: 0.5, inc: 2, anim: 'kbrow', how: ['Knie und Hand auf der Bank, Rücken flach.', 'Hantel zur Hüfte ziehen.', 'Kontrolliert ablassen.'] },
+    { id: 'tbar', n: 'T-Bar-Rudern', kind: 'w', f: 0.7, inc: 2.5, anim: 'row', how: ['Brust ans Polster oder stabil vorgebeugt.', 'Griffe zum Bauch ziehen, Schulterblätter zusammen.', 'Langsam zurück.'] }],
+  brustrud: [
+    { id: 'tbar2', n: 'T-Bar-Rudern mit Brustpolster', kind: 'w', f: 0.8, inc: 2.5, anim: 'row', how: ['Brust ans Polster.', 'Griffe zum Bauch ziehen.', '3 Sek. zurück.'] },
+    { id: 'kabelrud2', n: 'Kabelrudern sitzend, enger Griff', kind: 'w', f: 1.1, inc: 2.5, anim: 'row', how: ['Aufrecht sitzen, Knie leicht gebeugt.', 'Griff zum Bauch ziehen, Brust raus.', 'Langsam strecken, ohne nach vorn zu kippen.'] },
+    { id: 'schraegrud', n: 'Kurzhantelrudern bäuchlings auf der Schrägbank', kind: 'w', f: 0.4, inc: 2, anim: 'row', how: ['Bauch auf der Schrägbank, Hanteln hängen.', 'Ellbogen nach hinten oben ziehen.', 'Langsam ablassen.'] }],
+  dips: [
+    { id: 'dipmasch', n: 'Dip-Maschine', kind: 'w', w: 50, inc: 5, anim: 'dips', how: ['Griffe neben dem Körper, Oberkörper leicht vor.', 'Nach unten drücken, bis die Arme gestreckt sind.', 'Langsam zurück.'] },
+    { id: 'engbank', n: 'Enges Bankdrücken', kind: 'w', w: 50, inc: 2.5, anim: 'bench', how: ['Griff schulterbreit, Ellbogen nah am Körper.', 'Zur unteren Brust senken.', 'Hochdrücken über den Trizeps.'] },
+    { id: 'bankdips', n: 'Dips an der Bank', kind: 'bw', anim: 'benchdip', how: ['Hände hinter dir auf der Bank, Beine vorn.', 'Ellbogen nach hinten beugen.', 'Hochdrücken.'] }],
+  face: [
+    { id: 'revfly', n: 'Reverse Butterfly an der Maschine', kind: 'w', f: 1, inc: 2.5, anim: 'facepull', how: ['Brust ans Polster, Griffe vor dir.', 'Arme nach hinten öffnen, Schulterblätter zusammen.', 'Langsam zurück.'] },
+    { id: 'vorgebseit', n: 'Vorgebeugtes Seitheben mit Kurzhanteln', kind: 'w', w: 6, inc: 1, anim: 'facepull', how: ['Oberkörper nach vorn geneigt, Rücken gerade.', 'Arme seitlich anheben bis Schulterhöhe.', 'Langsam ablassen.'] },
+    { id: 'bandpull', n: 'Band Pull-Aparts', kind: 'bw', anim: 'facepull', how: ['Band schulterbreit vor der Brust.', 'Auseinanderziehen bis zur Brust.', 'Kontrolliert zurück.'] }],
+  latengL: [
+    { id: 'latengneutral', n: 'Latzug mit engem Parallelgriff', kind: 'w', f: 1, inc: 2.5, anim: 'latpull', how: ['Enger V-Griff, Brust raus.', 'Griff zur Brust ziehen.', 'Langsam strecken.'] },
+    { id: 'chinup', n: 'Klimmzüge im Untergriff', kind: 'bw', anim: 'pullup', how: ['Schulterbreiter Untergriff.', 'Kinn über die Stange.', 'Langsam ablassen.'] },
+    { id: 'ueberzug', n: 'Überzüge am Kabel stehend (Straight-Arm Pulldown)', kind: 'w', f: 0.45, inc: 2.5, anim: 'latpull', how: ['Arme fast gestreckt, Stange oder Seil auf Kopfhöhe.', 'In einem Bogen zu den Oberschenkeln ziehen.', 'Langsam zurück.'] }],
+  curlsch: [
+    { id: 'szcurl', n: 'SZ-Curls stehend', kind: 'w', w: 20, inc: 2.5, anim: 'curl', how: ['Aufrecht, Ellbogen am Körper.', 'Stange zu den Schultern beugen.', '3 Sek. ablassen.'] },
+    { id: 'kabelcurl', n: 'Bizepscurls am Kabel', kind: 'w', w: 20, inc: 2.5, anim: 'curl', how: ['Vor dem Kabel stehen, Stange unten.', 'Hochbeugen, Ellbogen bleiben fixiert.', 'Langsam ablassen.'] },
+    { id: 'hammer', n: 'Hammercurls mit Kurzhanteln', kind: 'w', f: 1.2, inc: 1, anim: 'curl', how: ['Daumen zeigen nach oben.', 'Abwechselnd oder gleichzeitig hochbeugen.', 'Kontrolliert ablassen.'] }],
+  hack: [
+    { id: 'beinpresse', n: 'Beinpresse', kind: 'w', f: 1.6, inc: 5, anim: 'hack', how: ['Füße schulterbreit mittig auf der Platte.', 'Tief ablassen, unterer Rücken bleibt am Polster.', 'Drücken, Knie nicht ganz durchstrecken.'] },
+    { id: 'lhsquat', n: 'Kniebeuge mit Langhantel', kind: 'w', f: 0.55, inc: 2.5, anim: 'squat', how: ['Stange auf dem oberen Rücken, Füße schulterbreit.', 'Hüfte nach hinten unten, Knie über die Zehen.', 'Über die ganze Fußsohle hochdrücken.'] },
+    { id: 'smithsquat', n: 'Kniebeuge an der Multipresse', kind: 'w', f: 0.65, inc: 2.5, anim: 'squat', how: ['Füße etwas vor der Stange.', 'Tief runter, Rücken gerade.', 'Kraftvoll hoch.'] }],
+  goblet: [
+    { id: 'frontsquat', n: 'Frontkniebeuge mit Langhantel', kind: 'w', f: 1.6, inc: 2.5, anim: 'squat', how: ['Stange vorn auf den Schultern, Ellbogen hoch.', 'Aufrecht tief runter.', 'Hochdrücken.'] },
+    { id: 'beinpresse2', n: 'Beinpresse, Füße tief', kind: 'w', f: 4, inc: 5, anim: 'hack', how: ['Füße etwas tiefer auf der Platte.', 'Tief ablassen.', 'Drücken über die ganze Fußsohle.'] },
+    { id: 'khbulg', n: 'Bulgarische Kniebeuge mit Kurzhanteln', kind: 'w', f: 0.4, inc: 2, anim: 'split', how: ['Hinterer Fuß auf der Bank.', 'Senkrecht nach unten.', 'Über das vordere Bein hochdrücken.'] }],
+  rdl: [
+    { id: 'khrdl', n: 'Rumänisches Kreuzheben mit Kurzhanteln (je Hand)', kind: 'w', f: 0.4, inc: 2, anim: 'rdl', how: ['Hanteln vor den Oberschenkeln, Knie leicht gebeugt.', 'Hüfte nach hinten schieben, Rücken gerade.', 'Über den Po aufrichten.'] },
+    { id: 'hyper', n: 'Hyperextensions mit Gewicht', kind: 'w', w: 10, inc: 2.5, anim: 'rdl', how: ['Hüfte am Polster, Scheibe vor der Brust.', 'Aus der Hüfte nach unten beugen.', 'Bis zur geraden Linie aufrichten, nicht überstrecken.'] },
+    { id: 'goodmorning', n: 'Good Mornings mit Langhantel', kind: 'w', f: 0.6, inc: 2.5, anim: 'rdl', how: ['Stange auf dem oberen Rücken, Knie leicht gebeugt.', 'Hüfte nach hinten, Oberkörper nach vorn.', 'Über den Po aufrichten.'] }],
+  hipthrust: [
+    { id: 'glutemasch', n: 'Glute-Maschine (Hip Thrust)', kind: 'w', f: 1, inc: 5, anim: 'hipthrust', how: ['Polster über der Hüfte, Schultern an der Lehne.', 'Hüfte nach oben strecken, Po oben fest.', 'Langsam ablassen.'] },
+    { id: 'glutebridge', n: 'Glute Bridge mit Langhantel am Boden', kind: 'w', f: 1, inc: 2.5, anim: 'hipthrust', how: ['Rückenlage, Stange über der Hüfte.', 'Hüfte hochdrücken, Po anspannen.', 'Kontrolliert ablassen.'] },
+    { id: 'kabelkick', n: 'Kickbacks am Kabel (je Bein)', kind: 'w', w: 15, inc: 2.5, anim: 'hipthrust', how: ['Manschette am Fuß, leicht vorgebeugt.', 'Bein gestreckt nach hinten führen.', 'Langsam zurück.'] }],
+  lunges: [
+    { id: 'bulgar2', n: 'Bulgarische Kniebeuge (je Bein)', kind: 'w', f: 0.6, inc: 2, anim: 'split', how: ['Hinterer Fuß auf der Bank.', 'Senkrecht nach unten.', 'Hochdrücken.'] },
+    { id: 'revlunge', n: 'Ausfallschritte rückwärts', kind: 'w', f: 1, inc: 2, anim: 'lunge', how: ['Großer Schritt nach hinten.', 'Hinteres Knie Richtung Boden.', 'Über das vordere Bein zurück.'] },
+    { id: 'stepup', n: 'Step-ups auf die Bank', kind: 'w', f: 1, inc: 2, anim: 'lunge', how: ['Einen Fuß auf die Bank.', 'Über dieses Bein hochsteigen.', 'Langsam wieder runter.'] }],
+  beuger: [
+    { id: 'beugerlieg', n: 'Beinbeuger liegend', kind: 'w', f: 0.85, inc: 2.5, anim: 'legcurl', how: ['Bauchlage, Polster über den Fersen.', 'Fersen zum Po ziehen.', 'Langsam strecken.'] },
+    { id: 'beugerstand', n: 'Beinbeuger stehend einbeinig', kind: 'w', f: 0.4, inc: 2.5, anim: 'legcurl', how: ['Polster hinter der Ferse.', 'Ferse zum Po ziehen.', 'Kontrolliert zurück.'] },
+    { id: 'nordic', n: 'Nordic Curls (mit Hilfe)', kind: 'bw', anim: 'legcurl', how: ['Kniend, Fersen fixiert.', 'Ganz langsam nach vorn kippen.', 'Mit den Händen abfangen und hochdrücken.'] }],
+  strecker: [
+    { id: 'sissy', n: 'Sissy Squats', kind: 'bw', anim: 'legext', how: ['An einer Stange festhalten.', 'Auf die Zehen, Knie nach vorn, Oberkörper nach hinten.', 'Über die Oberschenkel hoch.'] },
+    { id: 'beinpresseeng', n: 'Beinpresse, enger Stand', kind: 'w', f: 2.5, inc: 5, anim: 'hack', how: ['Füße eng und tief auf der Platte.', 'Tief ablassen.', 'Drücken.'] },
+    { id: 'wallsit2', n: 'Wandsitzen mit Gewichtsscheibe', kind: 't', anim: 'wallsit', how: ['Rücken an der Wand, Knie 90°.', 'Scheibe auf den Oberschenkeln.', 'Halten, ruhig atmen.'] }],
+  waden: [
+    { id: 'wadenpresse', n: 'Wadenheben an der Beinpresse', kind: 'w', f: 1.3, inc: 5, anim: 'calf', how: ['Fußballen am unteren Rand der Platte.', 'Platte mit den Zehen wegdrücken.', 'Tief in die Dehnung zurück.'] },
+    { id: 'wadensitz', n: 'Wadenheben sitzend', kind: 'w', f: 0.6, inc: 5, anim: 'calf', how: ['Polster auf den Oberschenkeln.', 'Fersen so hoch wie möglich.', 'Langsam tief ablassen.'] },
+    { id: 'wadensmith', n: 'Wadenheben an der Multipresse', kind: 'w', f: 0.8, inc: 2.5, anim: 'calf', how: ['Fußballen auf einer Stufe.', 'Hoch auf die Zehen.', 'Tief ablassen.'] }],
+};
+/* Daheim (Studio-Einheit zu Hause): nur dein Equipment */
+FIT.ALT_H = {
+  bank: [{ id: 'hpushbreit', n: 'Liegestütze breit an den Griffen', anim: 'pushup' }, { id: 'hfloorpress', n: 'Bodendrücken mit Kurzhantel (je Arm)', anim: 'floorpress' }, { id: 'hband', n: 'Brustdrücken mit Teraband', anim: 'bench' }],
+  schraeg: [{ id: 'hpushdecl', n: 'Liegestütze mit erhöhten Füßen (Sofa)', anim: 'pushup' }, { id: 'hpusheng', n: 'Liegestütze eng', anim: 'pushup' }],
+  arnold: [{ id: 'hpike', n: 'Pike Push-ups', anim: 'ohp' }, { id: 'hkbpress', n: 'Kettlebell-Schulterdrücken (je Arm)', anim: 'ohp' }],
+  seiten: [{ id: 'hkhseit', n: 'Seitheben mit Kurzhantel, einarmig', anim: 'lateral' }, { id: 'hbandseit2', n: 'Seitheben mit Teraband, einarmig', anim: 'lateral' }],
+  kreuz: [{ id: 'hkhfly', n: 'Kurzhantel-Flys am Boden', anim: 'cross' }, { id: 'hpushbreit2', n: 'Liegestütze breit, langsam', anim: 'pushup' }],
+  pushdown: [{ id: 'hdipstuhl', n: 'Dips am Stuhl oder an der Sofakante', anim: 'benchdip' }, { id: 'hkhoh', n: 'Trizepsstrecken über Kopf mit Kurzhantel', anim: 'ohtri' }, { id: 'hdiamond', n: 'Diamant-Liegestütze', anim: 'pushup' }],
+  crunch: [{ id: 'hsitup', n: 'Sit-ups auf der Matte', anim: 'floorcrunch' }, { id: 'hplank', n: 'Unterarmstütz', anim: 'plank', kind: 't' }],
+  beinheb: [{ id: 'hlegraise', n: 'Beinheben liegend auf der Matte', anim: 'legraise' }, { id: 'hclimber', n: 'Mountain Climbers, langsam', anim: 'climber' }],
+  klimm: [{ id: 'hklimmeng', n: 'Klimmzüge eng an den Deckengriffen', anim: 'pullup' }, { id: 'hnegativ', n: 'Negative Klimmzüge (5 Sek. ablassen)', anim: 'pullup' }],
+  latbreit: [{ id: 'hklimm2', n: 'Klimmzüge an den Deckengriffen', anim: 'pullup' }, { id: 'hbandlat', n: 'Teraband-Zug zur Brust, kniend', anim: 'latpull' }],
+  rudern: [{ id: 'hkhrud', n: 'Kurzhantelrudern einarmig (10 kg)', anim: 'kbrow' }, { id: 'hbandrud', n: 'Rudern mit Teraband sitzend', anim: 'row' }],
+  brustrud: [{ id: 'hkbrud2', n: 'Kettlebell-Rudern vorgebeugt, beidhändig', anim: 'kbrow' }, { id: 'hbandrud2', n: 'Rudern mit Teraband, 3 Sek. zurück', anim: 'row' }],
+  dips: [{ id: 'hdiamond2', n: 'Diamant-Liegestütze', anim: 'pushup' }, { id: 'hkhoh2', n: 'Trizepsstrecken über Kopf mit Kurzhantel', anim: 'ohtri' }],
+  face: [{ id: 'hbandpull', n: 'Band Pull-Aparts', anim: 'facepull' }, { id: 'hvorgeb', n: 'Vorgebeugtes Seitheben mit Kurzhantel', anim: 'facepull' }],
+  latengL: [{ id: 'hklimmunter', n: 'Klimmzüge im Untergriff', anim: 'pullup' }, { id: 'hcurlrud', n: 'Rudern mit Curlstange im Untergriff', anim: 'row' }],
+  curlsch: [{ id: 'hkhcurl', n: 'Bizepscurls mit Kurzhantel (je Arm)', anim: 'curl' }, { id: 'hhammer', n: 'Hammercurls mit Kurzhantel', anim: 'curl' }, { id: 'hbandcurl', n: 'Curls mit Teraband', anim: 'curl' }],
+  hack: [{ id: 'hgoblet', n: 'Goblet-Kniebeuge mit 16-kg-Kettlebell', anim: 'squat' }, { id: 'hlunge', n: 'Ausfallschritte rückwärts mit Kettlebell', anim: 'lunge' }],
+  goblet: [{ id: 'hbulg', n: 'Bulgarische Kniebeuge mit Kurzhantel', anim: 'split' }, { id: 'hthruster', n: 'Kettlebell-Thruster', anim: 'thruster' }],
+  rdl: [{ id: 'hrdl1', n: 'Einbeiniges Kreuzheben mit Kettlebell', anim: 'rdl' }, { id: 'hkbrdl', n: 'Rumänisches Kreuzheben mit Kettlebell, beidhändig', anim: 'rdl' }],
+  hipthrust: [{ id: 'hbridge1', n: 'Einbeinige Glute Bridge', anim: 'hipthrust' }, { id: 'hswing', n: 'Kettlebell-Swings', anim: 'swing' }],
+  lunges: [{ id: 'hbulg2', n: 'Bulgarische Kniebeuge (je Bein)', anim: 'split' }, { id: 'hstep', n: 'Step-ups auf einen stabilen Stuhl', anim: 'lunge' }],
+  beuger: [{ id: 'hnordic', n: 'Nordic Curls (Füße unter dem Sofa)', anim: 'legcurl' }, { id: 'hbridge2', n: 'Glute Bridge einbeinig, Fersen weit weg', anim: 'hipthrust' }],
+  strecker: [{ id: 'hsissy', n: 'Sissy Squats an der Türklinke', anim: 'legext' }, { id: 'hairsquat', n: 'Kniebeugen langsam (4 Sek. runter)', anim: 'airsquat' }],
+  waden: [{ id: 'hwaden2', n: 'Wadenheben beidbeinig an der Stufe mit Kettlebell', anim: 'calf' }, { id: 'hjump', n: 'Seilspringen ohne Seil (auf den Fußballen)', anim: 'jack' }],
+};
+/* Zirkel und Kraftblöcke der Home-Workouts: Austausch innerhalb der Übungsbibliothek */
+FIT.ALT_HX = {
+  burpee: ['squatjump', 'climber', 'jack'], jack: ['climber', 'burpee', 'squatjump'], climber: ['jack', 'plank', 'burpee'], squatjump: ['airsquat', 'lunge', 'burpee'],
+  airsquat: ['lunge', 'goblet', 'squatjump'], plank: ['climber', 'situp', 'knee'], situp: ['knee', 'plank', 'climber'], pushup: ['dips', 'press'],
+  swing: ['rdl1', 'thruster', 'squatjump'], goblet: ['bulgar', 'lunge', 'thruster'], thruster: ['goblet', 'press', 'swing'], kbrow: ['pullup', 'face'],
+  pullup: ['kbrow', 'curl'], dips: ['pushup', 'press'], curl: ['kbrow', 'pullup'], knee: ['situp', 'plank'], face: ['kbrow', 'press'],
+  bulgar: ['lunge', 'goblet'], rdl1: ['swing', 'bulgar'], lunge: ['bulgar', 'airsquat'], press: ['pushup', 'thruster'],
+};
+
 FIT.FOOD_CATS = [
   ['fav', 'Häufig'], ['fr', 'Frühstück'], ['mi', 'Mittag & Brot'], ['ab', 'Abendessen'], ['bl', 'Beilagen'], ['ff', 'Auswärts & Fast Food'], ['pr', 'Eiweiß'], ['sn', 'Snacks & Obst'], ['ge', 'Genuss'], ['ba', 'Getränke']
 ];
