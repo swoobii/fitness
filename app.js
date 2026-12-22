@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-22.3';
+const VERSION = '2026-12-22.4';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1758,9 +1758,6 @@ function renderPsyche() {
    ${lad.length ? lad.map(s2 => { const x = P.lx.filter(y => y.id === s2.id), l = x[x.length - 1]; return `<div class="lad ${s2.done ? 'done' : ''}"><div class="lv">${s2.done ? '✓' : s2.ex}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(s2.t)}</b><div class="tiny">${x.length ? `${x.length}× geübt · zuletzt Spitze ${l.pk}, danach ${l.u1}` : 'noch nicht geübt'}</div></div><button class="x" data-ledit="${s2.id}" aria-label="Bearbeiten">✎</button><button class="btn sm" data-lpr="${s2.id}">Üben</button></div>`; }).join('') : '<p class="tiny" style="margin-top:10px">Beispiele: etwas nur einmal kontrollieren und dann gehen · eine Frage nicht stellen, die du sonst zur Beruhigung stellst · einen gemiedenen Ort besuchen · einen unangenehmen Gedanken absichtlich aufschreiben und liegen lassen.</p>'}`;
   // Wissen & Hilfe
   $('#pyKnow').innerHTML = FIT.PSY.know.map(k => `<li>${esc(k)}</li>`).join('');
-  $('#pyHelp').innerHTML = `<h2>Wenn es zu viel wird</h2><p class="mute" style="margin-top:6px">Die App kann eine Therapie unterstützen, aber nicht ersetzen. Mit diesen Übungen (KVT mit Exposition) arbeiten auch Therapeut:innen. Die Zusammenfassung unter „Muster“ kannst du in ein Gespräch mitnehmen.</p>
-   ${FIT.PSY.help.map(([t, n]) => `<a class="btn ghost" href="tel:${n.replace(/\s/g, '')}" style="margin-top:8px;display:flex;justify-content:space-between"><span>${esc(t)}</span><b>${esc(n)}</b></a>`).join('')}
-   <p class="tiny" style="margin-top:10px">Bei akuter Gefahr: 112.</p>`;
   renderSchlaf();
   renderSouv();
   renderChal();

@@ -1,0 +1,203 @@
+# Klassiker-Gerichte (Dezember 2026). Jedes Gericht besteht aus Bestandteilen mit Menge,
+# kcal und Eiweiß werden aus den Werten je 100 g/ml (bzw. je Stück) berechnet. Richtwerte.
+import json, sys
+
+# Zutat: (kcal, Eiweiß) je 100 g/ml, oder mit 'Stück' je Stück
+Z = {
+ 'Nudeln roh': (355, 12.5), 'Vollkornnudeln roh': (350, 13.5), 'Reis roh': (350, 7), 'Basmatireis roh': (350, 8), 'Jasminreis roh': (350, 7), 'Sushi-Reis roh': (355, 6.5),
+ 'Reisnudeln roh': (360, 6), 'Udon frisch': (130, 4), 'Ramen-Nudeln': (280, 9), 'Soba roh': (340, 14), 'Kartoffeln': (72, 2), 'Pommes': (290, 3.4), 'Ofen-Pommes': (160, 2.5),
+ 'Spätzle': (210, 7.5), 'Knödel': (120, 2.2), 'Semmelknödel': (190, 6.5), 'Kartoffelpüree': (90, 2), 'Bratkartoffeln': (140, 2.5), 'Kartoffelsalat': (140, 2),
+ 'Brot': (240, 8), 'Brötchen': (260, 8.5), 'Breze': (270, 8), 'Toast': (260, 8), 'Tortilla': (300, 8.5), 'Pizzateig': (260, 7.5), 'Blätterteig': (390, 5.5),
+ 'Couscous gekocht': (112, 3.8), 'Bulgur gekocht': (83, 3.1), 'Gnocchi': (150, 3.5), 'Lasagneplatten gekocht': (150, 5), 'Haferflocken': (370, 13.5), 'Pfannkuchenteig': (170, 6.5),
+ 'Hähnchenbrust': (110, 23), 'Hähnchenschenkel': (120, 19.5), 'Putenbrust': (105, 23), 'Rinderhack': (210, 19), 'Rindfleisch': (130, 22), 'Rindergulasch': (120, 21),
+ 'Schweineschnitzel': (108, 22), 'Schweinebraten': (200, 26), 'Schweinefilet': (110, 22), 'Speck': (330, 15), 'Hackfleisch gemischt': (240, 19), 'Leberkäse': (300, 12),
+ 'Bratwurst': (300, 13), 'Weißwurst': (290, 11), 'Kassler': (140, 21), 'Gyros': (210, 18), 'Lamm': (200, 19), 'Ente': (220, 19),
+ 'Lachs': (200, 20), 'Lachs roh': (200, 20), 'Thunfisch roh': (110, 24), 'Kabeljau': (80, 18), 'Seelachs': (80, 18), 'Garnelen': (85, 19), 'Thunfisch Dose': (105, 25),
+ 'Tofu': (145, 15), 'Seidentofu': (55, 5), 'Tempeh': (190, 19), 'Ei': (137, 11.9), 'Eier': (137, 11.9), 'Kichererbsen gekocht': (120, 7), 'Linsen roh': (340, 24),
+ 'Kidneybohnen': (95, 7), 'Falafel': (250, 8), 'Edamame': (125, 12),
+ 'Tomatensauce': (40, 1.4), 'Passierte Tomaten': (32, 1.4), 'Sahne': (290, 2.4), 'Kochsahne 15 %': (160, 3), 'Kokosmilch': (180, 1.6), 'Brühe': (5, 0.3),
+ 'Parmesan': (390, 33), 'Mozzarella': (240, 18), 'Emmentaler': (380, 28), 'Bergkäse': (400, 28), 'Feta': (260, 17), 'Gouda': (350, 24), 'Reibekäse': (330, 23),
+ 'Butter': (740, 0.7), 'Öl': (820, 0), 'Olivenöl': (820, 0), 'Mayonnaise': (700, 1), 'Saure Sahne': (115, 3), 'Crème fraîche': (290, 2.4), 'Pesto': (450, 4),
+ 'Skyr': (63, 11), 'Magerquark': (67, 12), 'Joghurt': (64, 3.8), 'Griech. Joghurt': (120, 4), 'Milch': (47, 3.4), 'Tzatziki': (110, 4), 'Hummus': (300, 7),
+ 'Gemüse': (30, 1.5), 'Salat': (15, 1.2), 'Brokkoli': (35, 2.8), 'Paprika': (31, 1), 'Zucchini': (17, 1.2), 'Zwiebel': (40, 1.1), 'Champignons': (22, 3.1),
+ 'Spinat': (23, 2.9), 'Sauerkraut': (20, 1.5), 'Rotkohl': (64, 1.2), 'Bohnen grün': (31, 1.8), 'Erbsen': (77, 5.4), 'Möhren': (35, 0.8), 'Mais': (80, 2.9),
+ 'Tomaten': (18, 0.9), 'Gurke': (14, 0.6), 'Avocado': (160, 2), 'Sojasprossen': (30, 3), 'Pak Choi': (13, 1.5), 'Kürbis': (45, 1), 'Süßkartoffel': (86, 1.6),
+ 'Sojasauce': (55, 8), 'Erdnüsse': (590, 25), 'Erdnusssauce': (300, 9), 'Currypaste': (120, 2.5), 'Miso': (200, 12), 'Nori': (300, 40), 'Teriyaki-Sauce': (90, 4),
+ 'Bratensoße': (50, 1), 'Rahmsoße': (150, 2), 'Currysauce': (150, 1), 'Ketchup': (110, 1), 'Senf': (90, 6), 'Gravy/Jus': (40, 1),
+ 'Obst': (55, 0.7), 'Beeren': (45, 1), 'Banane': (93, 1.1), 'Apfelmus': (80, 0.3), 'Zucker': (400, 0), 'Honig': (310, 0.4), 'Ahornsirup': (260, 0),
+ 'Schokolade': (540, 7), 'Mehl': (345, 10), 'Puderzucker': (400, 0), 'Vanillesoße': (110, 3), 'Sahne geschlagen': (290, 2.4), 'Eis': (200, 3.5),
+ 'Müsli': (360, 10), 'Granola': (450, 9), 'Nussmus': (600, 24), 'Leinsamen': (520, 22), 'Whey': (380, 75), 'Marmelade': (250, 0.4), 'Nutella': (540, 6),
+ 'Croissant': (410, 8), 'Eiklar': (48, 11), 'Lachs geräuchert': (180, 21), 'Frischkäse': (250, 5.5), 'Kochschinken': (110, 20), 'Salami': (380, 22),
+ 'Panade (Mehl, Ei, Brösel)': (300, 9), 'Frittierfett (aufgenommen)': (820, 0), 'Teig (Burger-Bun)': (270, 9), 'Rinder-Patty': (250, 18), 'Cheddar': (400, 25), 'Burgersauce': (350, 1),
+ 'Döner-Fleisch': (210, 19), 'Fladenbrot': (270, 9), 'Weißkraut': (25, 1.3), 'Knoblauchsauce': (400, 1), 'Wrap': (300, 8.5),
+}
+
+# Gerichte: (id, Name, Kategorie, [ (Zutat, Menge, Einheit) ], Genuss?)
+D = [
+ # Frühstück
+ ('g_pfannk', 'Pfannkuchen mit Apfelmus', 'fr', [('Pfannkuchenteig', 250, 'g'), ('Öl', 5, 'ml'), ('Apfelmus', 100, 'g')], 1),
+ ('g_frenchtoast', 'French Toast mit Beeren', 'fr', [('Toast', 75, 'g'), ('Eier', 120, 'g'), ('Milch', 50, 'ml'), ('Butter', 10, 'g'), ('Beeren', 100, 'g'), ('Ahornsirup', 10, 'ml')], 0),
+ ('g_porrPB', 'Porridge mit Banane und Erdnussmus', 'fr', [('Haferflocken', 60, 'g'), ('Milch', 250, 'ml'), ('Banane', 100, 'g'), ('Nussmus', 15, 'g')], 0),
+ ('g_porrProt', 'Protein-Porridge mit Whey und Beeren', 'fr', [('Haferflocken', 60, 'g'), ('Milch', 200, 'ml'), ('Whey', 30, 'g'), ('Beeren', 100, 'g')], 0),
+ ('g_omelett', 'Omelett mit Gemüse und Käse', 'fr', [('Eier', 180, 'g'), ('Gemüse', 100, 'g'), ('Reibekäse', 30, 'g'), ('Öl', 5, 'ml'), ('Brot', 50, 'g')], 0),
+ ('g_shakshuka', 'Shakshuka mit Brot', 'fr', [('Eier', 120, 'g'), ('Passierte Tomaten', 200, 'g'), ('Paprika', 100, 'g'), ('Zwiebel', 50, 'g'), ('Feta', 30, 'g'), ('Brot', 80, 'g'), ('Olivenöl', 5, 'ml')], 0),
+ ('g_lachsbagel', 'Bagel mit Frischkäse und Räucherlachs', 'fr', [('Brötchen', 90, 'g'), ('Frischkäse', 30, 'g'), ('Lachs geräuchert', 50, 'g'), ('Gurke', 30, 'g')], 0),
+ ('g_avotoast', 'Avocado-Toast mit Ei', 'fr', [('Brot', 100, 'g'), ('Avocado', 70, 'g'), ('Eier', 60, 'g'), ('Tomaten', 50, 'g')], 0),
+ ('g_skyrgran', 'Skyr mit Granola und Beeren', 'fr', [('Skyr', 250, 'g'), ('Granola', 40, 'g'), ('Beeren', 100, 'g')], 0),
+ ('g_croissMarm', 'Croissant mit Marmelade', 'fr', [('Croissant', 60, 'g'), ('Butter', 10, 'g'), ('Marmelade', 20, 'g')], 1),
+ ('g_wfrueh', 'Weißwurstfrühstück (2 Würste, Breze, Senf)', 'fr', [('Weißwurst', 160, 'g'), ('Breze', 80, 'g'), ('Senf', 20, 'g')], 0),
+ ('g_brotzeit', 'Brotzeit: Brot, Käse, Schinken, Gurke', 'fr', [('Brot', 100, 'g'), ('Gouda', 40, 'g'), ('Kochschinken', 40, 'g'), ('Butter', 10, 'g'), ('Gurke', 80, 'g')], 0),
+ ('g_quarkbrot', 'Quarkbrot mit Radieschen und Schnittlauch', 'fr', [('Brot', 100, 'g'), ('Magerquark', 125, 'g'), ('Gemüse', 60, 'g')], 0),
+ ('g_tamago', 'Japanisches Frühstück: Reis, Miso-Suppe, Ei, Lachs', 'fr', [('Reis roh', 50, 'g'), ('Miso', 15, 'g'), ('Eier', 60, 'g'), ('Lachs', 60, 'g'), ('Nori', 3, 'g')], 0),
+ # Mittag & Brot
+ ('g_kaesebrot', 'Käsebrot mit Gurke (2 Scheiben)', 'mi', [('Brot', 100, 'g'), ('Gouda', 40, 'g'), ('Butter', 10, 'g'), ('Gurke', 60, 'g')], 0),
+ ('g_thunsand', 'Thunfisch-Sandwich', 'mi', [('Toast', 75, 'g'), ('Thunfisch Dose', 80, 'g'), ('Mayonnaise', 10, 'g'), ('Salat', 30, 'g'), ('Tomaten', 40, 'g')], 0),
+ ('g_clubsand', 'Club-Sandwich mit Hähnchen', 'mi', [('Toast', 100, 'g'), ('Hähnchenbrust', 100, 'g'), ('Speck', 20, 'g'), ('Mayonnaise', 15, 'g'), ('Salat', 30, 'g'), ('Tomaten', 50, 'g')], 0),
+ ('g_caesar', 'Caesar Salad mit Hähnchen', 'mi', [('Salat', 150, 'g'), ('Hähnchenbrust', 120, 'g'), ('Parmesan', 15, 'g'), ('Brot', 30, 'g'), ('Mayonnaise', 20, 'g')], 0),
+ ('g_griech', 'Griechischer Salat mit Feta und Brot', 'mi', [('Tomaten', 150, 'g'), ('Gurke', 100, 'g'), ('Paprika', 60, 'g'), ('Feta', 75, 'g'), ('Olivenöl', 10, 'ml'), ('Brot', 50, 'g')], 0),
+ ('g_capr', 'Caprese mit Ciabatta', 'mi', [('Mozzarella', 125, 'g'), ('Tomaten', 150, 'g'), ('Olivenöl', 10, 'ml'), ('Brot', 60, 'g')], 0),
+ ('g_linsuppe', 'Linsensuppe mit Würstchen', 'mi', [('Linsen roh', 70, 'g'), ('Gemüse', 150, 'g'), ('Bratwurst', 80, 'g'), ('Brühe', 300, 'ml')], 0),
+ ('g_erbsuppe', 'Erbseneintopf', 'mi', [('Erbsen', 200, 'g'), ('Kartoffeln', 150, 'g'), ('Möhren', 80, 'g'), ('Speck', 20, 'g'), ('Brühe', 300, 'ml')], 0),
+ ('g_kartsuppe', 'Kartoffelsuppe mit Brot', 'mi', [('Kartoffeln', 250, 'g'), ('Möhren', 80, 'g'), ('Sahne', 30, 'ml'), ('Brühe', 300, 'ml'), ('Brot', 50, 'g')], 0),
+ ('g_tomsuppe', 'Tomatensuppe mit Mozzarella', 'mi', [('Passierte Tomaten', 300, 'g'), ('Mozzarella', 60, 'g'), ('Olivenöl', 5, 'ml'), ('Brot', 50, 'g')], 0),
+ ('g_gulsuppe', 'Gulaschsuppe mit Brot', 'mi', [('Rindergulasch', 120, 'g'), ('Kartoffeln', 100, 'g'), ('Paprika', 80, 'g'), ('Brühe', 300, 'ml'), ('Brot', 50, 'g')], 0),
+ ('g_misoS', 'Miso-Suppe mit Tofu', 'mi', [('Miso', 20, 'g'), ('Tofu', 80, 'g'), ('Brühe', 300, 'ml'), ('Gemüse', 30, 'g')], 0),
+ ('g_onigiri2', 'Onigiri mit Lachs (2 Stück)', 'mi', [('Reis roh', 70, 'g'), ('Lachs', 40, 'g'), ('Nori', 3, 'g')], 0),
+ ('g_wrapH', 'Hähnchen-Wrap mit Salat', 'mi', [('Wrap', 60, 'g'), ('Hähnchenbrust', 100, 'g'), ('Salat', 40, 'g'), ('Joghurt', 30, 'g'), ('Tomaten', 40, 'g')], 0),
+ ('g_couscous', 'Couscous-Salat mit Kichererbsen und Feta', 'mi', [('Couscous gekocht', 150, 'g'), ('Kichererbsen gekocht', 100, 'g'), ('Feta', 40, 'g'), ('Gemüse', 100, 'g'), ('Olivenöl', 10, 'ml')], 0),
+ ('g_nudsal', 'Nudelsalat mit Pesto und Tomaten', 'mi', [('Nudeln roh', 80, 'g'), ('Pesto', 20, 'g'), ('Tomaten', 100, 'g'), ('Mozzarella', 60, 'g')], 0),
+ ('g_kartsal', 'Kartoffelsalat mit Frikadelle', 'mi', [('Kartoffelsalat', 200, 'g'), ('Hackfleisch gemischt', 100, 'g'), ('Senf', 10, 'g')], 0),
+ ('g_leberkbr', 'Leberkäse mit Kartoffelsalat', 'mi', [('Leberkäse', 150, 'g'), ('Kartoffelsalat', 200, 'g'), ('Senf', 15, 'g')], 0),
+ # Abendessen: deutsche Klassiker
+ ('g_schnitzelP', 'Wiener Schnitzel mit Pommes', 'ab', [('Schweineschnitzel', 150, 'g'), ('Panade (Mehl, Ei, Brösel)', 40, 'g'), ('Frittierfett (aufgenommen)', 15, 'g'), ('Pommes', 150, 'g'), ('Salat', 60, 'g')], 0),
+ ('g_jaeger', 'Jägerschnitzel mit Spätzle', 'ab', [('Schweineschnitzel', 150, 'g'), ('Panade (Mehl, Ei, Brösel)', 40, 'g'), ('Öl', 10, 'ml'), ('Champignons', 100, 'g'), ('Rahmsoße', 100, 'ml'), ('Spätzle', 200, 'g')], 0),
+ ('g_rouladen', 'Rinderrouladen mit Rotkohl und Knödeln', 'ab', [('Rindfleisch', 180, 'g'), ('Speck', 20, 'g'), ('Gravy/Jus', 100, 'ml'), ('Rotkohl', 150, 'g'), ('Knödel', 180, 'g')], 0),
+ ('g_gulasch', 'Rindergulasch mit Nudeln', 'ab', [('Rindergulasch', 180, 'g'), ('Zwiebel', 80, 'g'), ('Paprika', 80, 'g'), ('Nudeln roh', 80, 'g')], 0),
+ ('g_sauerbr', 'Sauerbraten mit Kartoffelklößen', 'ab', [('Rindfleisch', 180, 'g'), ('Gravy/Jus', 120, 'ml'), ('Knödel', 200, 'g'), ('Rotkohl', 150, 'g')], 0),
+ ('g_braten', 'Schweinebraten mit Kruste und Knödel', 'ab', [('Schweinebraten', 200, 'g'), ('Bratensoße', 100, 'ml'), ('Knödel', 180, 'g'), ('Sauerkraut', 150, 'g')], 0),
+ ('g_haehnchen', 'Halbes Brathähnchen mit Pommes', 'ab', [('Hähnchenschenkel', 280, 'g'), ('Pommes', 150, 'g')], 0),
+ ('g_frikad', 'Frikadellen mit Kartoffelpüree und Erbsen', 'ab', [('Hackfleisch gemischt', 150, 'g'), ('Kartoffelpüree', 250, 'g'), ('Erbsen', 100, 'g'), ('Bratensoße', 80, 'ml')], 0),
+ ('g_bratwkr', 'Bratwurst mit Sauerkraut und Püree', 'ab', [('Bratwurst', 150, 'g'), ('Sauerkraut', 150, 'g'), ('Kartoffelpüree', 250, 'g')], 0),
+ ('g_kassler', 'Kassler mit Sauerkraut und Kartoffeln', 'ab', [('Kassler', 180, 'g'), ('Sauerkraut', 200, 'g'), ('Kartoffeln', 250, 'g')], 0),
+ ('g_maultasche', 'Maultaschen geschmälzt mit Kartoffelsalat', 'ab', [('Hackfleisch gemischt', 60, 'g'), ('Nudeln roh', 60, 'g'), ('Butter', 10, 'g'), ('Zwiebel', 30, 'g'), ('Kartoffelsalat', 200, 'g')], 0),
+ ('g_kohlrou', 'Kohlrouladen mit Kartoffeln', 'ab', [('Hackfleisch gemischt', 150, 'g'), ('Weißkraut', 200, 'g'), ('Bratensoße', 100, 'ml'), ('Kartoffeln', 200, 'g')], 0),
+ ('g_fischpfl', 'Fischfilet mit Salzkartoffeln und Senfsoße', 'ab', [('Seelachs', 180, 'g'), ('Kartoffeln', 250, 'g'), ('Rahmsoße', 80, 'ml'), ('Gemüse', 150, 'g')], 0),
+ ('g_lachsofen', 'Lachs aus dem Ofen mit Kartoffeln und Brokkoli', 'ab', [('Lachs', 150, 'g'), ('Kartoffeln', 250, 'g'), ('Brokkoli', 200, 'g'), ('Olivenöl', 5, 'ml')], 0),
+ ('g_haehngem', 'Hähnchenbrust mit Reis und Gemüse', 'ab', [('Hähnchenbrust', 180, 'g'), ('Reis roh', 70, 'g'), ('Gemüse', 200, 'g'), ('Öl', 5, 'ml')], 0),
+ ('g_putengesch', 'Putengeschnetzeltes mit Reis', 'ab', [('Putenbrust', 160, 'g'), ('Champignons', 100, 'g'), ('Kochsahne 15 %', 100, 'ml'), ('Reis roh', 70, 'g')], 0),
+ ('g_steak', 'Rumpsteak mit Ofenkartoffel und Salat', 'ab', [('Rindfleisch', 200, 'g'), ('Kartoffeln', 250, 'g'), ('Saure Sahne', 50, 'g'), ('Salat', 100, 'g'), ('Öl', 5, 'ml')], 0),
+ ('g_chili', 'Chili con Carne mit Reis', 'ab', [('Rinderhack', 130, 'g'), ('Kidneybohnen', 120, 'g'), ('Mais', 50, 'g'), ('Passierte Tomaten', 200, 'g'), ('Reis roh', 60, 'g')], 0),
+ ('g_chiliSin', 'Chili sin Carne mit Reis', 'ab', [('Kidneybohnen', 200, 'g'), ('Linsen roh', 40, 'g'), ('Mais', 50, 'g'), ('Passierte Tomaten', 200, 'g'), ('Reis roh', 60, 'g')], 0),
+ ('g_gefPap', 'Gefüllte Paprika mit Reis', 'ab', [('Paprika', 300, 'g'), ('Hackfleisch gemischt', 120, 'g'), ('Reis roh', 40, 'g'), ('Tomatensauce', 150, 'g')], 0),
+ ('g_kaesespz', 'Kässpätzle mit Röstzwiebeln (kleine Portion)', 'ab', [('Spätzle', 250, 'g'), ('Bergkäse', 60, 'g'), ('Zwiebel', 50, 'g'), ('Butter', 10, 'g'), ('Salat', 60, 'g')], 0),
+ ('g_flammk', 'Flammkuchen Elsässer Art', 'ab', [('Pizzateig', 150, 'g'), ('Crème fraîche', 60, 'g'), ('Speck', 40, 'g'), ('Zwiebel', 50, 'g')], 0),
+ ('g_ofenkart', 'Ofenkartoffel mit Kräuterquark', 'ab', [('Kartoffeln', 350, 'g'), ('Magerquark', 150, 'g'), ('Öl', 5, 'ml'), ('Salat', 80, 'g')], 0),
+ ('g_gemcurry', 'Gemüse-Kichererbsen-Curry mit Reis', 'ab', [('Kichererbsen gekocht', 150, 'g'), ('Gemüse', 200, 'g'), ('Kokosmilch', 100, 'ml'), ('Currypaste', 15, 'g'), ('Reis roh', 60, 'g')], 0),
+ ('g_shepherd', 'Hackfleisch-Auflauf mit Kartoffelpüree', 'ab', [('Rinderhack', 130, 'g'), ('Gemüse', 150, 'g'), ('Kartoffelpüree', 250, 'g'), ('Reibekäse', 20, 'g')], 0),
+ ('g_kartgrat', 'Kartoffelgratin mit Schinken', 'ab', [('Kartoffeln', 300, 'g'), ('Sahne', 60, 'ml'), ('Milch', 100, 'ml'), ('Kochschinken', 50, 'g'), ('Reibekäse', 30, 'g')], 0),
+ # Italienisch
+ ('g_bolo', 'Spaghetti Bolognese (selbst gekocht)', 'ab', [('Nudeln roh', 100, 'g'), ('Rinderhack', 120, 'g'), ('Passierte Tomaten', 200, 'g'), ('Parmesan', 15, 'g'), ('Olivenöl', 5, 'ml')], 0),
+ ('g_carbo', 'Spaghetti Carbonara (selbst gekocht)', 'ab', [('Nudeln roh', 100, 'g'), ('Eier', 60, 'g'), ('Speck', 50, 'g'), ('Parmesan', 25, 'g')], 0),
+ ('g_aglio', 'Spaghetti Aglio e Olio mit Garnelen', 'ab', [('Nudeln roh', 100, 'g'), ('Garnelen', 120, 'g'), ('Olivenöl', 15, 'ml'), ('Parmesan', 10, 'g')], 0),
+ ('g_penneArr', 'Penne Arrabbiata', 'ab', [('Nudeln roh', 100, 'g'), ('Tomatensauce', 200, 'g'), ('Olivenöl', 10, 'ml'), ('Parmesan', 10, 'g')], 0),
+ ('g_lasagneS', 'Lasagne Bolognese (selbst gemacht)', 'ab', [('Lasagneplatten gekocht', 120, 'g'), ('Rinderhack', 120, 'g'), ('Passierte Tomaten', 150, 'g'), ('Milch', 150, 'ml'), ('Mehl', 10, 'g'), ('Butter', 10, 'g'), ('Reibekäse', 40, 'g')], 0),
+ ('g_gnocchi', 'Gnocchi mit Tomatensauce und Mozzarella', 'ab', [('Gnocchi', 300, 'g'), ('Tomatensauce', 150, 'g'), ('Mozzarella', 60, 'g')], 0),
+ ('g_risottoP', 'Pilzrisotto', 'ab', [('Reis roh', 80, 'g'), ('Champignons', 150, 'g'), ('Brühe', 300, 'ml'), ('Parmesan', 20, 'g'), ('Butter', 10, 'g')], 0),
+ ('g_pizzaVeg', 'Pizza Verdure (Restaurant)', 'ab', [('Pizzateig', 250, 'g'), ('Tomatensauce', 80, 'g'), ('Mozzarella', 100, 'g'), ('Gemüse', 150, 'g'), ('Olivenöl', 5, 'ml')], 0),
+ ('g_pizzaTon', 'Pizza Tonno (Restaurant)', 'ab', [('Pizzateig', 250, 'g'), ('Tomatensauce', 80, 'g'), ('Mozzarella', 100, 'g'), ('Thunfisch Dose', 80, 'g'), ('Zwiebel', 30, 'g')], 0),
+ ('g_pizzaProt', 'Protein-Pizza selbst gemacht (Quarkteig)', 'ab', [('Magerquark', 150, 'g'), ('Mehl', 80, 'g'), ('Eier', 60, 'g'), ('Tomatensauce', 80, 'g'), ('Mozzarella', 60, 'g'), ('Gemüse', 100, 'g')], 0),
+ ('g_tortellini', 'Tortellini in Sahnesoße mit Schinken', 'ab', [('Nudeln roh', 100, 'g'), ('Kochsahne 15 %', 100, 'ml'), ('Kochschinken', 50, 'g'), ('Parmesan', 10, 'g')], 0),
+ # Asiatisch: Japan
+ ('g_teriyakiL', 'Teriyaki-Lachs mit Reis und Brokkoli', 'ab', [('Lachs', 150, 'g'), ('Teriyaki-Sauce', 30, 'ml'), ('Reis roh', 70, 'g'), ('Brokkoli', 150, 'g')], 0),
+ ('g_teriyakiH', 'Teriyaki-Hähnchen mit Reis', 'ab', [('Hähnchenschenkel', 180, 'g'), ('Teriyaki-Sauce', 30, 'ml'), ('Reis roh', 70, 'g'), ('Gemüse', 100, 'g')], 0),
+ ('g_katsucurry', 'Chicken Katsu Curry', 'ab', [('Hähnchenbrust', 150, 'g'), ('Panade (Mehl, Ei, Brösel)', 40, 'g'), ('Frittierfett (aufgenommen)', 12, 'g'), ('Currysauce', 150, 'ml'), ('Reis roh', 70, 'g')], 0),
+ ('g_oyako', 'Oyakodon (Hähnchen-Ei-Reisschale)', 'ab', [('Hähnchenschenkel', 130, 'g'), ('Eier', 120, 'g'), ('Zwiebel', 60, 'g'), ('Sojasauce', 20, 'ml'), ('Reis roh', 80, 'g')], 0),
+ ('g_gyudon', 'Gyudon (Rindfleisch-Reisschale)', 'ab', [('Rindfleisch', 130, 'g'), ('Zwiebel', 80, 'g'), ('Sojasauce', 20, 'ml'), ('Reis roh', 80, 'g')], 0),
+ ('g_ramenS', 'Shoyu-Ramen mit Ei und Schweinefleisch', 'ff', [('Ramen-Nudeln', 150, 'g'), ('Brühe', 450, 'ml'), ('Schweinebraten', 70, 'g'), ('Eier', 60, 'g'), ('Gemüse', 50, 'g'), ('Sojasauce', 15, 'ml')], 0),
+ ('g_ramenM', 'Miso-Ramen mit Tofu', 'ff', [('Ramen-Nudeln', 150, 'g'), ('Miso', 30, 'g'), ('Brühe', 450, 'ml'), ('Tofu', 100, 'g'), ('Sojasprossen', 50, 'g'), ('Mais', 30, 'g')], 0),
+ ('g_udon', 'Udon-Nudelsuppe mit Tempura-Garnelen', 'ff', [('Udon frisch', 250, 'g'), ('Brühe', 400, 'ml'), ('Garnelen', 60, 'g'), ('Panade (Mehl, Ei, Brösel)', 20, 'g'), ('Frittierfett (aufgenommen)', 8, 'g')], 0),
+ ('g_yakiudon', 'Yaki Udon mit Gemüse und Hähnchen', 'ab', [('Udon frisch', 250, 'g'), ('Hähnchenbrust', 100, 'g'), ('Gemüse', 150, 'g'), ('Sojasauce', 20, 'ml'), ('Öl', 10, 'ml')], 0),
+ ('g_soba', 'Kalte Soba mit Edamame und Tofu', 'mi', [('Soba roh', 80, 'g'), ('Edamame', 80, 'g'), ('Tofu', 80, 'g'), ('Sojasauce', 20, 'ml')], 0),
+ ('g_sushiM', 'Sushi-Mix 12 Stück (Nigiri und Maki)', 'ff', [('Sushi-Reis roh', 110, 'g'), ('Lachs roh', 60, 'g'), ('Thunfisch roh', 40, 'g'), ('Gurke', 20, 'g'), ('Nori', 4, 'g'), ('Sojasauce', 15, 'ml')], 0),
+ ('g_sashimi', 'Sashimi-Teller mit Reis', 'ff', [('Lachs roh', 80, 'g'), ('Thunfisch roh', 80, 'g'), ('Reis roh', 60, 'g'), ('Sojasauce', 15, 'ml')], 0),
+ ('g_chirashi', 'Chirashi-Bowl', 'ff', [('Sushi-Reis roh', 80, 'g'), ('Lachs roh', 60, 'g'), ('Thunfisch roh', 50, 'g'), ('Edamame', 40, 'g'), ('Avocado', 40, 'g')], 0),
+ ('g_gyozaT', 'Gyoza mit Reis (8 Stück)', 'ff', [('Hackfleisch gemischt', 80, 'g'), ('Weißkraut', 40, 'g'), ('Mehl', 50, 'g'), ('Öl', 8, 'ml'), ('Reis roh', 50, 'g')], 0),
+ ('g_okono', 'Okonomiyaki', 'ab', [('Weißkraut', 150, 'g'), ('Mehl', 60, 'g'), ('Eier', 60, 'g'), ('Speck', 30, 'g'), ('Mayonnaise', 15, 'g')], 0),
+ ('g_tofusteak', 'Tofu-Steak mit Reis und Pak Choi', 'ab', [('Tofu', 200, 'g'), ('Teriyaki-Sauce', 20, 'ml'), ('Reis roh', 70, 'g'), ('Pak Choi', 150, 'g'), ('Öl', 5, 'ml')], 0),
+ # Asiatisch: Thai
+ ('g_greencurry', 'Grünes Thai-Curry mit Hähnchen und Reis', 'ab', [('Hähnchenbrust', 150, 'g'), ('Kokosmilch', 150, 'ml'), ('Currypaste', 20, 'g'), ('Gemüse', 150, 'g'), ('Jasminreis roh', 70, 'g')], 0),
+ ('g_redcurry', 'Rotes Thai-Curry mit Garnelen', 'ab', [('Garnelen', 150, 'g'), ('Kokosmilch', 150, 'ml'), ('Currypaste', 20, 'g'), ('Gemüse', 150, 'g'), ('Jasminreis roh', 70, 'g')], 0),
+ ('g_massaman', 'Massaman-Curry mit Rind und Kartoffeln', 'ab', [('Rindfleisch', 150, 'g'), ('Kokosmilch', 150, 'ml'), ('Currypaste', 20, 'g'), ('Kartoffeln', 150, 'g'), ('Erdnüsse', 15, 'g'), ('Jasminreis roh', 50, 'g')], 0),
+ ('g_panang', 'Panang-Curry mit Tofu', 'ab', [('Tofu', 180, 'g'), ('Kokosmilch', 150, 'ml'), ('Currypaste', 20, 'g'), ('Gemüse', 150, 'g'), ('Jasminreis roh', 70, 'g')], 0),
+ ('g_padthaiH', 'Pad Thai mit Hähnchen (selbst gekocht)', 'ab', [('Reisnudeln roh', 80, 'g'), ('Hähnchenbrust', 120, 'g'), ('Eier', 60, 'g'), ('Sojasprossen', 80, 'g'), ('Erdnüsse', 15, 'g'), ('Öl', 10, 'ml')], 0),
+ ('g_padkrapao', 'Pad Kra Pao (Thai-Basilikum-Hähnchen) mit Reis und Spiegelei', 'ab', [('Hähnchenbrust', 150, 'g'), ('Gemüse', 80, 'g'), ('Sojasauce', 20, 'ml'), ('Öl', 10, 'ml'), ('Eier', 60, 'g'), ('Jasminreis roh', 70, 'g')], 0),
+ ('g_tomyum', 'Tom Yum Suppe mit Garnelen', 'mi', [('Garnelen', 120, 'g'), ('Champignons', 80, 'g'), ('Brühe', 400, 'ml'), ('Currypaste', 10, 'g')], 0),
+ ('g_tomkha', 'Tom Kha Gai (Kokos-Hühnersuppe)', 'mi', [('Hähnchenbrust', 120, 'g'), ('Kokosmilch', 150, 'ml'), ('Champignons', 80, 'g'), ('Brühe', 250, 'ml')], 0),
+ ('g_khaopad', 'Khao Pad (Thai-Bratreis) mit Ei', 'ab', [('Jasminreis roh', 80, 'g'), ('Eier', 120, 'g'), ('Gemüse', 100, 'g'), ('Sojasauce', 15, 'ml'), ('Öl', 10, 'ml')], 0),
+ ('g_larb', 'Larb (Thai-Hacksalat) mit Klebreis', 'ab', [('Putenbrust', 150, 'g'), ('Gemüse', 100, 'g'), ('Reis roh', 60, 'g')], 0),
+ ('g_satay', 'Hähnchen-Satay mit Erdnusssauce und Reis', 'ab', [('Hähnchenbrust', 150, 'g'), ('Erdnusssauce', 40, 'g'), ('Jasminreis roh', 70, 'g'), ('Gurke', 60, 'g')], 0),
+ ('g_sommerroll', 'Sommerrollen mit Garnelen (3 Stück)', 'mi', [('Reisnudeln roh', 30, 'g'), ('Garnelen', 90, 'g'), ('Salat', 50, 'g'), ('Erdnusssauce', 20, 'g')], 0),
+ # Weitere internationale Klassiker
+ ('g_burritoS', 'Burrito mit Hähnchen, Reis und Bohnen', 'ab', [('Tortilla', 90, 'g'), ('Hähnchenbrust', 120, 'g'), ('Reis roh', 40, 'g'), ('Kidneybohnen', 80, 'g'), ('Reibekäse', 25, 'g'), ('Saure Sahne', 30, 'g')], 0),
+ ('g_fajitas', 'Fajitas mit Rind und Paprika (2 Stück)', 'ab', [('Tortilla', 120, 'g'), ('Rindfleisch', 150, 'g'), ('Paprika', 150, 'g'), ('Zwiebel', 50, 'g'), ('Saure Sahne', 30, 'g'), ('Öl', 5, 'ml')], 0),
+ ('g_quesad', 'Quesadilla mit Käse und Bohnen', 'mi', [('Tortilla', 120, 'g'), ('Reibekäse', 60, 'g'), ('Kidneybohnen', 80, 'g'), ('Mais', 30, 'g')], 0),
+ ('g_buddha', 'Buddha-Bowl mit Falafel und Hummus', 'ab', [('Falafel', 100, 'g'), ('Hummus', 50, 'g'), ('Bulgur gekocht', 150, 'g'), ('Gemüse', 150, 'g'), ('Joghurt', 50, 'g')], 0),
+ ('g_dalS', 'Linsen-Dal mit Reis (selbst gekocht)', 'ab', [('Linsen roh', 80, 'g'), ('Kokosmilch', 80, 'ml'), ('Passierte Tomaten', 100, 'g'), ('Reis roh', 60, 'g')], 0),
+ ('g_butterch', 'Butter Chicken mit Reis', 'ff', [('Hähnchenbrust', 150, 'g'), ('Sahne', 50, 'ml'), ('Passierte Tomaten', 100, 'g'), ('Butter', 10, 'g'), ('Basmatireis roh', 70, 'g')], 0),
+ ('g_moussaka', 'Moussaka', 'ab', [('Rinderhack', 120, 'g'), ('Gemüse', 200, 'g'), ('Kartoffeln', 100, 'g'), ('Milch', 100, 'ml'), ('Reibekäse', 30, 'g'), ('Olivenöl', 10, 'ml')], 0),
+ ('g_souvlaki', 'Souvlaki-Teller mit Reis und Tzatziki', 'ff', [('Schweinefilet', 180, 'g'), ('Reis roh', 60, 'g'), ('Tzatziki', 80, 'g'), ('Salat', 80, 'g')], 0),
+ ('g_paella', 'Paella mit Meeresfrüchten', 'ab', [('Reis roh', 80, 'g'), ('Garnelen', 100, 'g'), ('Hähnchenschenkel', 60, 'g'), ('Erbsen', 50, 'g'), ('Olivenöl', 10, 'ml')], 0),
+ ('g_shawarma', 'Shawarma-Teller mit Reis', 'ff', [('Döner-Fleisch', 150, 'g'), ('Reis roh', 60, 'g'), ('Salat', 80, 'g'), ('Knoblauchsauce', 30, 'g')], 0),
+ # Auswärts & Fast Food
+ ('g_cheeseb', 'Cheeseburger (Burgerladen)', 'ff', [('Teig (Burger-Bun)', 80, 'g'), ('Rinder-Patty', 150, 'g'), ('Cheddar', 25, 'g'), ('Burgersauce', 20, 'g'), ('Salat', 30, 'g')], 0),
+ ('g_chickenb', 'Chicken-Burger mit Pommes', 'ff', [('Teig (Burger-Bun)', 80, 'g'), ('Hähnchenbrust', 120, 'g'), ('Panade (Mehl, Ei, Brösel)', 30, 'g'), ('Mayonnaise', 15, 'g'), ('Pommes', 120, 'g')], 0),
+ ('g_veggieb', 'Veggie-Burger mit Süßkartoffel-Pommes', 'ff', [('Teig (Burger-Bun)', 80, 'g'), ('Falafel', 120, 'g'), ('Burgersauce', 20, 'g'), ('Süßkartoffel', 150, 'g'), ('Öl', 10, 'ml')], 0),
+ ('g_doenerT', 'Dönerteller mit Pommes und Salat', 'ff', [('Döner-Fleisch', 180, 'g'), ('Pommes', 150, 'g'), ('Salat', 100, 'g'), ('Knoblauchsauce', 40, 'g')], 0),
+ ('g_duerumH', 'Dürüm mit Hähnchen', 'ff', [('Wrap', 120, 'g'), ('Döner-Fleisch', 130, 'g'), ('Weißkraut', 60, 'g'), ('Tzatziki', 50, 'g')], 0),
+ ('g_lahmacun', 'Lahmacun mit Salat', 'ff', [('Pizzateig', 120, 'g'), ('Rinderhack', 60, 'g'), ('Tomatensauce', 40, 'g'), ('Salat', 60, 'g')], 0),
+ ('g_pommesMayo', 'Pommes rot-weiß', 'ff', [('Pommes', 200, 'g'), ('Ketchup', 20, 'g'), ('Mayonnaise', 20, 'g')], 1),
+ ('g_currywP', 'Currywurst ohne Pommes, mit Brötchen', 'ff', [('Bratwurst', 150, 'g'), ('Currysauce', 60, 'ml'), ('Brötchen', 50, 'g')], 0),
+ ('g_bratwurstS', 'Bratwurst im Brötchen', 'ff', [('Bratwurst', 120, 'g'), ('Brötchen', 50, 'g'), ('Senf', 15, 'g')], 0),
+ ('g_leberkS2', 'Leberkäsesemmel mit Senf', 'ff', [('Leberkäse', 120, 'g'), ('Brötchen', 60, 'g'), ('Senf', 15, 'g')], 0),
+ ('g_kantFleisch', 'Kantine: Fleischgericht mit Beilage und Gemüse', 'ff', [('Schweinebraten', 150, 'g'), ('Bratensoße', 80, 'ml'), ('Kartoffeln', 200, 'g'), ('Gemüse', 100, 'g')], 0),
+ ('g_kantNudel', 'Kantine: Nudeln mit Soße', 'ff', [('Nudeln roh', 110, 'g'), ('Tomatensauce', 150, 'g'), ('Reibekäse', 20, 'g')], 0),
+ ('g_poke2', 'Poke Bowl mit Lachs (groß)', 'ff', [('Sushi-Reis roh', 90, 'g'), ('Lachs roh', 100, 'g'), ('Edamame', 50, 'g'), ('Avocado', 50, 'g'), ('Gemüse', 80, 'g'), ('Mayonnaise', 10, 'g')], 0),
+ ('g_bowlTofu', 'Poke Bowl mit Tofu', 'ff', [('Sushi-Reis roh', 90, 'g'), ('Tofu', 120, 'g'), ('Edamame', 50, 'g'), ('Gemüse', 100, 'g'), ('Sojasauce', 15, 'ml')], 0),
+ ('g_wokH', 'Wok-Gericht mit Hähnchen beim Asiaten', 'ff', [('Hähnchenbrust', 130, 'g'), ('Gemüse', 200, 'g'), ('Öl', 15, 'ml'), ('Sojasauce', 20, 'ml'), ('Reis roh', 80, 'g')], 0),
+ ('g_ente', 'Knusprige Ente mit Reis', 'ff', [('Ente', 180, 'g'), ('Reis roh', 80, 'g'), ('Gemüse', 80, 'g'), ('Teriyaki-Sauce', 20, 'ml')], 0),
+ # Eiweiß & Snacks
+ ('g_quarkBeeren', 'Magerquark mit Beeren und Leinsamen', 'pr', [('Magerquark', 250, 'g'), ('Beeren', 100, 'g'), ('Leinsamen', 10, 'g')], 0),
+ ('g_skyrShake', 'Skyr-Shake mit Banane', 'pr', [('Skyr', 200, 'g'), ('Milch', 200, 'ml'), ('Banane', 100, 'g')], 0),
+ ('g_wheyMilch', 'Whey-Shake mit Milch', 'pr', [('Whey', 30, 'g'), ('Milch', 300, 'ml')], 0),
+ ('g_eiweiss', 'Eiweiß-Omelett mit Spinat', 'pr', [('Eier', 60, 'g'), ('Eiklar', 150, 'g'), ('Spinat', 80, 'g')], 0),
+ ('g_thunsal', 'Thunfischsalat mit Ei', 'pr', [('Thunfisch Dose', 130, 'g'), ('Eier', 60, 'g'), ('Salat', 80, 'g'), ('Joghurt', 50, 'g')], 0),
+ ('g_edamamS', 'Edamame mit Salz', 'sn', [('Edamame', 150, 'g')], 0),
+ # Genuss-Klassiker
+ ('g_apfelstr', 'Apfelstrudel mit Vanillesoße', 'ge', [('Blätterteig', 60, 'g'), ('Obst', 100, 'g'), ('Zucker', 15, 'g'), ('Vanillesoße', 80, 'ml')], 1),
+ ('g_kaisers', 'Kaiserschmarrn mit Apfelmus', 'ge', [('Pfannkuchenteig', 250, 'g'), ('Butter', 10, 'g'), ('Puderzucker', 10, 'g'), ('Apfelmus', 100, 'g')], 1),
+ ('g_waffeln', 'Waffeln mit heißen Kirschen', 'ge', [('Pfannkuchenteig', 150, 'g'), ('Butter', 10, 'g'), ('Obst', 100, 'g'), ('Sahne geschlagen', 30, 'g')], 1),
+ ('g_eisbecher', 'Eisbecher mit Sahne', 'ge', [('Eis', 150, 'g'), ('Sahne geschlagen', 40, 'g'), ('Schokolade', 10, 'g')], 1),
+ ('g_crepe', 'Crêpe mit Nutella und Banane', 'ge', [('Pfannkuchenteig', 120, 'g'), ('Nutella', 25, 'g'), ('Banane', 60, 'g')], 1),
+ ('g_mochiE', 'Mochi-Eis (2 Stück)', 'ge', [('Eis', 50, 'g'), ('Mehl', 20, 'g'), ('Zucker', 10, 'g')], 1),
+ ('g_mangosr', 'Mango Sticky Rice', 'ge', [('Reis roh', 50, 'g'), ('Kokosmilch', 60, 'ml'), ('Zucker', 15, 'g'), ('Obst', 120, 'g')], 1),
+ ('g_lebkuchen', 'Weihnachtsteller (Lebkuchen, Plätzchen, Stollen)', 'ge', [('Mehl', 40, 'g'), ('Zucker', 25, 'g'), ('Butter', 15, 'g'), ('Schokolade', 15, 'g')], 1),
+]
+
+def build():
+    foods, parts = [], {}
+    seen = set()
+    for fid, n, c, L, g in D:
+        assert fid not in seen, fid; seen.add(fid)
+        P = []
+        for z, amt, u in L:
+            k100, p100 = Z[z]
+            P.append([z, amt, u, round(k100 * amt / 100), round(p100 * amt / 100, 1)])
+        k = round(sum(x[3] for x in P) / 10) * 10; p = round(sum(x[4] for x in P))
+        f = {'id': fid, 'n': n, 'k': k, 'p': p, 'c': c}
+        if g: f['g'] = 1
+        foods.append(f); parts[fid] = P
+    return foods, parts
+
+if __name__ == '__main__':
+    foods, parts = build()
+    json.dump({'foods': foods, 'parts': parts}, sys.stdout, ensure_ascii=False)
