@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-22.6';
+const VERSION = '2026-12-22.7';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -179,7 +179,7 @@ function evalText(e) {
 
 /* ---------- Essen ---------- */
 const allFoods = () => [...FIT.FOODS, ...FIT.RECIPES.map(r => ({ ...r, c: 'ab', rec: 1 })), ...S.myFoods];
-const foodById = id => allFoods().find(f => f.id === id);
+const foodById = id => { const a = (FIT.FOOD_ALIAS || {})[id] || id; return allFoods().find(f => f.id === a); };
 const dayFood = d => S.food[d] || [];
 function dayTot(d) {
   let k = 0, p = 0, g = 0;
@@ -1096,7 +1096,7 @@ function rankSearch(list, q, txt) {
 }
 const AD = { mode: 'dish', bcat: 'fav', amt: new Map(), open: false };
 function addSheet(mode) {
-  AD.mode = mode || 'dish'; AD.amt = new Map(); AD.open = false;
+  AD.mode = mode || 'dish'; AD.amt = new Map(); AD.open = false; AD.added = null;
   openSheet(`<div id="addSheet"><h2>Eintragen</h2><p class="tiny" style="margin:2px 0 0">${fDate === today() ? 'für heute' : 'für ' + dLong(fDate)}</p>
   <div class="addtop">
    <div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="fSearch" type="search" placeholder="Gericht oder Zutat suchen" autocomplete="off" enterkeyhint="search" aria-label="Suchen"><button class="sclr hide" id="fClr" aria-label="Suche leeren">×</button></div>
@@ -1113,7 +1113,8 @@ function addSheet(mode) {
   $('#bdCat').value = new Date().getHours() < 11 ? 'fr' : new Date().getHours() < 16 ? 'mi' : 'ab';
   const sh = $('#addSheet');
   sh.addEventListener('click', e => {
-    const b = e.target.closest('[data-fmode],[data-bcat],[data-bk],[data-bdstep],#bdSum,#fClr,#fOwn,[data-swap]'); if (!b) return;
+    const b = e.target.closest('[data-fmode],[data-bcat],[data-bk],[data-bdstep],#bdSum,#fClr,#fOwn,[data-swap],#sdDone'); if (!b) return;
+    if (b.id === 'sdDone') return closeSheet();
     const ds = b.dataset;
     if (ds.fmode) { AD.mode = ds.fmode; return renderAdd(true); }
     if (ds.swap) { AD.mode = ds.swap; return renderAdd(true); }
@@ -1155,7 +1156,14 @@ function renderAdd(scrollTop) {
       const def = ['kaffee', 'muesliP', 'muesli', 'brotQuark', 'whey', 'iso', 'skyr', 'abendV'].map(foodById).filter(Boolean);
       list = [...new Map([...used, ...def].map(f => [f.id, f])).values()].slice(0, 16);
     } else list = allFoods().filter(f => f.c === fCat).sort((a, b) => a.n.localeCompare(b.n, 'de'));
-    html = list.map(f => `<button class="frow ${f.g ? 'g' : ''}" data-food="${f.id}"><span class="fn"><b>${(f.warn || (S.intol || {})[f.id]) ? '⚠ ' : ''}${esc(f.n)}</b>${q ? `<small>${esc(catName(f.rec ? 'ab' : f.c))}${f.g ? ' · Genuss' : ''}</small>` : f.g ? '<small>Genuss</small>' : ''}</span><span class="fm"><b>${kc(f.k)}</b> kcal<br>${f.p} g Eiweiß</span><span class="plus" aria-hidden="true">+</span></button>`).join('');
+    const BG = ['Kartoffeln', 'Reis & Getreide', 'Brot', 'Gemüse & Salat', 'Soßen & Dips'];
+    if (!q && fCat === 'bl') list.sort((a, b) => BG.indexOf(a.bg) - BG.indexOf(b.bg) || a.n.localeCompare(b.n, 'de'));
+    let lastG = null;
+    html = list.map(f => (!q && fCat === 'bl' && f.bg !== lastG ? `<div class="lgrp">${esc(lastG = f.bg)}</div>` : '') + `<button class="frow ${f.g ? 'g' : ''}" data-food="${f.id}"><span class="fn"><b>${(f.warn || (S.intol || {})[f.id]) ? '⚠ ' : ''}${esc(f.n)}</b>${q ? `<small>${esc(catName(f.rec ? 'ab' : f.c))}${f.g ? ' · Genuss' : ''}</small>` : f.g ? '<small>Genuss</small>' : ''}</span><span class="fm"><b>${kc(f.k)}</b> kcal<br>${f.p} g Eiweiß</span><span class="plus" aria-hidden="true">+</span></button>`).join('');
+    if (AD.added) {
+      const sides = [...new Set([...AD.added.sd, ...AD.added.done])].map(foodById).filter(Boolean);
+      html = `<div class="sdbox" id="sdBox"><div class="row sb"><b>✓ ${esc(AD.added.n)}</b><button class="btn sm" id="sdDone">Fertig</button></div><p class="tiny" style="margin:4px 0 8px">Beilage dazu? Antippen trägt sie ein. Weitere findest du unter „Beilagen“.</p><div class="sdch">${sides.map(b => `<button class="sdc" data-food="${b.id}" aria-pressed="${AD.added.done.has(b.id)}"><b>${AD.added.done.has(b.id) ? '✓ ' : '+ '}${esc(b.n)}</b><small>${kc(b.k)} kcal</small></button>`).join('')}<button class="sdc more" data-cat="bl"><b>Andere Beilage ›</b></button></div></div>` + html;
+    }
     if (q && ings.length) html += `<button class="swap" data-swap="ing">${ings.length} ${ings.length === 1 ? 'Zutat' : 'Zutaten'} zu „${esc($('#fSearch').value.trim())}“ ansehen ›</button>`;
   } else {
     list = q ? ings.slice(0, 80) : AD.bcat === 'fav' ? ingFav() : builderItems().filter(i => i.g === AD.bcat).sort((a, b) => a.n.localeCompare(b.n, 'de') || a.det.localeCompare(b.det, 'de'));
@@ -1930,12 +1938,14 @@ document.addEventListener('click', e => {
   if (ds.editex) { const [k, id] = ds.editex.split('|'); return editExSheet(k, id); }
   if (ds.addex) return editExSheet(ds.addex, null);
   if (ds.delwo) { const w = S.wo[+ds.delwo]; if (w && confirm(`„${woTitle(w)}“ vom ${dShort(w.date)} löschen?`)) { S.wo.splice(+ds.delwo, 1); save(); renderAll(); } return; }
-  if (ds.food) { const f = foodById(ds.food); if (!f) return; if (t.closest('#addSheet')) closeSheet(); if (fToday) fDate = today(); const d = fDate; const before = dayFood(d).filter(x => { const y = foodById(x.id); return !x.g && (!y || y.c !== 'ba'); }).length; addFood(d, f);
+  if (ds.food) { const f = foodById(ds.food); if (!f) return; let keepOpen = false;
+    if (t.closest('#addSheet')) { if ((t.closest('#sdBox') || f.c === 'bl') && AD.added) { AD.added.done.add(f.id); keepOpen = true; } else if (f.sd && f.sd.length) { AD.added = { id: f.id, n: f.n, sd: f.sd, done: new Set() }; keepOpen = true; } else closeSheet(); }
+    if (fToday) fDate = today(); const d = fDate; const before = dayFood(d).filter(x => { const y = foodById(x.id); return !x.g && (!y || y.c !== 'ba'); }).length; addFood(d, f);
     const hint = (f.warn || (S.intol || {})[f.id]) ? '⚠ ' + (f.warn || 'Hast du schon mal als „nicht gut vertragen“ markiert.') : f.id.startsWith('kaffee') && d === today() && new Date().getHours() >= FIT.SLEEP.caffeineCutoff ? 'Nach 12 Uhr lieber entkoffeiniert: Koffein wirkt bis in die Nacht.' : f.c === 'ba' && f.id.startsWith('kaffee') && !before && d === today() ? 'Tipp: Kaffee lieber nach dem Frühstück, nicht nüchtern.' : f.g && !before && d === today() ? 'Tipp: Süßes lieber direkt nach einer Mahlzeit, nicht allein, das vermeidet den Zucker-Absturz.' : null;
-    if (hint) setTimeout(() => toast(hint), 2600); renderAll(); toast(`${f.n.split(':')[0]} eingetragen`, () => { const L = dayFood(d); L.pop(); S.fav[f.id] = Math.max(0, (S.fav[f.id] || 1) - 1); save(); renderAll(); }); if (!hint && f.note && (S.fav[f.id] || 0) <= 1) setTimeout(() => toast(f.note), 2500); return; }
+    if (hint) setTimeout(() => toast(hint), 2600); renderAll(); if (keepOpen) renderAdd(); toast(`${f.n.split(':')[0]} eingetragen`, () => { const L = dayFood(d); L.pop(); S.fav[f.id] = Math.max(0, (S.fav[f.id] || 1) - 1); save(); renderAll(); if (AD.added) { if (AD.added.id === f.id) AD.added = null; else AD.added.done.delete(f.id); renderAdd(); } }); if (!hint && f.note && (S.fav[f.id] || 0) <= 1) setTimeout(() => toast(f.note), 2500); return; }
   if (ds.quickfood) { addFood(today(), foodById(ds.quickfood)); closeSheet(); renderAll(); toast('Eingetragen'); return; }
   if (ds.fedit) return foodEditSheet(+ds.fedit);
-  if (ds.cat) { fCat = ds.cat; return renderAdd(true); }
+  if (ds.cat) { fCat = ds.cat; if ($('#fSearch')) $('#fSearch').value = ''; return renderAdd(true); }
   if (ds.fw) { fWk = ds.fw; return renderEssen(); }
   if (ds.crav) return cravPick(+ds.crav);
   if (ds.exsel) { exSel = ds.exsel; return renderFortschritt(); }
