@@ -331,6 +331,40 @@ body.haspill main.wrap{padding-bottom:180px}
 .facts li{background:var(--card2);border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.45}
 .slmini{display:flex;align-items:center;gap:12px}
 .slmini .moon{width:40px;height:40px;border-radius:14px;background:var(--lav2);color:var(--lav);display:grid;place-items:center;flex:none}
+/* Essen: aufgeräumt */
+.fsearch{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0 0;min-height:56px;padding:0 9px 0 18px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);color:var(--mute);font:inherit;font-size:16px;font-weight:600;text-align:left}
+.fsearch span{flex:1}.fsearch i{font-style:normal;width:38px;height:38px;border-radius:14px;background:var(--acc);color:#10231E;display:grid;place-items:center;font-size:24px;font-weight:700}
+.qrow{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;margin:0 -2px 12px;scrollbar-width:none}.qrow::-webkit-scrollbar{display:none}
+.qchip{flex:none;max-width:170px;display:grid;gap:2px;text-align:left;padding:9px 13px;border-radius:16px;background:var(--card2);border:0;color:var(--ink);font:inherit}
+.qchip b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qchip small{font-size:11.5px;color:var(--mute)}.qchip.g{background:var(--hot2)}
+.mgrp{margin-top:12px}.mgrp+.mgrp{padding-top:10px;border-top:1px solid var(--line)}
+.mgrp .mh{display:flex;justify-content:space-between;align-items:baseline}.mgrp .mh h3{font-size:15px;color:var(--acc)}.mgrp .mh span{font-size:13px;color:var(--mute);font-weight:600}
+.mgrp .list li{padding:8px 0}
+.addtop{position:sticky;top:52px;z-index:2;background:var(--card);margin:0 -16px;padding:10px 16px 2px;border-bottom:1px solid var(--line)}
+.sbox{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:0 6px 0 14px;color:var(--mute)}
+.sbox input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;height:48px;outline:none}
+.sbox input::-webkit-search-cancel-button{display:none}
+.sclr{width:32px;height:32px;min-height:32px;border-radius:16px;background:var(--line);color:var(--ink);font-size:18px;border:0}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin-top:10px}
+.mode button{min-height:38px;border-radius:11px;border:0;background:none;color:var(--mute);font:inherit;font-weight:700;font-size:14px}
+.mode button small{font-weight:600;color:var(--mute);margin-left:5px}.mode button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.25)}
+.seg.cats{margin:10px -2px 8px}.seg.cats button{min-height:34px;font-size:13px;padding:0 12px}
+.rlist{display:block;padding-top:4px}
+.frow{width:100%;display:flex;align-items:center;gap:12px;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
+.frow .fn{flex:1;min-width:0;display:grid;gap:2px}.frow .fn b{font-size:15px;font-weight:650;line-height:1.3}.frow .fn small{font-size:12.5px;color:var(--mute)}
+.frow .fm{font-size:12px;color:var(--mute);text-align:right;line-height:1.35;white-space:nowrap}.frow .fm b{font-size:14px;color:var(--ink)}
+.frow .plus{flex:none;width:32px;height:32px;border-radius:12px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-size:20px;font-weight:700}
+.frow.g .fn b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--hot);margin-left:7px;vertical-align:middle}
+.frow.ing .plus::before{content:"+"}
+.frow.ing[aria-pressed=true]{background:var(--acc2);border-radius:14px;padding-left:10px;padding-right:8px}
+.frow.ing[aria-pressed=true] .plus{background:var(--acc);color:#10231E}.frow.ing[aria-pressed=true] .plus::before{content:"✓";font-size:16px}
+.swap{display:block;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft);border:0;color:var(--acc);font:inherit;font-weight:700;font-size:14px;text-align:left}
+.ownrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.ownrow .btn{width:auto}
+.tray{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:2;margin:12px -16px 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -10px 24px rgb(0 0 0/.25);border-radius:22px 22px 0 0}
+#bdBody{max-height:42vh;overflow:auto;padding-bottom:6px}
+.trow{display:flex;gap:10px;align-items:center}.trow .btn{width:auto;flex:none;padding:0 22px}
+.tsum{flex:1;min-width:0;display:grid;gap:2px;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:4px 0}.tsum b{font-size:15px}
+.trw{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.trw .inp{width:64px;text-align:center;padding:6px}
 </style>
 </head>
 <body>
@@ -377,19 +411,17 @@ body.haspill main.wrap{padding-bottom:180px}
   <div class="tiles" id="fTotals"></div>
   <div id="fClose"></div>
  </section>
+ <button class="fsearch" id="fAddGo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Gericht oder Zutat eintragen</span><i aria-hidden="true">+</i></button>
+ <div class="qrow" id="fQuick" aria-label="Schnell eintragen"></div>
+ <section class="card"><div class="row sb"><h2>Gegessen</h2><span class="tiny" id="fLogSum"></span></div><div id="fLog"></div></section>
  <div id="gapHost"></div>
- <div class="two" style="margin:12px 0"><button class="btn" id="fAddGo">+ Eintragen</button><button class="btn ghost" id="fBuild">🧩 Baukasten</button></div>
- <div id="fLog"></div>
  <section class="card" id="gutCard"></section>
- <section class="card" id="fAdd">
-  <div class="row sb"><h2>Eintragen</h2><button class="btn ghost sm" id="fOwn">+ Eigenes</button></div>
-  <input class="inp" id="fSearch" type="search" placeholder="🔍 Gericht suchen" autocomplete="off" style="margin-top:10px">
-  <div class="seg" id="fCats" role="group" aria-label="Kategorien"></div>
-  <div class="fgrid" id="fGrid"></div>
+ <section class="card"><h2>Woche</h2>
+  <div class="seg" id="fWkSeg" role="group" aria-label="Woche"><button data-fw="plan">Wochenplan</button><button data-fw="rez">Rezepte</button><button data-fw="gen">Genuss</button></div>
+  <div data-fwp="plan" id="planCard"></div>
+  <div data-fwp="rez" class="hide"><p class="mute" style="margin-top:0">Eiweißreiche Abendessen, überwiegend vegetarisch, 1 Portion. Antippen für Zutaten.</p><div id="recList"></div></div>
+  <div data-fwp="gen" class="hide" id="genussCard"></div>
  </section>
- <section class="card" id="planCard"></section>
- <section class="card"><h2>Abendessen-Ideen</h2><p class="mute">Eiweißreich, überwiegend vegetarisch, 1 Portion. Antippen für Zutaten.</p><div id="recList"></div></section>
- <section class="card" id="genussCard"></section>
 </main>
 
 <main class="wrap hide" id="v-fortschritt">
@@ -505,9 +537,9 @@ body.haspill main.wrap{padding-bottom:180px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-22.4"></script>
-<script src="anim.js?v=2026-12-22.4"></script>
-<script src="app.js?v=2026-12-22.4"></script>
+<script src="data.js?v=2026-12-22.5"></script>
+<script src="anim.js?v=2026-12-22.5"></script>
+<script src="app.js?v=2026-12-22.5"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

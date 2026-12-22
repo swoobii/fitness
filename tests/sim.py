@@ -54,19 +54,20 @@ async def click_food(pg, fid, cat=None):
 async def _click_food(pg, fid, cat=None):
     await pg.goto(URL + '#essen'); await pg.wait_for_function("!document.querySelector('#v-essen').classList.contains('hide')"); await pg.wait_for_timeout(150)
     if await pg.locator('.sheet').count(): await pg.screenshot(path='sheet_open.png'); CUR['sheet'] = await pg.locator('.sheet').inner_text()
+    await pg.click('#fAddGo'); await pg.wait_for_selector('#addSheet')
     if cat:
         await pg.click(f'[data-cat="{cat}"]')
         try:
             await pg.wait_for_function(f"document.querySelector('[data-cat=\"{cat}\"]').getAttribute('aria-pressed')==='true'", timeout=3000)
         except Exception:
             await pg.screenshot(path='catfail.png'); CUR['grid'] = 'catfail ' + cat + ' ' + pg.url + ' ' + await pg.evaluate("document.querySelector('#v-essen').className+' / '+[...document.querySelectorAll('main')].map(m=>m.id+':'+m.classList.contains('hide')).join(',')"); raise
-    loc = pg.locator(f'[data-food="{fid}"]').first
+    loc = pg.locator(f'#addSheet [data-food="{fid}"]').first
     if await loc.count() == 0:
         await pg.screenshot(path='nofood.png', full_page=False)
         CUR['grid'] = (await pg.locator('#fGrid').inner_text())[:200] + ' | cats ' + await pg.evaluate("[...document.querySelectorAll('#fCats button')].map(b=>b.dataset.cat+':'+b.getAttribute('aria-pressed')).join(' ')") + ' | url ' + pg.url
     if await loc.count() == 0:
         await pg.click('[data-cat="fav"]') if not cat else None
-        loc = pg.locator(f'[data-food="{fid}"]').first
+        loc = pg.locator(f'#addSheet [data-food="{fid}"]').first
     if await loc.count() == 0:
         await pg.screenshot(path='nofood.png', full_page=False)
         CUR['grid'] = (await pg.locator('#fGrid').inner_text())[:200] + ' | cats ' + await pg.evaluate("[...document.querySelectorAll('#fCats button')].map(b=>b.dataset.cat+':'+b.getAttribute('aria-pressed')).join(' ')") + ' | url ' + pg.url
@@ -221,10 +222,19 @@ async def main():
             await set_now(pg, d, 12, 40)
             if wd == 3:
                 await pg.goto(URL + '#essen'); await pg.wait_for_timeout(150)
-                await pg.click('#fBuild')
-                for k in ['base1', 'prot2', 'veg2', 'extra2']: await pg.click(f'[data-bk="{k}"]')
-                await pg.select_option('#bdCat', 'mi'); await pg.click('#bdGo')
+                await pg.click('#fAddGo'); await pg.click('[data-fmode="ing"]')
+                for k in ['base1', 'prot2', 'veg2', 'extra2']:
+                    await pg.click(f'[data-bcat="{k[:-1]}"]'); await pg.click(f'[data-bk="{k}"]')
+                await pg.click('#bdSum'); await pg.select_option('#bdCat', 'mi'); await pg.click('#bdGo')
                 ok('Baukasten trägt Gericht ein', await S(pg, f"(S.food['{ds}']||[]).some(f=>f.id.startsWith('bk_'))"))
+                if n < 8:
+                    await pg.click('#fAddGo'); await pg.fill('#fSearch', 'miso'); await pg.wait_for_timeout(80)
+                    ni = int(await pg.locator('[data-fmode="ing"] small').inner_text())
+                    await pg.click('[data-fmode="ing"]')
+                    ok('Suche findet Zutaten (miso) mit Trefferzahl', ni > 0 and await pg.locator('#fGrid [data-bk]').count() == ni)
+                    await pg.fill('#fSearch', 'Thai Curry'); await pg.click('[data-fmode="dish"]'); await pg.wait_for_timeout(80)
+                    ok('Suche mit zwei Wörtern findet Gerichte', await pg.locator('#fGrid [data-food="g_greencurry"]').count() == 1)
+                    await pg.click('#sheetX')
                 await pg.click('#shopTop'); await pg.fill('#shopNew', f'Hafermilch {ds}'); await pg.click('#shopAdd')
                 ok('Eigener Einkaufsposten', await S(pg, f"S.shopX.some(x=>x.t==='Hafermilch {ds}')"))
                 await pg.locator('[data-shopx]').last.check(); await pg.click('#sheetX')
@@ -322,7 +332,7 @@ async def main():
         nxt = START + dt.timedelta(days=DAYS + 1)
         ts = int(dt.datetime(nxt.year, nxt.month, nxt.day, 7, 0).timestamp() * 1000)
         await pg.evaluate(f"localStorage.setItem('__now','{ts}')")
-        await pg.click('[data-cat="ba"]'); await pg.click('[data-food="kaffee"]')
+        await pg.click('#fAddGo'); await pg.click('[data-cat="ba"]'); await pg.click('#addSheet [data-food="kaffee"]')
         ok('Nach Mitternacht trägt „Essen“ auf den neuen Tag ein', await S(pg, f"!!S.food['{nxt.isoformat()}']"))
         await pg.goto(URL + '#essen'); await pg.wait_for_timeout(120)
         ok('Mahlzeiten-Gruppe Frühstück (07:00)', 'Frühstück' in await pg.locator('#fLog').inner_text())
