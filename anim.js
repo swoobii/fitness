@@ -122,27 +122,66 @@ function draw(svg, key, t) {
       + limbLeg(p.hip, p.kn, p.an, p.ft) + headSide(p.sh, p.head, dir) + limbArm(p.sh, p.el, p.ha);
   }
   svg.setAttribute('viewBox', pat.tall ? '-10 -18 180 134' : '0 0 160 116');
-  svg.innerHTML = `<line x1="-10" y1="110" x2="170" y2="110" class="gr"/>${pat.bg ? pat.bg(p) : ''}<g class="bd">${body}</g>${pat.hold && PROPS[pat.hold] ? PROPS[pat.hold](p) : ''}`;
+  svg.innerHTML = `<line x1="-10" y1="110" x2="170" y2="110" class="gr"/>${pat.bg ? pat.bg(p) : ''}<g class="bd">${body}${hlOverlay(key, p).replace('<g class="hlg">', `<g class="hlg" style="opacity:${(0.35 + 0.55 * t).toFixed(2)}">`)}</g>${pat.hold && PROPS[pat.hold] ? PROPS[pat.hold](p) : ''}`;
 }
 const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+/* Ablauf wie im Training: Start halten · kraftvoll (1 Sek.) · oben kurz halten · kontrolliert zurück (2–3 Sek.).
+   Unter der Figur: Phase als Text und ein Tempo-Balken. */
 function play(svg, key, lbl) {
   if (!PAT[key]) return;
-  const T = [400, 1000, 300, 1800], tot = T.reduce((a, b) => a + b);
-  const t0 = performance.now();
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T = [600, 1000, 500, 2400], tot = T.reduce((a, b) => a + b), names = ['Startposition', '▲ Kraftvoll · 1 Sek.', '● Kurz halten', '▼ Kontrolliert zurück · 2–3 Sek.'];
+  const t0 = performance.now(), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let bar = null, txt = lbl;
+  if (lbl && !lbl.querySelector('.tb')) { lbl.innerHTML = '<span class="tt">&nbsp;</span><span class="tb"><i></i></span>'; }
+  if (lbl) { txt = lbl.querySelector('.tt'); bar = lbl.querySelector('.tb i'); }
+  let lastPh = -1;
   const tick = now => {
     if (!svg.isConnected) return;
     let x = (now - t0) % tot, t, ph;
-    if (reduced) { t = Math.floor((now - t0) / 1500) % 2; ph = t ? 1 : 0; }
+    if (reduced) { t = Math.floor((now - t0) / 2000) % 2; ph = t ? 2 : 0; x = 0; }
     else if (x < T[0]) { t = 0; ph = 0; }
-    else if ((x -= T[0]) < T[1]) { t = ease(x / T[1]); ph = 1; }
-    else if ((x -= T[1]) < T[2]) { t = 1; ph = 2; }
-    else { t = 1 - ease((x - T[2]) / T[3]); ph = 3; }
+    else if (x < T[0] + T[1]) { t = ease((x - T[0]) / T[1]); ph = 1; }
+    else if (x < T[0] + T[1] + T[2]) { t = 1; ph = 2; }
+    else { t = 1 - ease((x - T[0] - T[1] - T[2]) / T[3]); ph = 3; }
     draw(svg, key, t);
-    if (lbl) lbl.textContent = ph === 1 ? 'kraftvoll, ca. 1 Sek.' : ph === 3 ? 'kontrolliert zurück, 2–3 Sek.' : ' ';
+    if (txt && ph !== lastPh) { txt.textContent = names[ph]; lastPh = ph; }
+    if (bar) bar.style.width = (x / tot * 100).toFixed(1) + '%';
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
-window.FITANIM = { play, draw, has: k => !!PAT[k], keys: Object.keys(PAT) };
+/* Zielmuskeln je Bewegung: Segmente, die leuchten (ua Oberarm, fa Unterarm, torso Rumpf, th Oberschenkel, sh Unterschenkel, glute Po) */
+const MUS = {
+  bench: ['torso ua', 'Brust · Trizeps · vordere Schulter'], floorpress: ['torso ua', 'Brust · Trizeps'], incline: ['torso ua', 'obere Brust · vordere Schulter'],
+  ohp: ['ua', 'Schultern · Trizeps'], lateral: ['ua', 'seitliche Schulter'], cross: ['torso', 'Brust'], pushdown: ['ua', 'Trizeps'], ohtri: ['ua', 'Trizeps'],
+  curl: ['ua fa', 'Bizeps'], latpull: ['torso ua', 'breiter Rücken · Bizeps'], pullup: ['torso ua', 'breiter Rücken · Bizeps'], hang: ['fa', 'Griffkraft · Schultern'],
+  benchdip: ['ua', 'Trizeps · Brust'], dips: ['torso ua', 'Brust · Trizeps'], row: ['torso ua', 'oberer Rücken · Bizeps'], facepull: ['ua', 'hintere Schulter · oberer Rücken'],
+  kbrow: ['torso ua', 'Rücken · Bizeps'], ringrow: ['torso ua', 'Rücken · Bizeps'], pushup: ['torso ua', 'Brust · Trizeps · Rumpf'],
+  crunch: ['torso', 'gerade Bauchmuskeln'], floorcrunch: ['torso', 'gerade Bauchmuskeln'], legraise: ['torso th', 'unterer Bauch · Hüftbeuger'], hanglegraise: ['torso th', 'unterer Bauch'],
+  squat: ['th glute', 'Oberschenkel vorn · Po'], hack: ['th glute', 'Oberschenkel vorn · Po'], lunge: ['th glute', 'Oberschenkel · Po'], split: ['th glute', 'Oberschenkel · Po'],
+  rdl: ['th glute torso', 'hintere Oberschenkel · Po · unterer Rücken'], swing: ['glute th torso', 'Po · hintere Oberschenkel · Rumpf'], legcurl: ['th', 'hintere Oberschenkel'],
+  legext: ['th', 'Oberschenkel vorn'], calf: ['sh', 'Waden'], burpee: ['th torso ua', 'Ganzkörper · Puls'], jack: ['th ua', 'Ganzkörper · Puls'], climber: ['torso th', 'Rumpf · Hüftbeuger · Puls'],
+  squatjump: ['th glute sh', 'Beine · Sprungkraft'], airsquat: ['th glute', 'Oberschenkel · Po'], plank: ['torso', 'Rumpf'], thruster: ['th ua', 'Beine · Schultern'], wallsit: ['th', 'Oberschenkel vorn'],
+  hipthrust: ['glute th', 'Po · hintere Oberschenkel']
+};
+function hlOverlay(key, p) {
+  const m = MUS[key]; if (!m || !p) return '';
+  const on = new Set(m[0].split(' ')), o = [];
+  const seg = (q, r, w) => o.push(ln(q, r, w, 1, 'hl'));
+  if (p.front) {
+    if (on.has('ua')) { seg(p.shL, p.elL, W.ua - 2); seg(p.shR, p.elR, W.ua - 2); }
+    if (on.has('fa')) { seg(p.elL, p.haL, W.fa - 2); seg(p.elR, p.haR, W.fa - 2); }
+    if (on.has('th')) { seg([p.hip[0] - 5, p.hip[1]], p.knL, W.th - 3); seg([p.hip[0] + 5, p.hip[1]], p.knR, W.th - 3); }
+    if (on.has('torso')) seg([p.hip[0], p.hip[1] - 3], [p.hip[0], p.shL[1] + 4], W.torso - 3);
+    return `<g class="hlg">${o.join('')}</g>`;
+  }
+  if (on.has('ua')) seg(p.sh, p.el, W.ua - 2);
+  if (on.has('fa')) seg(p.el, p.ha, W.fa - 2);
+  if (on.has('torso')) seg(lerp2(p.hip, p.sh, 0.15), lerp2(p.hip, p.sh, 0.9), W.torso - 4);
+  if (on.has('th')) seg(p.hip, p.kn, W.th - 3);
+  if (on.has('sh')) seg(lerp2(p.kn, p.an, 0.15), p.an, W.sh - 2);
+  if (on.has('glute')) o.push(`<circle cx="${p.hip[0].toFixed(1)}" cy="${p.hip[1].toFixed(1)}" r="6.5" class="hlf"/>`);
+  return `<g class="hlg">${o.join('')}</g>`;
+}
+window.FITANIM = { play, draw, has: k => !!PAT[k], keys: Object.keys(PAT), mus: k => (MUS[k] || [])[1] || '' };
 })();

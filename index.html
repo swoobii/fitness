@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
- --fig-skin:light-dark(#E8B794,#E3B08C);--fig-shirt:light-dark(#4D9E8C,#6EE7C8);--fig-short:light-dark(#3A4064,#5A6390);--fig-shoe:light-dark(#2A2D3D,#ECEAF4);--fig-hair:light-dark(#3B2A22,#4A3428);--fig-skin-d:light-dark(#C9967A,#A9806A);--fig-shirt-d:light-dark(#3A7A6C,#3F9C85);--fig-short-d:light-dark(#2C3150,#3C4366);--fig-shoe-d:light-dark(#1E2030,#A9A7B4);
+ --musc:light-dark(#E0245E,#FF4F86);--fig-skin:light-dark(#E8B794,#E3B08C);--fig-shirt:light-dark(#4D9E8C,#6EE7C8);--fig-short:light-dark(#3A4064,#5A6390);--fig-shoe:light-dark(#2A2D3D,#ECEAF4);--fig-hair:light-dark(#3B2A22,#4A3428);--fig-skin-d:light-dark(#C9967A,#A9806A);--fig-shirt-d:light-dark(#3A7A6C,#3F9C85);--fig-short-d:light-dark(#2C3150,#3C4366);--fig-shoe-d:light-dark(#1E2030,#A9A7B4);
  --bg:light-dark(#F5F4FA,#1A1D2B);
  --card:light-dark(#FFFFFF,#242838);
  --card2:light-dark(#F1F0F7,#2C3144);
@@ -183,6 +183,14 @@ nav a[aria-current=page]{background:var(--acc2);color:var(--acc)}
 .plhead{display:flex;gap:14px;align-items:flex-start}
 .plan{width:92px;flex:none;background:var(--card2);border-radius:18px;padding:6px}.plan svg{width:100%;height:auto;display:block}
 .plan .bd line{stroke-linecap:round}
+.bd .hl{stroke:var(--musc)}.bd .hlf{fill:var(--musc)}
+.animbox{background:var(--card2);border-radius:20px;padding:10px 10px 12px;margin:4px 0 12px}
+.animbox svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.animbox .lbl{display:grid;gap:6px;margin-top:6px;text-align:center}
+.animbox .tt{font-size:14px;font-weight:700;min-height:20px}
+.animbox .tb{display:block;height:5px;border-radius:5px;background:var(--line);overflow:hidden}.animbox .tb i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.animbox .mus{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}.animbox .mus i{display:inline-block;width:10px;height:10px;border-radius:5px;background:var(--musc);margin-right:6px;vertical-align:-1px}
+.tech .vid{margin:0 0 12px;display:flex}
 .bd .fs{stroke:var(--fig-shirt)}.bd .fk{stroke:var(--fig-skin)}.bd .fp{stroke:var(--fig-short)}.bd .fo{stroke:var(--fig-shoe)}
 .bd .fkf{fill:var(--fig-skin)}.bd .fh{fill:var(--fig-hair)}.bd .fsf{fill:var(--fig-shirt);stroke:var(--fig-shirt)}.bd .fpf{fill:var(--fig-short);stroke:var(--fig-short)}
 .bd .far.fs{stroke:var(--fig-shirt-d)}.bd .far.fk{stroke:var(--fig-skin-d)}.bd .far.fp{stroke:var(--fig-short-d)}.bd .far.fo{stroke:var(--fig-shoe-d)}.bd .far.fkf{fill:var(--fig-skin-d)}.plan .pr line{stroke:var(--mute);stroke-linecap:round}.plan .pr circle{fill:var(--mute)}.plan .gr{stroke:var(--line);stroke-width:2}.plan .wt{fill:var(--acc)}.plan .wtl{stroke:var(--acc);stroke-width:4;stroke-linecap:round}
@@ -247,7 +255,7 @@ nav a[aria-current=page]{background:var(--acc2);color:var(--acc)}
 .night{background:#11131C!important;color:#CFC6D8}
 .night .mute,.night .tiny{color:#8E88A0}.sheet.night>.shead{background:#11131C}.night .shead .sx{background:#1E2130;color:#CFC6D8}.night .shead .grab{background:#2A2D3D}
 .tech{margin-top:10px;background:var(--card);border:0;border-radius:18px;padding:10px 12px}
-.tech svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.tech svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
 .bd line{stroke-linecap:round}
 .tech .pr line{stroke:var(--mute);stroke-linecap:round}.tech .pr circle{fill:var(--mute)}.tech .gr{stroke:var(--line);stroke-width:2}
 .tech .wt{fill:var(--acc)}.tech .wtl{stroke:var(--acc);stroke-width:4;stroke-linecap:round}
@@ -500,9 +508,9 @@ body.haspill main.wrap{padding-bottom:180px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-22.2"></script>
-<script src="anim.js?v=2026-12-22.2"></script>
-<script src="app.js?v=2026-12-22.2"></script>
+<script src="data.js?v=2026-12-22.3"></script>
+<script src="anim.js?v=2026-12-22.3"></script>
+<script src="app.js?v=2026-12-22.3"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-22.2';
+const VERSION = '2026-12-22.3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -704,10 +704,13 @@ function renderTraining() {
 }
 
 /* ---------- Technik ---------- */
-function techHTML(id, home, extraTip) {
+const vidURL = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(String(n).replace(/\s*\(.*?\)\s*/g, ' ').trim() + ' richtige Ausführung');
+function techHTML(id, home, extraTip, name) {
   const T = (id.startsWith('hx_') && FIT.TECH[id]) || FIT.TECH[(home ? 'h_' : '') + id] || (!home && FIT.TECH[id]);
   if (!T) return `<div class="tech"><p class="tiny">Für diese Übung gibt es noch keine Anleitung.${extraTip ? ' ' + esc(extraTip) : ''}</p></div>`;
-  return `<div class="tech">${window.FITANIM && FITANIM.has(T.anim) ? `<svg viewBox="0 0 160 116" data-anim="${T.anim}" role="img" aria-label="Animation der Bewegung"></svg><div class="lbl">&nbsp;</div>` : ''}
+  const mus = window.FITANIM && FITANIM.mus ? FITANIM.mus(T.anim) : '', vn = name || T.n || '';
+  return `<div class="tech">${window.FITANIM && FITANIM.has(T.anim) ? `<div class="animbox"><svg viewBox="0 0 160 116" data-anim="${T.anim}" role="img" aria-label="Animation der Bewegung${mus ? ', Zielmuskeln: ' + esc(mus) : ''}"></svg><div class="lbl">&nbsp;</div>${mus ? `<div class="mus"><i></i>Zielmuskeln: ${esc(mus)}</div>` : ''}</div>` : ''}
+  ${vn ? `<a class="btn ghost sm vid" href="${vidURL(vn)}" target="_blank" rel="noopener">▶ Technik-Video mit echten Trainer:innen</a>` : ''}
   <b style="font-size:14px">So geht's</b><ol>${T.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
   ${T.err && T.err.length ? `<b style="font-size:14px">Typische Fehler</b><ul>${T.err.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   ${extraTip ? `<p class="tiny" style="margin-top:6px">💡 ${esc(extraTip)}</p>` : ''}</div>`;
@@ -719,7 +722,7 @@ function mountAnims(root) {
 function techSheet(k, id) {
   const e = sessEx(k).find(x => x.id === id); if (!e) return;
   const home = !!S.set.home && !!e.home;
-  openSheet(`<h2>${esc(home ? e.home.n : e.n)}</h2><p class="mute">${FIT.SESSIONS[k].name}${home ? ' · daheim' : ''}</p>${techHTML(id, home, home ? '' : e.tip)}`);
+  openSheet(`<h2>${esc(home ? e.home.n : e.n)}</h2><p class="mute">${FIT.SESSIONS[k].name}${home ? ' · daheim' : ''}</p>${techHTML(id, home, home ? '' : e.tip, home ? e.home.n : e.n)}`);
   mountAnims($('#sheetHost'));
 }
 
@@ -792,7 +795,7 @@ function renderPlayer() {
     ${e.note && !/Nach der Pause/.test(e.note) ? `<div class="tipx">${esc(e.note)}</div>` : ''}
     ${e.easy ? `<div class="tipx">🫁 ${esc(e.easy)}</div>` : ''}
     ${e.kind === 't' ? `<button class="btn ghost sm" data-hold="${e.sets[0].r}" style="margin-top:10px">▶ ${e.sets[0].r} Sek. Countdown</button>` : ''}
-    ${e.showTech ? techHTML(e.tk || e.id, c.home, e.tip) : ''}
+    ${e.showTech ? techHTML(e.tk || e.id, c.home, e.tip, e.n) : ''}
     ${!c.home && plateau(e.id) ? `<div class="plateau">Plateau: 3 Einheiten ohne Fortschritt. <button class="btn sm ghost" data-reset="${e.id}" style="min-height:32px;margin-top:6px">10 % leichter neu aufbauen</button></div>` : ''}
     <div class="sethead"><span>${e.grp != null ? 'Runde' : 'Satz'}</span><span>${e.kind === 'w' ? 'kg' : ''}</span><span>${e.kind === 't' ? 'Sek.' : 'Wdh.'}</span><span></span></div>
     ${e.sets.map((s, j) => `<div class="setr ${s.ok ? 'ok' : ''}"><span class="n">${j + 1}</span>${e.kind === 'w' ? `<input type="text" inputmode="decimal" autocomplete="off" value="${nf(s.w, 2)}" data-sw="${i}|${j}" aria-label="Gewicht Satz ${j + 1}">` : '<span class="tiny" style="text-align:center">–</span>'}<input type="text" inputmode="numeric" pattern="[0-9]*" value="${s.r}" data-sr="${i}|${j}" aria-label="Wiederholungen Satz ${j + 1}"><button class="ck" data-ok="${i}|${j}" aria-label="Satz ${j + 1} ${s.ok ? 'zurücksetzen' : 'abhaken'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button></div>`).join('')}
@@ -1851,7 +1854,7 @@ document.addEventListener('click', e => {
   if (ds.start) return startSession(ds.start);
   if (ds.resume != null) return openPlayer();
   if (ds.run) return runSheet(ds.run);
-  if (ds.hxtech) { e.preventDefault(); const hx = FIT.HX[ds.hxtech]; openSheet(`<h2>${esc(hx.n)}</h2>${hx.easy ? `<p class="mute">${esc(hx.easy)}</p>` : ''}${techHTML('hx_' + ds.hxtech, false, '')}`); return mountAnims($('#sheetHost')); }
+  if (ds.hxtech) { e.preventDefault(); const hx = FIT.HX[ds.hxtech]; openSheet(`<h2>${esc(hx.n)}</h2>${hx.easy ? `<p class="mute">${esc(hx.easy)}</p>` : ''}${techHTML('hx_' + ds.hxtech, false, '', hx.n)}`); return mountAnims($('#sheetHost')); }
   if (ds.home) return startHome(ds.home);
   if (ds.skiphome != null) { S.day[today()] = { ...(S.day[today()] || {}), skipHome: 1 }; S.homeIdx++; save(); toast('Kein Problem. Heute ist frei.'); return renderAll(); }
   if (ds.other != null) return otherSheet();
