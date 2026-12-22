@@ -374,6 +374,20 @@ body.haspill main.wrap{padding-bottom:180px}
 .altl{display:grid;gap:8px;margin-top:12px}.altr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:0;background:var(--soft);color:var(--ink);font:inherit}
 .altr div{flex:1;display:grid;gap:2px}.altr b{font-size:15px}.altr span{font-size:12.5px;color:var(--mute)}.altr i{font-style:normal;width:32px;height:32px;border-radius:12px;display:grid;place-items:center;background:var(--card);color:var(--acc);font-weight:700}
 .altr[aria-pressed=true]{background:var(--acc2)}.altr[aria-pressed=true] i{background:var(--acc);color:#10231E}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2,details.fold>summary h3{flex:1;margin:0}details.fold>summary::after{content:"";width:9px;height:9px;border-right:2.4px solid var(--mute);border-bottom:2.4px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
+.donewrap{list-style:none;margin-top:6px}.donewrap>details>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 4px;color:var(--mute);font-weight:700;font-size:14px}.donewrap>details>summary::-webkit-details-marker{display:none}
+.donewrap>details>summary::after{content:"▾";margin-left:auto}.donewrap>details[open]>summary::after{content:"▴"}.donewrap .steps{padding:0;margin:0}
+.minilink{cursor:pointer;display:block}.minilink:active{opacity:.7}
+.suptog{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:8px 0;border:0;background:none;color:var(--lav);font:inherit;font-weight:700;font-size:14px;text-align:left}
+.cimood{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.cimood button{min-height:44px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:0 2px}
+.cimood button[aria-pressed=true]{background:var(--lav);color:#1A1D2B}
+.cigrid{display:grid;grid-template-columns:52px repeat(14,1fr);gap:3px;align-items:center;margin-top:10px;font-size:11px;color:var(--mute)}
+.cigrid i{display:block;aspect-ratio:1;border-radius:50%;background:var(--soft)}.cigrid i.m1{background:#8A8FA8}.cigrid i.m2{background:#A99BD6}.cigrid i.m3{background:var(--lav)}.cigrid i.m4{background:#7FD8C2}.cigrid i.m5{background:var(--acc)}
+.ovgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.ovt{display:grid;gap:3px;text-align:left;padding:14px;border-radius:18px;border:0;background:var(--soft);color:var(--ink);font:inherit}
+.ovt span{font-size:12.5px;color:var(--mute);font-weight:600}.ovt b{font-size:24px;font-weight:800;letter-spacing:-.02em}.ovt small{font-size:12px;color:var(--mute)}.ovt b.up{color:var(--acc)}
+.grp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.grp3 div{background:var(--soft);border-radius:16px;padding:10px;text-align:center}.grp3 b{display:block;font-size:19px}.grp3 span{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -387,6 +401,7 @@ body.haspill main.wrap{padding-bottom:180px}
 <main class="wrap" id="v-heute">
  <div id="hBanners"></div>
  <div id="reviewHost"></div>
+ <section class="card hide" id="psyCheck"></section>
  <section class="card">
   <div class="today">
    <div class="ring"><svg viewBox="0 0 132 132" id="ringSvg" role="img" aria-label="Tagesringe"></svg></div>
@@ -397,8 +412,6 @@ body.haspill main.wrap{padding-bottom:180px}
  </section>
  <section class="card" id="waterCard"></section>
  <section class="card" id="weekCard"></section>
- <section class="card" id="sleepCard"></section>
- <section class="card" id="fokusCard"></section>
  <section class="card">
   <div class="row sb"><div><h3>Lust auf Süßes?</h3><p class="mute">Kein Verbot, nur ein kurzer Moment zum Entscheiden.</p></div><button class="btn hot sm" id="cravBtn">Optionen</button></div>
  </section>
@@ -410,7 +423,7 @@ body.haspill main.wrap{padding-bottom:180px}
  <section class="card"><div class="row sb"><h2>Deine Einheiten</h2><button class="btn ghost sm" id="editEx">Bearbeiten</button></div><div id="sessList"></div></section>
  <section class="card" id="homeCard"></section>
  <section class="card" id="runCard"></section>
- <section class="card"><h2>Letzte Einheiten</h2><ul class="list" id="woList"></ul></section>
+ <section class="card"><details class="fold"><summary><h2>Letzte Einheiten</h2><span class="tiny" id="woCount"></span></summary><ul class="list" id="woList"></ul></details></section>
 </main>
 
 <main class="wrap hide" id="v-essen">
@@ -434,12 +447,14 @@ body.haspill main.wrap{padding-bottom:180px}
 </main>
 
 <main class="wrap hide" id="v-fortschritt">
- <section class="card" id="wtCard"></section>
- <section class="card"><h2>Kraft</h2><div class="seg" id="exSeg"></div><svg class="chart" id="exChart" role="img" aria-label="Kraftverlauf"></svg><div id="exTable"></div></section>
- <section class="card" id="runStats"></section>
- <section class="card"><h2>Wochen</h2><p class="mute">Gute Woche = 3 Krafteinheiten, Eiweiß an mind. 4 Tagen, mind. 90 % sinnvoll gegessen. Kranke Tage zählen nicht dagegen.</p><div id="wkList"></div></section>
- <section class="card"><h2>Meilensteine</h2><div class="ms" id="msGrid"></div></section>
-</main>
+  <div class="seg psyseg" id="frSeg" role="tablist" aria-label="Bereiche"><button data-ft="ueber">Überblick</button><button data-ft="kraft">Kraft</button><button data-ft="gewicht">Gewicht</button><button data-ft="lauf">Laufen</button><button data-ft="wochen">Wochen</button></div>
+  <div data-fp="ueber"><section class="card" id="frOver"></section><section class="card"><h2>Meilensteine</h2><div class="ms" id="msGrid"></div></section></div>
+  <div data-fp="kraft" class="hide"><section class="card" id="krIndex"></section>
+   <section class="card"><h2>Einzelne Übung</h2><select class="inp" id="exPick" aria-label="Übung auswählen" style="margin-top:8px"></select><svg class="chart" id="exChart" role="img" aria-label="Kraftverlauf"></svg><div id="exTable"></div></section></div>
+  <div data-fp="gewicht" class="hide"><section class="card" id="wtCard"></section></div>
+  <div data-fp="lauf" class="hide"><section class="card" id="runStats"></section></div>
+  <div data-fp="wochen" class="hide"><section class="card"><h2>Wochen</h2><p class="mute">Gute Woche = 3 Krafteinheiten, Eiweiß an mind. 4 Tagen, mind. 90 % sinnvoll gegessen. Kranke Tage zählen nicht dagegen.</p><div id="wkList"></div></section></div>
+ </main>
 
 <main class="wrap hide" id="v-psyche">
  <div class="seg psyseg" id="psySeg" role="tablist" aria-label="Bereiche">
@@ -455,6 +470,7 @@ body.haspill main.wrap{padding-bottom:180px}
    <div id="pyBoost"></div>
   </section>
   <section class="card" id="pyToday"></section>
+  <section class="card" id="fokusCard"></section>
   <section class="card" id="pyTools"></section>
   <section class="card" id="pyKnowCard"><details><summary style="cursor:pointer"><h2 style="display:inline">Gut zu wissen</h2></summary><ul class="facts" id="pyKnow"></ul></details></section>
  </div>
@@ -546,9 +562,9 @@ body.haspill main.wrap{padding-bottom:180px}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-22.8"></script>
-<script src="anim.js?v=2026-12-22.8"></script>
-<script src="app.js?v=2026-12-22.8"></script>
+<script src="data.js?v=2026-12-22.9"></script>
+<script src="anim.js?v=2026-12-22.9"></script>
+<script src="app.js?v=2026-12-22.9"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

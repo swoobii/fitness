@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-22.8';
+const VERSION = '2026-12-22.9';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -441,10 +441,8 @@ function renderHeute() {
   items.push({ k: 'move', ...tr });
   // 2 Essen (wird abends abgeschlossen; erfolgreich, wenn kcal ±10 % und Eiweiß ≥ 90 %)
   const ev = dayEval(d);
-  items.push({ k: 'food', ico: '🥗', h: fd ? `Festtag: ${fd}` : ev.closed ? 'Essen abgeschlossen' : 'Essen & Eiweiß', done: ev.closed, ring: ev.closed && (ev.ok || !!fd),
-    p: fd ? 'Genieß den Tag. Er zählt nicht in die 90-%-Quote. Eiweiß trotzdem im Blick behalten.' : ev.closed ? evalText(ev) : `Rahmen heute: ${kc(ev.kLo)}–${kc(ev.kHi)} kcal und mindestens ${ev.pMin} g Eiweiß.`,
-    extra: `<div class="mini">${rangeBar('Eiweiß', t.p, ev.pMin, null, S.set.protein, 'g')}${rangeBar('Kalorien', t.k, ev.kLo, ev.kHi, kt, 'kcal')}${kcalNote(d)}</div>${!ev.closed && new Date().getHours() >= 16 ? gapHTML(d) : ''}`,
-    act: ev.closed ? `<button class="btn ghost" data-dayopen>Wieder öffnen</button>` : `<div class="acts2"><button class="btn" data-go="essen">Essen eintragen</button><button class="btn ghost" data-dayclose ${t.n ? '' : 'disabled'}>Tag abschließen</button></div>` });
+  items.push({ k: 'food', ico: '🥗', h: fd ? `Festtag: ${fd}` : ev.closed ? 'Essen abgeschlossen' : 'Essen & Eiweiß', done: ev.closed, ring: ev.closed && (ev.ok || !!fd), p: '',
+    extra: `<div class="mini minilink" data-go="essen" role="link" aria-label="Zum Essen">${rangeBar('Eiweiß', t.p, ev.pMin, null, S.set.protein, 'g')}${rangeBar('Kalorien', t.k, ev.kLo, ev.kHi, kt, 'kcal')}</div>` });
   // 3 Nahrungsergänzung
   const sl = suppList(d);
   if (sl.length) {
@@ -453,7 +451,7 @@ function renderHeute() {
     const nextT = FIT.SUPP_TIMES.find(([k]) => req.some(s => s.at === k && !taken[s.id]));
     items.push({ k: 'sup', ico: '💊', h: 'Nahrungsergänzung', done: nT === req.length,
       p: nT === req.length ? 'Alles für heute genommen.' : `${nT} von ${req.length} genommen${nextT ? ' · als Nächstes: ' + nextT[1].split(' (')[0].toLowerCase() : ''}.`,
-      extra: FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k && !(s.wk && s.wk.done)); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.cyc ? (s.cyc.on ? ` · Woche ${s.cyc.wk}/${s.cyc.of}` : ` · Pause bis ${dShort(s.cyc.until)}`) : s.wk ? ` · ${s.wk.n}/${s.wk.of} diese Woche` : s.optNow ? ' · freiwillig' : ''}${s.id === 'ashwa' && dayFood(d).some(f => (foodById(f.id) || {}).alc) ? ' · heute mit Alkohol: lieber auslassen' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('') });
+      extra: `<button class="suptog" data-suptog aria-expanded="${!!S.set.supOpen}">${S.set.supOpen ? 'Einklappen ▴' : 'Aufklappen ▾'}</button>` + (!S.set.supOpen ? '' : FIT.SUPP_TIMES.map(([k, l, ico]) => { const g = sl.filter(s => s.at === k && !(s.wk && s.wk.done)); return g.length ? `<div style="margin-top:10px"><div class="tiny" style="font-weight:800">${ico} ${l}</div>${g.map(s => `<label class="chk" style="margin:6px 0"><input type="checkbox" data-sup="${s.id}" ${taken[s.id] ? 'checked' : ''}><span style="flex:1">${esc(s.n)} <span class="tiny">· ${esc(s.dose)}${s.cyc ? (s.cyc.on ? ` · Woche ${s.cyc.wk}/${s.cyc.of}` : ` · Pause bis ${dShort(s.cyc.until)}`) : s.wk ? ` · ${s.wk.n}/${s.wk.of} diese Woche` : s.optNow ? ' · freiwillig' : ''}${s.id === 'ashwa' && dayFood(d).some(f => (foodById(f.id) || {}).alc) ? ' · heute mit Alkohol: lieber auslassen' : ''}</span></span><button class="x" data-supinfo="${s.id}" aria-label="Warum diese Zeit?" style="min-height:30px;min-width:30px;font-size:13px">?</button></label>`).join('')}</div>` : ''; }).join('')) });
   }
   // 4 Wiegen
   if (wd(d) === +S.set.weighDay) {
@@ -475,7 +473,9 @@ function renderHeute() {
   $('#nextLbl').textContent = cur ? 'Dein nächster Schritt' : 'Heute geschafft';
   $('#nextTitle').textContent = cur ? cur.h : 'Alles erledigt 🎉';
   $('#nextSub').textContent = cur ? '' : 'Morgen geht es weiter. Gute Erholung!';
-  $('#steps').innerHTML = items.map(i => `<li class="stepc ${i.done ? 'done' : i === cur ? 'cur' : ''}"><div class="no" aria-hidden="true">${i.done ? '✓' : i.ico}</div><div><h3>${esc(i.h)}</h3><p class="mute">${esc(i.p)}</p>${i.extra || ''}${i.act ? `<div class="acts">${i.act}</div>` : ''}</div></li>`).join('');
+  const stepLi = i => `<li class="stepc ${i.done ? 'done' : i === cur ? 'cur' : ''}"><div class="no" aria-hidden="true">${i.done ? '✓' : i.ico}</div><div><h3>${esc(i.h)}</h3>${i.p ? `<p class="mute">${esc(i.p)}</p>` : ''}${i.extra || ''}${i.act ? `<div class="acts">${i.act}</div>` : ''}</div></li>`;
+  const openI = items.filter(i => !i.done), dn = items.filter(i => i.done);
+  $('#steps').innerHTML = openI.map(stepLi).join('') + (dn.length ? `<li class="donewrap"><details ${openI.length ? '' : 'open'}><summary>✓ Erledigt · ${dn.length}</summary><ol class="steps">${dn.map(stepLi).join('')}</ol></details></li>` : '');
   if ($('#wtSave')) $('#wtSave').onclick = () => { const v = parseFloat(String($('#wtIn').value).replace(',', '.')); if (!(v > 30 && v < 250)) return toast('Bitte ein Gewicht in kg eingeben'); S.wt[d] = v; save(); checkMs(); renderAll(); toast('Gewicht gespeichert'); };
   // Banner
   let bn = '';
@@ -488,8 +488,7 @@ function renderHeute() {
   $('#hBanners').innerHTML = bn;
   safe(renderWater, '#waterCard');
   safe(renderWeekCard, '#weekCard');
-  safe(renderSleep, '#sleepCard');
-  safe(renderFokus, '#fokusCard');
+  safe(renderCheck, '#psyCheck');
   safe(renderReview, '#reviewHost');
 }
 function bar(l, v, max, u) {
@@ -558,6 +557,26 @@ function renderSleep() {
   if (h >= 4 && h < 12 && !(sl && sl.q)) { el.innerHTML = `<div class="row sb"><h3>🌙 Schlaf</h3></div>${sleepMorningQ(d)}`; return; }
   const eve = h >= 20 || h < 4, P0 = psy(), cc = P0.chp ? FIT.CHAL.list.find(x => x.id === P0.chp.id) : chalOfDay(), txt = eve ? 'Abendroutine und Hilfe, falls du wach liegst' : `${P0.chp ? 'Offene Challenge' : 'Challenge heute'}: ${cc ? cc.t : ''}`;
   el.innerHTML = `<div class="slmini"><div class="moon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><div style="flex:1;min-width:0"><h3>Psyche</h3><div class="tiny">${esc(txt)}</div></div>${eve ? '<button class="btn ghost sm" data-go="schlaf">Schlaf</button>' : '<button class="btn sm" data-gosouv>Ansehen</button>'}</div>`;
+}
+/* Psyche-Check-in (morgens) und Check-out (abends): eine Stimmung, kein Pflichtprogramm. Gespeichert in S.psy.day[d].ci / .co */
+const ciDay = () => new Date().getHours() < 4 ? addD(today(), -1) : today();
+function renderCheck() {
+  const el = $('#psyCheck'), h = new Date().getHours(), d = ciDay(), P0 = psy(), td = P0.day[d] || {}, sl = S.sleep[today()];
+  const morning = h >= 4 && h < 17, mood = k => `<div class="cimood" role="group" aria-label="Stimmung">${MOODS.map((m, i) => `<button data-${k}="${i + 1}" aria-pressed="${(td[k] || {}).m === i + 1}">${m}</button>`).join('')}</div>`;
+  if (morning && !td.ci) {
+    el.innerHTML = `<div class="row sb"><h3>☀️ Check-in</h3><span class="tiny">10 Sekunden</span></div><p class="mute" style="margin-top:4px">Wie startest du in den Tag?</p>${mood('ci')}
+      ${h < 12 && !(sl && sl.q) ? `<p class="tiny" style="margin-top:12px">Und die Nacht, ganz grob?</p><div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><button class="btn ghost sm" data-slq="1">Zäh</button><button class="btn ghost sm" data-slq="2">Geht so</button><button class="btn ghost sm" data-slq="3">Gut</button></div>` : ''}`;
+  } else if (!morning && !td.co) {
+    el.innerHTML = `<div class="row sb"><h3>🌙 Check-out</h3><span class="tiny">10 Sekunden</span></div><p class="mute" style="margin-top:4px">Wie war der Tag insgesamt?</p>${mood('co')}
+      <div class="fld" style="margin-top:12px"><label for="coGood">Etwas Gutes heute (freiwillig)</label><input id="coGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>`;
+    $('#coGood').onchange = () => { const x = (P0.day[d] = P0.day[d] || {}); x.g = $('#coGood').value.trim().slice(0, 160); save(); };
+  } else { el.classList.add('hide'); el.innerHTML = ''; return; }
+  el.classList.remove('hide');
+}
+function saveCheck(k, m) {
+  const P0 = psy(), d = ciDay(), x = (P0.day[d] = P0.day[d] || {});
+  x[k] = { m, t: Date.now() }; if (k === 'co' && !x.m) x.m = m;
+  save(); renderAll(); toast(k === 'ci' ? 'Check-in gespeichert. Einen guten Tag!' : 'Check-out gespeichert. Der Tag ist erledigt.');
 }
 /* Schlaf-Bereich (KVT-I-Bausteine): kein Messen, keine Punkte. */
 function renderSchlaf() {
@@ -700,6 +719,7 @@ function renderTraining() {
    <p class="tiny" style="margin-top:10px">Phasen: Dranbleiben bis Februar → Grundlage März/April → Halbmarathon-Aufbau ab Mai. Läufe bisher: ${runs.length}${runs.length ? ', zuletzt am ' + dShort(runs[runs.length - 1].date) : ''}</p>
    <button class="btn" data-run="easy" style="margin-top:12px">Lauf eintragen</button>`;
   const last = S.wo.slice(-12).reverse();
+  $('#woCount').textContent = S.wo.length ? `${S.wo.length} gesamt` : '';
   $('#woList').innerHTML = last.length ? last.map((w, i) => `<li><span style="font-size:22px">${SESS_ICO[w.type] || '✅'}</span><div class="grow"><b>${esc(woTitle(w))}</b><div class="tiny">${dLong(w.date)}${w.dur ? ' · ' + w.dur + ' Min.' : ''}${w.prs ? ' · ' + w.prs + ' Rekord' + (w.prs > 1 ? 'e' : '') : ''}</div></div><button class="x" data-delwo="${S.wo.length - 1 - i}" aria-label="Eintrag löschen">×</button></li>`).join('') : '<li class="mute">Noch nichts eingetragen. Deine erste Einheit wartet.</li>';
 }
 
@@ -1355,39 +1375,78 @@ function chart(svg, series, opt = {}) {
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
 }
+/* Kraft-Index: Jede Hauptübung startet bei 100 (erstes Training in der App). Gezeigt wird der Durchschnitt aller Übungen,
+   je Übung der bessere Wert der letzten zwei Einheiten (glättet Tagesform). Gewichtsübungen: geschätztes 1-Wdh.-Maximum, Klimmzüge: Wiederholungen. */
+let frTab = 'ueber';
+function strengthData() {
+  const mains = FIT.ROTATION.flatMap(k => sessEx(k).map(e => ({ e, k }))).filter(o => o.e.kind === 'w' || o.e.id === 'klimm');
+  const wos = S.wo.filter(w => w.ex && !w.home && GYM.includes(w.type)).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const val = (e, sets) => e.kind === 'w' ? bestE1(sets) : Math.max(...sets.map(s => s.r));
+  const ex = mains.map(({ e, k }) => { const h = wos.filter(w => w.ex[e.id]).map(w => ({ d: w.date, v: val(e, w.ex[e.id]) })).filter(x => x.v > 0);
+    const base = h.length ? h[0].v : 0, last2 = h.slice(-2).map(x => x.v), cur = last2.length ? Math.max(...last2) : 0;
+    return { e, k, h, base, cur, pct: base ? cur / base - 1 : null }; });
+  const withData = ex.filter(x => x.base);
+  const idxAt = d => { const r = withData.map(x => { const h = x.h.filter(y => y.d <= d); if (!h.length) return null; const l = h.slice(-2).map(y => y.v); return Math.max(...l) / x.base; }).filter(v => v != null); return r.length ? r.reduce((a, b) => a + b, 0) / r.length * 100 : null; };
+  const weeks = []; if (wos.length) for (let m = monday(wos[0].date); m <= today(); m = addD(m, 7)) { const v = idxAt(addD(m, 6)); if (v != null) weeks.push([dayNum(addD(m, 6)), v]); }
+  const idx = withData.length ? idxAt(today()) : null;
+  const grp = FIT.ROTATION.map(k => { const xs = withData.filter(x => x.k === k); return { k, n: FIT.SESSIONS[k].name, pct: xs.length ? xs.reduce((a, x) => a + x.pct, 0) / xs.length : null }; });
+  const vol = m => S.wo.filter(w => w.ex && !w.home && GYM.includes(w.type) && w.date >= m && w.date <= addD(m, 6)).reduce((a, w) => a + Object.values(w.ex).flat().reduce((b, s) => b + (s.w || 0) * s.r, 0), 0);
+  return { ex, withData, weeks, idx, grp, volNow: vol(monday(today())), volPrev: vol(addD(monday(today()), -7)) };
+}
+const pctTxt = p => p == null ? '–' : (p >= 0 ? '+' : '−') + nf(Math.abs(p * 100), 0) + ' %';
 function renderFortschritt() {
-  const tr = wtTrend(), last = tr[tr.length - 1], adv = kcalAdvice();
-  const d = today();
+  $$('#frSeg [data-ft]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ft === frTab));
+  $$('#v-fortschritt [data-fp]').forEach(x => x.classList.toggle('hide', x.dataset.fp !== frTab));
+  const tr = wtTrend(), last = tr[tr.length - 1], adv = kcalAdvice(), d = today(), sd = strengthData();
+  const runs = S.wo.filter(w => w.type === 'run'), km = runs.reduce((a, r) => a + (r.km || 0), 0), mins = runs.reduce((a, r) => a + r.min, 0);
+  const weeks = []; for (let m = monday(d); dayNum(m) >= dayNum(S.set.start) && weeks.length < 12; m = addD(m, -7)) weeks.push(weekSummary(m));
+  const past = weeks.filter(s => s.m !== monday(d)), goodN = past.filter(s => s.good).length;
+  // Überblick
+  const dW = last ? last.t - P.startWeight : null;
+  $('#frOver').innerHTML = `<h2>Auf einen Blick</h2><div class="ovgrid">
+    <button class="ovt" data-ft="gewicht"><span>Gewicht (Trend)</span><b>${last ? nf(last.t) + ' kg' : '–'}</b><small>${dW == null ? 'noch keine Messung' : (dW > 0 ? '+' : '') + nf(dW) + ' kg seit Start · Ziel ' + nf(S.set.goal)}</small></button>
+    <button class="ovt" data-ft="kraft"><span>Kraft-Index</span><b class="${sd.idx > 100 ? 'up' : ''}">${sd.idx ? Math.round(sd.idx) : '–'}</b><small>${sd.idx ? pctTxt(sd.idx / 100 - 1) + ' seit dem ersten Training' : 'nach dem ersten Studio-Training'}</small></button>
+    <button class="ovt" data-ft="lauf"><span>Laufen</span><b>${nf(km)} km</b><small>${runs.length} Läufe · ${Math.round(mins / 6) / 10} Std.</small></button>
+    <button class="ovt" data-ft="wochen"><span>Gute Wochen</span><b>${goodN}/${past.length}</b><small>${weeks[0] ? 'diese Woche: ' + weeks[0].str + ' Kraft · ' + weeks[0].runs + ' Lauf' : 'ab Woche 1'}</small></button></div>
+    ${adv ? `<div class="banner warn" style="margin-bottom:0">${esc(adv.text)} <button class="btn sm" data-ft="gewicht" style="margin-top:8px">Ansehen</button></div>` : ''}`;
+  // Kraft
+  const top = sd.withData.filter(x => x.h.length >= 2).sort((a, b) => b.pct - a.pct).slice(0, 3), pls = sd.withData.filter(x => plateau(x.e.id));
+  const short = n => n.replace(/ \(.*\)$/, '').replace(/ (mit|am|an der|sitzend|stehend).*$/, '');
+  $('#krIndex').innerHTML = `<div class="row sb"><h2>Kraft-Index</h2><span class="pill ${sd.idx > 100 ? 'ok' : 'acc'}">${sd.idx ? Math.round(sd.idx) : '–'}</span></div>
+    <p class="tiny" style="margin-top:4px">Alle Hauptübungen zusammengefasst. Dein erstes Training = 100. Steigt die Linie, wirst du insgesamt stärker.</p>
+    <svg class="chart" id="krChart" role="img" aria-label="Kraft-Index über die Wochen"></svg>
+    <div class="grp3">${sd.grp.map(g => `<div><b class="${g.pct > 0 ? 'up' : ''}" style="${g.pct > 0 ? 'color:var(--acc)' : ''}">${pctTxt(g.pct)}</b><span>${esc(g.n)}</span></div>`).join('')}</div>
+    ${top.length ? `<h3 style="margin-top:16px">Größte Fortschritte</h3><ul class="list">${top.map(x => `<li><span class="grow">${esc(short(x.e.n))}</span><b style="color:var(--acc)">${pctTxt(x.pct)}</b></li>`).join('')}</ul>` : ''}
+    ${pls.length ? `<p class="tiny" style="margin-top:10px"><b style="color:var(--warn)">Plateau:</b> ${pls.map(x => esc(short(x.e.n))).join(', ')}. Im Training gibt es dafür den Knopf „10 % leichter neu aufbauen“.</p>` : ''}
+    <p class="tiny" style="margin-top:10px">Volumen diese Woche: ${kc(sd.volNow)} kg${sd.volPrev ? ` (Vorwoche ${kc(sd.volPrev)} kg)` : ''}.</p>`;
+  chart($('#krChart'), [{ pts: sd.weeks.length ? [[sd.weeks[0][0], 100], [sd.weeks[sd.weeks.length - 1][0] + (sd.weeks.length < 2 ? 7 : 0), 100]] : [], color: 'var(--mute)', dash: 1, w: 1 }, { pts: sd.weeks, color: 'var(--acc)', dots: 1 }], { dec: 0, empty: 'Startet mit dem ersten Studio-Training' });
+  if (!sd.ex.find(x => x.e.id === exSel)) exSel = sd.ex[0] && sd.ex[0].e.id;
+  $('#exPick').innerHTML = FIT.ROTATION.map(k => `<optgroup label="${esc(FIT.SESSIONS[k].name)}">${sd.ex.filter(x => x.k === k).map(x => `<option value="${x.e.id}" ${x.e.id === exSel ? 'selected' : ''}>${esc(short(x.e.n))}${x.pct != null && x.h.length >= 2 ? ' · ' + pctTxt(x.pct) : ''}</option>`).join('')}</optgroup>`).join('');
+  $('#exPick').onchange = () => { exSel = $('#exPick').value; renderFortschritt(); };
+  const sx = sd.ex.find(x => x.e.id === exSel), isBw = sx && sx.e.kind !== 'w', hist = sx ? sx.h : [];
+  chart($('#exChart'), [{ pts: hist.map(h => [dayNum(h.d), h.v]), color: 'var(--acc)', dots: 1 }], { dec: 0, empty: 'Noch kein Training mit dieser Übung' });
+  const pr = S.prog[exSel], hs = S.wo.filter(w => w.ex && w.ex[exSel] && !w.home);
+  $('#exTable').innerHTML = `<p class="tiny">${isBw ? 'Beste Wiederholungen pro Einheit.' : 'Geschätztes Maximum für 1 Wiederholung (aus Gewicht × Wiederholungen).'} Aktuelles Ziel: ${pr ? (pr.w ? nf(pr.w) + ' kg × ' : '') + pr.t : '–'}${plateau(exSel) ? ' · <b style="color:var(--warn)">Plateau</b>' : ''}</p>
+  ${hs.length ? `<details class="fold" style="margin-top:8px"><summary><h3 style="font-size:15px">Letzte Einheiten</h3><span class="tiny">${hs.length}</span></summary><ul class="list">${hs.slice(-6).reverse().map(w => `<li class="tiny"><span class="grow">${dShort(w.date)}</span>${w.ex[exSel].map(s => (s.w ? nf(s.w) + '×' : '') + s.r).join(' · ')}</li>`).join('')}</ul></details>` : ''}`;
+  // Gewicht
   $('#wtCard').innerHTML = `<div class="row sb"><h2>Gewicht</h2><span class="pill acc">Ziel ${nf(S.set.goal)} kg</span></div>
-  <div class="stats"><div class="stat"><b>${nf(P.startWeight)}</b><span>Start</span></div><div class="stat"><b>${last ? nf(last.t) : '–'}</b><span>Trend</span></div><div class="stat"><b>${last ? (last.t - P.startWeight > 0 ? '+' : '') + nf(last.t - P.startWeight) : '–'}</b><span>kg seit Start</span></div></div>
+  <div class="stats"><div class="stat"><b>${nf(P.startWeight)}</b><span>Start</span></div><div class="stat"><b>${last ? nf(last.t) : '–'}</b><span>Trend</span></div><div class="stat"><b>${last ? (dW > 0 ? '+' : '') + nf(dW) : '–'}</b><span>kg seit Start</span></div></div>
   <svg class="chart" id="wtChart" role="img" aria-label="Gewichtsverlauf mit Trendlinie"></svg>
   <p class="tiny">Punkte = Messungen, Linie = Trend, gestrichelt = Ziel. Gemessen wird 1× pro Woche (${WDL[S.set.weighDay]}).${creaPhase(d) ? ' Kreatin-Einlagerung läuft: +1–2 kg Wasser sind normal.' : ''}</p>
   ${adv ? `<div class="banner warn">${esc(adv.text)} <button class="btn sm" id="advOk" style="margin-top:8px">Übernehmen</button></div>` : ''}
   <div class="row" style="margin-top:12px"><input class="inp" type="date" id="wtD" value="${d}" style="flex:1" aria-label="Datum"><input class="inp" type="text" inputmode="decimal" autocomplete="off" id="wtV" placeholder="kg" style="width:96px" aria-label="Gewicht in kg"><button class="btn sm" id="wtAdd">Eintragen</button></div>
-  ${tr.length ? `<details class="sess"><summary><b style="flex:1">Alle Messungen</b><span class="tiny">${tr.length}</span></summary><ul class="list" style="padding:0 14px 10px">${[...tr].reverse().map(p => `<li><span class="grow">${dLong(p.d)}</span><b>${nf(p.v)} kg</b><button class="x" data-delwt="${p.d}" aria-label="Messung löschen">×</button></li>`).join('')}</ul></details>` : ''}`;
+  ${tr.length ? `<details class="fold" style="margin-top:14px"><summary><h3 style="font-size:15px">Alle Messungen</h3><span class="tiny">${tr.length}</span></summary><ul class="list">${[...tr].reverse().map(p => `<li><span class="grow">${dLong(p.d)}</span><b>${nf(p.v)} kg</b><button class="x" data-delwt="${p.d}" aria-label="Messung löschen">×</button></li>`).join('')}</ul></details>` : ''}`;
   const goalPts = tr.length ? [[dayNum(tr[0].d), S.set.goal], [Math.max(dayNum(tr[tr.length - 1].d), dayNum(tr[0].d) + 7), S.set.goal]] : [];
   chart($('#wtChart'), [{ pts: goalPts, color: 'var(--hot)', dash: 1, w: 1.5 }, { pts: tr.map(p => [dayNum(p.d), p.v]), color: 'var(--mute)', line: false, dots: 1 }, { pts: tr.map(p => [dayNum(p.d), p.t]), color: 'var(--acc)' }], { dec: 1, empty: 'Erste Messung am Wiegetag eintragen' });
   $('#wtAdd').onclick = () => { const v = parseFloat(String($('#wtV').value).replace(',', '.')); if (!(v > 30 && v < 250)) return toast('Bitte ein Gewicht in kg eingeben'); S.wt[$('#wtD').value || d] = v; save(); checkMs(); renderAll(); toast('Gespeichert'); };
   if ($('#advOk')) $('#advOk').onclick = () => { S.set.kcalRest += adv.dir; S.set.advAt = d; save(); renderAll(); toast(`Neuer Grundbedarf: ${kc(S.set.kcalRest)} kcal`); };
-  // Kraft
-  const mains = FIT.ROTATION.flatMap(k => sessEx(k)).filter(e => e.kind === 'w' || e.id === 'klimm');
-  if (!mains.find(e => e.id === exSel)) exSel = mains[0] && mains[0].id;
-  $('#exSeg').innerHTML = mains.map(e => `<button aria-pressed="${e.id === exSel}" data-exsel="${e.id}">${esc(e.n.replace(/ \(.*\)$/, '').split(' ').slice(0, 2).join(' '))}</button>`).join('');
-  const hist = S.wo.filter(w => w.ex && w.ex[exSel] && !w.home).map(w => ({ d: w.date, b: bestE1(w.ex[exSel]), sets: w.ex[exSel] }));
-  const ex = findEx(exSel), isBw = ex && ex.kind !== 'w';
-  chart($('#exChart'), [{ pts: hist.map(h => [dayNum(h.d), isBw ? Math.max(...h.sets.map(s => s.r)) : h.b]), color: 'var(--acc)', dots: 1 }], { dec: 0, empty: 'Noch kein Training mit dieser Übung' });
-  const pr = S.prog[exSel];
-  $('#exTable').innerHTML = `<p class="tiny">${isBw ? 'Beste Wiederholungen pro Einheit.' : 'Geschätztes Maximum für 1 Wiederholung (aus Gewicht × Wiederholungen).'} Aktuelles Ziel: ${pr ? (pr.w ? nf(pr.w) + ' kg × ' : '') + pr.t : '–'}${pr && pr.base ? ` · alter Wert: ${nf(pr.base)} kg` : ''}${plateau(exSel) ? ' · <b style="color:var(--warn)">Plateau</b>' : ''}</p>
-  ${hist.length ? `<ul class="list">${hist.slice(-5).reverse().map(h => `<li class="tiny"><span class="grow">${dShort(h.d)}</span>${h.sets.map(s => (s.w ? nf(s.w) + '×' : '') + s.r).join(' · ')}</li>`).join('')}</ul>` : ''}`;
   // Laufen
-  const runs = S.wo.filter(w => w.type === 'run'), km = runs.reduce((a, r) => a + (r.km || 0), 0), mins = runs.reduce((a, r) => a + r.min, 0);
   const pace = r => r.km ? `${Math.floor(r.min / r.km)}:${pad2(Math.round((r.min / r.km % 1) * 60))} min/km` : '';
   $('#runStats').innerHTML = `<h2>Laufen</h2><div class="stats"><div class="stat"><b>${runs.length}</b><span>Läufe</span></div><div class="stat"><b>${nf(km)}</b><span>km gesamt</span></div><div class="stat"><b>${Math.round(mins / 60 * 10) / 10}</b><span>Stunden</span></div></div>
   <svg class="chart" id="runChart" role="img" aria-label="Laufdauer über die Zeit"></svg>
-  ${runs.length ? `<ul class="list">${runs.slice(-6).reverse().map(r => `<li class="tiny"><span class="grow">${dShort(r.date)} · ${({ easy: 'locker', long: 'lang', tempo: 'zügig' })[r.rt] || ''}</span>${r.min} Min.${r.km ? ' · ' + nf(r.km) + ' km · ' + pace(r) : ''}${r.cough ? ' · 😷' : ''}</li>`).join('')}</ul>` : ''}`;
+  ${runs.length ? `<details class="fold" style="margin-top:8px"><summary><h3 style="font-size:15px">Letzte Läufe</h3><span class="tiny">${runs.length}</span></summary><ul class="list">${runs.slice(-8).reverse().map(r => `<li class="tiny"><span class="grow">${dShort(r.date)} · ${({ easy: 'locker', long: 'lang', tempo: 'zügig' })[r.rt] || ''}</span>${r.min} Min.${r.km ? ' · ' + nf(r.km) + ' km · ' + pace(r) : ''}</li>`).join('')}</ul></details>` : ''}`;
   chart($('#runChart'), [{ pts: runs.map(r => [dayNum(r.date), r.min]), color: 'var(--hot)', dots: 1 }], { empty: 'Noch kein Lauf eingetragen' });
   // Wochen
-  const weeks = []; for (let m = monday(d); dayNum(m) >= dayNum(S.set.start) && weeks.length < 12; m = addD(m, -7)) weeks.push(weekSummary(m));
   $('#wkList').innerHTML = weeks.length ? weeks.map(s => `<div class="wk"><span class="pill ${s.good ? 'ok' : s.m === monday(d) ? 'acc' : 'warn'}">W${weekNo(s.m)}</span><div><b style="font-size:14px">${s.str} Kraft · ${s.runs} Lauf · ${s.wf.quote == null ? '–' : Math.round(s.wf.quote * 100) + ' %'}</b><div class="tiny">${dShort(s.m)}–${dShort(addD(s.m, 6))}${s.sick ? ` · ${s.sick} Tage krank` : ''}${s.wt ? ` · ${nf(s.wt)} kg` : ''}</div></div><span>${s.good ? '✓' : s.m === monday(d) ? '…' : ''}</span></div>`).join('') : '<p class="mute">Startet mit Woche 1.</p>';
   $('#msGrid').innerHTML = FIT.MILESTONES.map(m => `<div class="${S.ms[m.id] ? 'got' : ''}" title="${esc(m.d)}"><b>${m.ico}</b>${esc(m.t)}<div class="tiny">${S.ms[m.id] ? dShort(S.ms[m.id]) : esc(m.d)}</div></div>`).join('');
 }
@@ -1822,11 +1881,13 @@ function renderPsyche() {
   // Heute
   const next = P.lad.filter(s => !s.done).sort((a, b) => a.ex - b.ex)[0];
   $('#pyToday').innerHTML = `<div class="row sb"><h2>Heute</h2><span class="pill lav">${nToday.length ? nToday.length + ' notiert' : 'ruhig bisher'}</span></div>
+   <p class="tiny" style="margin-top:8px">Check-in: <b>${td.ci ? MOODS[td.ci.m - 1] : 'noch offen'}</b> · Check-out: <b>${td.co ? MOODS[td.co.m - 1] : 'noch offen'}</b></p>
    <p class="tiny" style="margin-top:8px">Wie geht’s dir insgesamt?</p>
    <div class="seg" id="pyMood" style="flex-wrap:nowrap">${MOODS.map((m, i) => `<button data-mood="${i + 1}" aria-pressed="${td.m === i + 1}" style="flex:1;padding:0 4px">${m}</button>`).join('')}</div>
    <div class="fld" style="margin-top:10px"><label for="pyBrave">Heute trotzdem gemacht (mutig, wertvoll)</label><input id="pyBrave" autocomplete="off" value="${esc(td.b || '')}" placeholder="z. B. Training trotz Kopfkino"></div>
    <div class="fld"><label for="pyGood">Etwas Gutes heute</label><input id="pyGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>
    ${next ? `<div class="lad" style="margin-top:12px"><div class="lv">${next.ex}</div><div style="flex:1;min-width:0"><div class="tiny">Nächste Stufe deiner Mut-Leiter</div><b>${esc(next.t)}</b></div><button class="btn sm" data-lpr="${next.id}">Üben</button></div>` : ''}`;
+  safe(renderFokus, '#fokusCard');
   // Werkzeuge
   $('#pyTools').innerHTML = `<h2>Werkzeuge</h2><p class="tiny" style="margin-top:4px">Für den Moment und zum Üben an guten Tagen.</p>` + FIT.PSY.tools.map(t => `<details class="rec" style="margin-top:8px"><summary><div><b>${esc(t.t)}</b><div class="tiny">${esc(t.s)}</div></div></summary><div class="body"><ul style="margin:0;padding-left:18px">${t.b.map(x => `<li style="margin:4px 0;font-size:15px">${esc(x)}</li>`).join('')}</ul>${t.id === 'delay' ? '<button class="btn sm" id="pyDelay" style="margin-top:10px">Welle starten</button>' : ''}</div></details>`).join('');
   // Muster
@@ -1864,6 +1925,14 @@ function renderPsyche() {
     if (moods.length >= 3) html += `<p class="tiny" style="margin-top:12px">Stimmung im Schnitt: ${nf(moods.reduce((a, b) => a + b, 0) / moods.length, 1)} von 5 (${moods.length} Tage).</p>`;
     html += `<p class="tiny" style="margin-top:12px">Wie oft Kreise kommen, kannst du nicht direkt steuern. Wie du darauf reagierst, schon. Darauf kommt es an.</p>`;
   }
+  { const days = Array.from({ length: 14 }, (_, i) => addD(d, i - 13)), ci = days.map(x => (P.day[x] || {}).ci), co = days.map(x => (P.day[x] || {}).co);
+    const av = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null, ciM = ci.filter(Boolean).map(x => x.m), coM = co.filter(Boolean).map(x => x.m);
+    const a1 = av(ciM), a2 = av(coM);
+    html += `<h3 style="margin-top:18px">Check-ins der letzten 14 Tage</h3>
+      <div class="cigrid"><span></span>${days.map(x => `<span style="text-align:center">${WD[wd(x)].slice(0, 1)}</span>`).join('')}
+      <span>Morgens</span>${ci.map(x => `<i class="${x ? 'm' + x.m : ''}" title="${x ? MOODS[x.m - 1] : 'kein Check-in'}"></i>`).join('')}
+      <span>Abends</span>${co.map(x => `<i class="${x ? 'm' + x.m : ''}" title="${x ? MOODS[x.m - 1] : 'kein Check-out'}"></i>`).join('')}</div>
+      <p class="tiny" style="margin-top:8px">${a1 != null || a2 != null ? `Im Schnitt morgens ${a1 != null ? nf(a1, 1) : '–'}, abends ${a2 != null ? nf(a2, 1) : '–'} von 5. ${ciM.length >= 3 && coM.length >= 3 && a2 > a1 ? 'Abends geht es dir meist besser als morgens: Der Tag trägt dich.' : 'Schwankungen sind normal und kein Urteil über dich.'}` : 'Check-in und Check-out erscheinen morgens und abends auf der Startseite.'}</p>`; }
   $('#pyStats').innerHTML = html;
   // Verlauf
   const last = P.n.slice(-30).reverse();
@@ -1964,7 +2033,7 @@ $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : 
 $('#v-psyche').addEventListener('click', psyClick);
 $('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -1983,6 +2052,10 @@ document.addEventListener('click', e => {
   if (ds.kreis != null) return kreisSheet();
   if (ds.gosouv != null) { pyTab = 'souv'; location.hash = '#psyche'; return; }
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
+  if (ds.ci) return saveCheck('ci', +ds.ci);
+  if (ds.co) return saveCheck('co', +ds.co);
+  if (ds.suptog != null) { S.set.supOpen = !S.set.supOpen; save(); return renderHeute(); }
+  if (ds.ft) { frTab = ds.ft; return renderFortschritt(); }
   if (ds.slq) { const d = today(); S.sleep[d] = { ...(S.sleep[d] || {}), q: +ds.slq }; save(); renderAll(); toast(+ds.slq === 1 ? 'Danke. Heute trotzdem normal aufstehen und bewegen, dann wird die nächste Nacht leichter.' : 'Danke!'); return; }
   if (ds.water) { const d = today(), was = S.water[d] || 0, g = waterGoal(d); S.water[d] = Math.max(0, was + +ds.water); save(); renderWater(); if (was < g && S.water[d] >= g) toast('💧 Wasserziel erreicht'); return; }
   if (ds.dayclose != null) { const d = ds.d || today(); const e2 = dayEval(d); S.day[d] = { ...(S.day[d] || {}), closed: 1 }; save(); renderAll(); toast(e2.ok ? '✓ Tag im Rahmen abgeschlossen' : 'Tag abgeschlossen'); return; }
