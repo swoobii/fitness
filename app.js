@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-22.1';
+const VERSION = '2026-12-22.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,6 +48,16 @@ function load(o) {
     S.sess = {};
     for (const [k, v] of Object.entries(FIT.SESSIONS)) S.sess[k] = v.ex.map(e => JSON.parse(JSON.stringify(e)));
   }
+  // Plan-Update: Übungsliste und Reihenfolge aus data.js übernehmen. Eigene Gewichte, Pausen und selbst angelegte Übungen bleiben.
+  if ((S.planV || 1) < (FIT.PLAN_V || 1)) {
+    const all = {}; for (const k of FIT.ROTATION) for (const e of S.sess[k] || []) all[e.id] = e;
+    const fitIds = new Set(Object.values(FIT.SESSIONS).flatMap(v => v.ex.map(e => e.id))), dropped = new Set(['latengP', 'latmasch']);
+    for (const [k, v] of Object.entries(FIT.SESSIONS)) {
+      const own = (S.sess[k] || []).filter(e => !fitIds.has(e.id) && !dropped.has(e.id));
+      S.sess[k] = v.ex.map(f => all[f.id] ? { ...JSON.parse(JSON.stringify(f)), rest: all[f.id].rest || f.rest } : JSON.parse(JSON.stringify(f))).concat(own);
+    }
+    S.planV = FIT.PLAN_V;
+  }
   for (const k of FIT.ROTATION) for (const e of S.sess[k]) initProg(e);
   // Home-Varianten (Übungsname für daheim) immer aus data.js übernehmen; Gewichte und Fortschritt bleiben unberührt
   for (const [k, v] of Object.entries(FIT.SESSIONS)) for (const e of (S.sess[k] || [])) { const f = v.ex.find(x => x.id === e.id); if (f && f.home) e.home = JSON.parse(JSON.stringify(f.home)); }
@@ -57,7 +67,8 @@ function load(o) {
 function initProg(e) {
   if (S.prog[e.id]) return;
   // Wiedereinstieg nach der Erkältung: 90 % der alten Gewichte
-  S.prog[e.id] = { w: e.kind === 'w' ? roundTo(e.w * 0.9, e.inc || 2.5) : 0, t: e.lo, st: 0, base: e.w };
+  const fresh = ['brustrud', 'curlsch', 'hipthrust'].includes(e.id);
+  S.prog[e.id] = { w: e.kind === 'w' ? roundTo(e.w * (fresh ? 1 : 0.9), e.inc || 2.5) : 0, t: e.lo, st: 0, base: e.w };
 }
 try { const raw = localStorage.getItem(KEY); load(raw ? JSON.parse(raw) : null); } catch (e) { load(null); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Speichern fehlgeschlagen: Speicher voll?'); } };
@@ -78,11 +89,18 @@ const woOn = d => S.wo.filter(w => w.date === d);
 const GYM = ['push', 'pull', 'legs'];
 const isStrength = w => GYM.includes(w.type) || w.type === 'home';
 function weekWos(d) { const m = monday(d), e = addD(m, 6); return S.wo.filter(w => w.date >= m && w.date <= e); }
-function nextGym() {
-  const last = [...S.wo].reverse().find(w => GYM.includes(w.type));
-  if (!last) return 'push';
-  return FIT.ROTATION[(FIT.ROTATION.indexOf(last.type) + 1) % 3];
+/* Reihenfolge der Studio-Einheiten: zuerst die, die am längsten her ist (Push → Pull → Beine).
+   Beine nie am Tag vor dem langen Lauf: dann wird getauscht, Beine kommen beim nächsten Termin. */
+function gymOrder(before) {
+  const last = k => { for (let i = S.wo.length - 1; i >= 0; i--) { const w = S.wo[i]; if (w.type === k && (!before || w.date < before)) return w.date; } return ''; };
+  return FIT.ROTATION.map((k, i) => ({ k, d: last(k), i })).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i).map(x => x.k);
 }
+function nextGym(d) {
+  const o = gymOrder(d);
+  if (d && o[0] === 'legs' && longRunTomorrow(d)) return o[1];
+  return o[0];
+}
+function longRunTomorrow(d) { const t = addD(d, 1); return slotFor(t) === 'run2' && runPhase(t).perWeek >= 2; }
 function slotFor(d) {
   let slot = FIT.WEEK[wd(d)].slot;
   if (slot === 'rest' && runPhase(d).perWeek >= 2) slot = 'run2';
@@ -98,14 +116,19 @@ function planFor(d) {
   for (let i = wd(d) + 1; i < 7; i++) if (['gym'].includes(FIT.WEEK[i].slot)) restGymSlots++;
   const slot = slotFor(d);
   const need = Math.max(0, 3 - gymDone);
-  if (slot === 'gym') return need > 0 ? { kind: 'gym', s: nextGym() } : { kind: 'rest', why: '3 Studio-Einheiten sind schon geschafft.' };
+  if (slot === 'gym') return need > 0 ? { kind: 'gym', s: nextGym(d), swap: nextGym(d) !== gymOrder(d)[0] } : { kind: 'rest', why: '3 Studio-Einheiten sind schon geschafft.' };
   if (slot === 'flex' && fest(d)) return { kind: 'rest', why: fest(d) + ': genieß den Tag.' };
-  if (slot === 'flex') return need > restGymSlots ? { kind: 'gym', s: nextGym(), flex: 1 } : { kind: 'rest', why: 'Ausweichtag: frei, außer du willst etwas nachholen.' };
+  if (slot === 'flex') return need > restGymSlots ? { kind: 'gym', s: nextGym(d), flex: 1 } : { kind: 'rest', why: 'Ausweichtag: frei, außer du willst etwas nachholen.' };
   if (slot === 'run') return { kind: 'run', rt: 'easy', min: runPhase(d).easy };
   if (slot === 'run2') return runDone >= runPhase(d).perWeek ? { kind: 'rest' } : { kind: 'run', rt: 'long', min: longRunMin(d) };
   if (slot === 'home' && S.day[d] && S.day[d].skipHome) return { kind: 'rest', why: 'Mittags-Zirkel heute ausgelassen.' };
-  if (slot === 'home') return { kind: 'home', c: FIT.HOME[S.homeIdx % FIT.HOME.length] };
-  if (need > 0 && wd(d) === 6) return { kind: 'gym', s: nextGym(), flex: 1, opt: 1 };
+  if (slot === 'home') {
+    let c = FIT.HOME[S.homeIdx % FIT.HOME.length];
+    const legsYday = woOn(addD(d, -1)).some(w => w.type === 'legs');
+    if (legsYday && c.id === 'C') c = FIT.HOME[(S.homeIdx + 1) % FIT.HOME.length];
+    return { kind: 'home', c, why: legsYday ? 'Gestern Beine: heute ein Zirkel ohne Beinfokus.' : '' };
+  }
+  if (need > 0 && wd(d) === 6) return { kind: 'gym', s: nextGym(d), flex: 1, opt: 1 };
   return { kind: 'rest' };
 }
 function longRunMin(d) {
@@ -409,11 +432,11 @@ function renderHeute() {
   else if (moved) tr = { ico: SESS_ICO[wos[0].type] || '✅', h: 'Bewegung erledigt', p: wos.map(woTitle).join(' · '), done: true };
   else if (p.kind === 'gym') {
     const ss = FIT.SESSIONS[p.s];
-    tr = { ico: SESS_ICO[p.s], h: `${ss.name}${S.set.home ? ' daheim' : ''}${p.opt ? ' (zum Nachholen)' : ''}`, p: `${ss.sub} · ${p.flex ? 'Ausweichtag, ' : ''}${FIT.WEEK[wd(d)].label}`, act: `<button class="btn" data-start="${p.s}">Training starten</button>` };
+    tr = { ico: SESS_ICO[p.s], h: `${ss.name}${S.set.home ? ' daheim' : ''}${p.opt ? ' (zum Nachholen)' : ''}`, p: `${ss.sub} · ${p.flex ? 'Ausweichtag, ' : ''}${FIT.WEEK[wd(d)].label}${p.swap ? ' · Beine nicht vor dem langen Lauf, die kommen beim nächsten Termin' : ''}`, act: `<button class="btn" data-start="${p.s}">Training starten</button>` };
   } else if (p.kind === 'run') {
     tr = { ico: '🏃', h: p.rt === 'long' ? 'Langer Lauf' : 'Lockerer Lauf', p: `${p.min[0]}${p.min[1] !== p.min[0] ? '–' + p.min[1] : ''} Min. · durch die Nase atmen, Tempo zum Plaudern`, act: `<button class="btn" data-run="${p.rt}">Lauf eintragen</button>` };
   } else if (p.kind === 'home') {
-    tr = { ico: '🏠', h: p.c.name, p: `Home-Workout, ca. ${p.c.dur} Min. · Kraft + Zirkel`, act: `<div class="acts2"><button class="btn" data-home="${p.c.id}">Zirkel starten</button><button class="btn ghost" data-skiphome>Heute nicht</button></div>` };
+    tr = { ico: '🏠', h: p.c.name, p: `Home-Workout, ca. ${p.c.dur} Min. · Kraft + Zirkel${p.why ? ' · ' + p.why : ''}`, act: `<div class="acts2"><button class="btn" data-home="${p.c.id}">Zirkel starten</button><button class="btn ghost" data-skiphome>Heute nicht</button></div>` };
   } else tr = { ico: '🌿', h: 'Erholung', p: (p.why ? p.why + ' ' : '') + 'Ein Spaziergang tut trotzdem gut.', done: true, act: `<button class="btn ghost" data-other>Doch etwas gemacht? Eintragen</button>` };
   items.push({ k: 'move', ...tr });
   // 2 Essen (wird abends abgeschlossen; erfolgreich, wenn kcal ±10 % und Eiweiß ≥ 90 %)
@@ -652,7 +675,7 @@ function renderReview() {
 /* ---------- Training-Ansicht ---------- */
 let editMode = false;
 function renderTraining() {
-  const d = today(), p = planFor(d), ng = nextGym(), ss = FIT.SESSIONS[ng];
+  const d = today(), p = planFor(d), ng = p.kind === 'gym' ? p.s : nextGym(d), ss = FIT.SESSIONS[ng];
   $('#homeSw').checked = !!S.set.home;
   $('#trHero').innerHTML = `<div class="nextlbl">${p.kind === 'gym' && !woOn(d).some(w => GYM.includes(w.type)) ? 'Heute dran' : 'Nächste Studio-Einheit'}</div>
    <h2 style="font-size:24px;margin-top:2px">${SESS_ICO[ng]} ${ss.name}${S.set.home ? ' daheim' : ''}</h2><p class="mute">${ss.sub} · Woche ${Math.max(1, weekNo(d))}: ${phaseName(d)}</p>

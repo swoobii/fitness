@@ -49,14 +49,14 @@ FIT.SESSIONS = {
       { id: 'seiten', n: 'Seitenheben sitzend mit Kurzhanteln', s: 4, lo: 8, hi: 15, w: 7.5, inc: 1, rest: 45, kind: 'w',
         tip: 'Langsam ablassen (3 Sek.), Ellbogen führt, nicht schwingen. Variante: einarmig am Kabelzug, Start vor der gegenüberliegenden Hüfte (Cross-Body). So hat der seitliche Delta auch in der Dehnung Spannung.',
         home: { n: 'Seitenheben mit Teraband', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'kreuz', n: 'Kabelzug über Kreuz stehend (Flys)', s: 3, lo: 12, hi: 20, w: 12.5, inc: 1.25, rest: 45, kind: 'w',
+        home: { n: 'Flys mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
+      { id: 'pushdown', n: 'Trizepsdrücken am Kabelzug mit Seil', s: 3, lo: 10, hi: 15, w: 11.3, inc: 1.25, rest: 45, kind: 'w',
+        home: { n: 'Trizepsstrecken mit Teraband über Kopf', kind: 'bw', lo: 12, hi: 20 } },
       { id: 'crunch', n: 'Crunches Negativbank', s: 3, lo: 15, hi: 25, w: 0, inc: 0, rest: 40, kind: 'bw',
         home: { n: 'Crunches auf der Matte, langsam', kind: 'bw', lo: 15, hi: 25 } },
       { id: 'beinheb', n: 'Beinheben am Gerät', s: 3, lo: 12, hi: 20, w: 0, inc: 0, rest: 40, kind: 'bw',
-        home: { n: 'Hängendes Knieheben in den Bauchschlaufen', kind: 'bw', lo: 8, hi: 15 } },
-      { id: 'pushdown', n: 'Trizepsdrücken am Kabelzug mit Seil', s: 3, lo: 10, hi: 15, w: 11.3, inc: 1.25, rest: 45, kind: 'w',
-        home: { n: 'Trizepsstrecken mit Teraband über Kopf', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'latengP', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 60, kind: 'w',
-        home: { n: 'Ringrudern an den Deckengriffen', kind: 'bw', lo: 8, hi: 15 } }
+        home: { n: 'Hängendes Knieheben in den Bauchschlaufen', kind: 'bw', lo: 8, hi: 15 } }
     ],
     stretch: [['Brust-Dehnung gegen die Wand', '2 × 45 Sek.'], ['Dehnung für Brust und Rücken', '60 Sek.'], ['Schulterdehnung', '2 × 30 Sek.'], ['Dehnung des seitlichen Nackens', '2 × 20 Sek.']]
   },
@@ -66,49 +66,55 @@ FIT.SESSIONS = {
       { id: 'klimm', n: 'Klimmzüge mit breitem Obergriff', s: 4, lo: 4, hi: 8, w: 0, inc: 0, rest: 105, kind: 'bw', main: 1,
         tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht.',
         home: { n: 'Klimmzüge an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
-      { id: 'dips', n: 'Barrenstütze (Dips)', s: 3, lo: 8, hi: 12, w: 0, inc: 0, rest: 75, kind: 'bw',
-        home: { n: 'Dips am Stuhl oder an der Sofakante', kind: 'bw', lo: 8, hi: 15 } },
       { id: 'latbreit', n: 'Latzug mit breitem Obergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 75, kind: 'w', main: 1,
         home: { n: 'Latzug mit Teraband (Band oben fixiert)', kind: 'bw', lo: 12, hi: 20 } },
       { id: 'rudern', n: 'Kabelrudern sitzend, breiter Parallelgriff', s: 3, lo: 8, hi: 12, w: 52, inc: 2.5, rest: 75, kind: 'w', main: 1,
         home: { n: 'Kettlebell-Rudern einarmig, 16 kg', kind: 'bw', lo: 10, hi: 15 } },
+      { id: 'brustrud', n: 'Brustgestütztes Rudern an der Maschine', s: 3, lo: 8, hi: 12, w: 45, inc: 2.5, rest: 75, kind: 'w',
+        tip: 'Neu: Bisher gab es viel Latzug, aber kaum Rudern. Rudern macht den Rücken dick und hält die Schultern gesund. Startgewicht geschätzt, die App passt es an.',
+        home: { n: 'Kettlebell-Rudern einarmig, 3 Sek. ablassen', kind: 'bw', lo: 10, hi: 15 } },
+      { id: 'dips', n: 'Barrenstütze (Dips)', s: 3, lo: 8, hi: 12, w: 0, inc: 0, rest: 75, kind: 'bw',
+        home: { n: 'Dips am Stuhl oder an der Sofakante', kind: 'bw', lo: 8, hi: 15 } },
       { id: 'face', n: 'Face Pulls am Seilzug stehend', s: 3, lo: 12, hi: 20, w: 32, inc: 2.5, rest: 45, kind: 'w',
         home: { n: 'Face Pulls mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
-      { id: 'latmasch', n: 'Universal Lat-Pulldown Maschine', s: 3, lo: 8, hi: 12, w: 60, inc: 2.5, rest: 60, kind: 'w',
-        home: { n: 'Ringrudern, Füße weiter vorne', kind: 'bw', lo: 8, hi: 15 } },
-      { id: 'kreuz', n: 'Kabelzug über Kreuz stehend', s: 3, lo: 12, hi: 20, w: 12.5, inc: 1.25, rest: 45, kind: 'w',
-        home: { n: 'Flys mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
       { id: 'latengL', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 60, kind: 'w',
-        home: { n: 'Bizepscurls mit Curlstange', kind: 'bw', lo: 10, hi: 15 } }
+        home: { n: 'Klimmzüge im Untergriff an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
+      { id: 'curlsch', n: 'Schrägbank-Curls mit Kurzhanteln', s: 3, lo: 8, hi: 12, w: 10, inc: 1, rest: 60, kind: 'w',
+        tip: 'Neu: Direktes Bizepstraining hat gefehlt. Auf der Schrägbank sind die Arme hinter dem Körper, so wird der Bizeps in der Dehnung belastet. Langsam ablassen.',
+        home: { n: 'Bizepscurls mit Curlstange, 3 Sek. ablassen', kind: 'bw', lo: 10, hi: 15 } }
     ],
     stretch: [['Dead Hang an der Klimmzugstange (Griffkraft, entlastet die Wirbelsäule)', '2 × 30–45 Sek.'], ['Dehnung des breiten Rückenmuskels', '45 Sek.'], ['Brust-Dehnung gegen die Wand', '30 Sek.'], ['Schulterdehnung', '15 Sek.'], ['Dehnung für Brust und Rücken', '45 Sek.'], ['Dehnung des seitlichen Nackens', '20 Sek.']]
   },
   legs: {
     name: 'Beine', sub: 'Oberschenkel · Po · Waden', color: 'var(--acc)',
     ex: [
+      { id: 'hack', n: 'Hackenschmidt-Kniebeuge, breiter Stand', s: 3, lo: 8, hi: 12, w: 100, inc: 5, rest: 120, kind: 'w', main: 1,
+        home: { n: 'Bulgarische Kniebeuge mit Kurzhantel', kind: 'bw', lo: 8, hi: 12 } },
       { id: 'goblet', n: 'Goblet-Kniebeuge', s: 3, lo: 10, hi: 15, w: 25, inc: 2.5, rest: 75, kind: 'w',
         home: { n: 'Goblet-Kniebeuge mit 16-kg-Kettlebell, 3 Sek. runter', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'rdl', n: 'Rumänisches Kreuzheben', s: 3, lo: 8, hi: 12, w: 50, inc: 2.5, rest: 90, kind: 'w',
+        tip: 'Hintere Oberschenkel und Po, wichtig fürs Laufen und gegen Rückenschmerzen. Stange nah am Körper.',
+        home: { n: 'Kettlebell-Swings', kind: 'bw', lo: 15, hi: 25 } },
+      { id: 'hipthrust', n: 'Hip Thrust (Langhantel oder Maschine)', s: 3, lo: 8, hi: 12, w: 60, inc: 5, rest: 90, kind: 'w', main: 1,
+        tip: 'Neu: Der Po ist der stärkste Muskel für Laufen und Haltung und kam bisher nur nebenbei vor. Oben 1 Sek. halten, Kinn zur Brust. Startgewicht geschätzt, die App passt es an.',
+        home: { n: 'Hip Thrust mit 16-kg-Kettlebell, Schultern auf dem Sofa', kind: 'bw', lo: 12, hi: 20 } },
       { id: 'lunges', n: 'Gehende Ausfallschritte mit Gewichten', s: 3, lo: 16, hi: 24, w: 20, inc: 2.5, rest: 75, kind: 'w',
         tip: 'Wiederholungen = Schritte gesamt.',
         home: { n: 'Ausfallschritte mit Kettlebell', kind: 'bw', lo: 16, hi: 24 } },
       { id: 'beuger', n: 'Beinbeuger Maschine sitzend', s: 3, lo: 10, hi: 15, w: 45, inc: 2.5, rest: 60, kind: 'w',
         home: { n: 'Einbeiniges Kreuzheben mit Kettlebell', kind: 'bw', lo: 8, hi: 12 } },
-      { id: 'waden', n: 'Senkrechtes Wadenheben Maschine', s: 3, lo: 15, hi: 25, w: 79, inc: 5, rest: 45, kind: 'w',
-        home: { n: 'Wadenheben einbeinig an der Stufe, mit Kurzhantel', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'hack', n: 'Hackenschmidt-Kniebeuge, breiter Stand', s: 3, lo: 8, hi: 12, w: 100, inc: 5, rest: 120, kind: 'w', main: 1,
-        home: { n: 'Bulgarische Kniebeuge mit Kurzhantel', kind: 'bw', lo: 8, hi: 12 } },
       { id: 'strecker', n: 'Beinstrecker Maschine', s: 3, lo: 10, hi: 15, w: 52, inc: 2.5, rest: 45, kind: 'w',
         home: { n: 'Wandsitzen', kind: 't', lo: 40, hi: 75 } },
-      { id: 'rdl', n: 'Rumänisches Kreuzheben (Vorschlag)', s: 3, lo: 8, hi: 12, w: 50, inc: 2.5, rest: 90, kind: 'w', opt: 1,
-        tip: 'Neu von mir: Bisher fehlt eine Übung für die hintere Kette. Hilft auch beim Laufen. Startgewicht bewusst leicht. Im Bearbeiten-Modus entfernbar.',
-        home: { n: 'Kettlebell-Swings', kind: 'bw', lo: 15, hi: 25 } }
+      { id: 'waden', n: 'Senkrechtes Wadenheben Maschine', s: 3, lo: 15, hi: 25, w: 79, inc: 5, rest: 45, kind: 'w',
+        home: { n: 'Wadenheben einbeinig an der Stufe, mit Kurzhantel', kind: 'bw', lo: 12, hi: 20 } }
     ],
     stretch: [['Dehnung des Gluteus Maximus', '30 Sek. je Seite'], ['Dehnung mit gestrecktem Bein', '30 Sek. je Seite'], ['Liegende Gesäßdehnung', '45 Sek.']]
   }
 };
 FIT.ROTATION = ['push', 'pull', 'legs'];
+FIT.PLAN_V = 2; // Plan-Version: gespeicherte Pläne werden an die neue Übungsliste angepasst (Gewichte bleiben)
 FIT.REST_V = 2; // Pausenzeiten-Version: bei Änderung werden gespeicherte Pausen aktualisiert
-FIT.REST = {"bank": 120, "schraeg": 90, "arnold": 75, "seiten": 45, "crunch": 40, "beinheb": 40, "pushdown": 45, "latengP": 60, "klimm": 105, "dips": 75, "latbreit": 75, "rudern": 75, "face": 45, "latmasch": 60, "kreuz": 45, "latengL": 60, "goblet": 75, "lunges": 75, "beuger": 60, "waden": 45, "hack": 120, "strecker": 45, "rdl": 90};
+FIT.REST = {"brustrud": 75, "curlsch": 60, "hipthrust": 90, "bank": 120, "schraeg": 90, "arnold": 75, "seiten": 45, "crunch": 40, "beinheb": 40, "pushdown": 45, "latengP": 60, "klimm": 105, "dips": 75, "latbreit": 75, "rudern": 75, "face": 45, "latmasch": 60, "kreuz": 45, "latengL": 60, "goblet": 75, "lunges": 75, "beuger": 60, "waden": 45, "hack": 120, "strecker": 45, "rdl": 90};
 
 /* Mittagspause daheim: 20–25 Min. Kettlebell-Zirkel, abwechselnd A/B/C.
    Wegen des Hustens: Tempo so, dass du überwiegend durch die Nase atmen kannst. */
@@ -494,6 +500,10 @@ FIT.TECH = {
   waden: { anim: 'calf', how: ['Fußballen auf der Kante, Knie fast gestreckt.', 'Ganz tief in die Dehnung, 1 Sekunde halten.', 'Ganz hoch auf die Zehen, kurz halten.'], err: ['Wippen ohne volle Bewegung', 'Knie beugen und mitschieben'] },
   hack: { anim: 'hack', how: ['Rücken ganz ans Polster, Füße breit und etwas weiter vorn.', 'So tief, wie der untere Rücken am Polster bleibt.', 'Über die ganze Fußsohle hochdrücken, oben nicht durchstrecken.'], err: ['Knie fallen nach innen', 'Po löst sich unten vom Polster'] },
   strecker: { anim: 'legext', how: ['Rücken an die Lehne, Polster vorn am Schienbein.', 'Beine strecken und oben 1 Sekunde fest anspannen.', 'Langsam ablassen.'], err: ['Mit Schwung hochkicken', 'Po hebt vom Sitz ab'] },
+  brustrud: { anim: 'row', how: ['Brust ans Polster, Griffe so einstellen, dass die Arme gestreckt sind.', 'Ellbogen nach hinten ziehen, Schulterblätter zusammen, oben kurz halten.', 'Langsam zurück, bis du zwischen den Schulterblättern eine Dehnung spürst.'], err: ['Brust löst sich vom Polster', 'Mit Schwung ziehen'] },
+  curlsch: { anim: 'curl', how: ['Schrägbank auf etwa 45–60°, Rücken anlehnen, Arme hängen hinter dem Körper.', 'Kurzhanteln nach oben beugen, Ellbogen bleiben ruhig.', 'In 3 Sekunden ganz nach unten ablassen.'], err: ['Ellbogen wandern nach vorn', 'Mit dem Oberkörper schwingen'] },
+  hipthrust: { anim: 'hipthrust', how: ['Schulterblätter an die Bankkante, Stange mit Polster auf der Hüfte, Füße hüftbreit.', 'Hüfte nach oben drücken, bis Oberkörper und Oberschenkel eine Linie bilden. Oben Po fest anspannen.', 'Kontrolliert absenken, ohne den Po abzulegen.'], err: ['Hohlkreuz oben', 'Füße zu weit weg, dann arbeiten die Oberschenkelrückseiten statt des Pos'] },
+  h_hipthrust: { anim: 'hipthrust', how: ['Schulterblätter an die Sofakante, Kettlebell auf die Hüfte.', 'Hüfte hoch, bis alles eine Linie ist, oben 2 Sek. halten.', 'Langsam absenken.'], err: ['Hohlkreuz oben'] },
   rdl: { anim: 'rdl', how: ['Stange nah an den Beinen, Knie leicht gebeugt.', 'Hüfte nach hinten schieben, Rücken gerade, bis du hinten am Oberschenkel eine Dehnung spürst.', 'Hüfte nach vorn bringen und aufrichten, oben Po anspannen.'], err: ['Rundrücken', 'Zu einer Kniebeuge werden (Knie zu stark beugen)'] },
   h_bank: { anim: 'pushup', how: ['Hände auf den Liegestützgriffen, Füße erhöht, Körper bildet eine Linie.', 'Brust zwischen die Griffe absenken, Ellbogen schräg nach hinten.', 'Hochdrücken, Bauch und Po bleiben fest.'], err: ['Hüfte hängt durch', 'Nur halbe Bewegung'] },
   h_schraeg: { anim: 'floorpress', how: ['Auf dem Rücken, Knie aufgestellt, Kurzhantel über der Brust.', 'Ablassen, bis der Oberarm den Boden berührt.', 'Hochdrücken, Seite wechseln.'], err: ['Ellbogen auf den Boden knallen lassen'] },
