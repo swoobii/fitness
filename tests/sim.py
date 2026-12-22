@@ -234,6 +234,8 @@ async def main():
                     ok('Suche findet Zutaten (miso) mit Trefferzahl', ni > 0 and await pg.locator('#fGrid [data-bk]').count() == ni)
                     await pg.fill('#fSearch', 'Thai Curry'); await pg.click('[data-fmode="dish"]'); await pg.wait_for_timeout(80)
                     ok('Suche mit zwei Wörtern findet Gerichte', await pg.locator('#fGrid [data-food="g_greencurry"]').count() == 1)
+                    await pg.fill('#fSearch', 'ratatouille'); await pg.wait_for_timeout(80)
+                    ok('Europäische Klassiker auffindbar (Ratatouille)', await pg.locator('#fGrid [data-food^="e_ratat"]').count() >= 3)
                     await pg.click('#sheetX')
                 await pg.click('#shopTop'); await pg.fill('#shopNew', f'Hafermilch {ds}'); await pg.click('#shopAdd')
                 ok('Eigener Einkaufsposten', await S(pg, f"S.shopX.some(x=>x.t==='Hafermilch {ds}')"))
