@@ -67,7 +67,7 @@ FIT.SESSIONS = {
     name: 'Pull', sub: 'Rücken · Bizeps · hintere Schulter', color: 'var(--lav)',
     ex: [
       { id: 'klimm', n: 'Klimmzüge mit breitem Obergriff', s: 4, lo: 4, hi: 8, w: 0, inc: 0, rest: 105, kind: 'bw', main: 1,
-        tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht. Ellbogen-Schutz: Kribbeln im Ring- oder kleinen Finger heißt Satz beenden. Im neutralen Griff (Alternative) ist es oft angenehmer.',
+        tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht. Nerven-Schutz: Kribbeln in Zeige- oder Mittelfinger heißt Satz beenden. Oben nicht lange halten. Im neutralen Griff (Alternative) ist es oft angenehmer.',
         home: { n: 'Klimmzüge an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
       { id: 'latbreit', n: 'Latzug mit breitem Obergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 75, kind: 'w', main: 1,
         home: { n: 'Latzug mit Teraband (Band oben fixiert)', kind: 'bw', lo: 12, hi: 20 } },
@@ -77,7 +77,7 @@ FIT.SESSIONS = {
         tip: 'Neu: Bisher gab es viel Latzug, aber kaum Rudern. Rudern macht den Rücken dick und hält die Schultern gesund. Startgewicht geschätzt, die App passt es an.',
         home: { n: 'Kettlebell-Rudern einarmig, 3 Sek. ablassen', kind: 'bw', lo: 10, hi: 15 } },
       { id: 'hyper', n: 'Rückenstrecker (Hyperextensions)', s: 3, lo: 12, hi: 20, w: 0, inc: 0, rest: 60, kind: 'bw',
-        tip: 'Neu für den Rücken: kräftigt die Muskeln entlang der Wirbelsäule und den Po. Bis zur geraden Linie, nicht überstrecken. Schaffst du 3 × 20, nimm eine Scheibe vor die Brust. Ersetzt die Dips: Die tiefe Ellbogenbeugung unter Last reizt den Ellennerv.',
+        tip: 'Neu für den Rücken: kräftigt die Muskeln entlang der Wirbelsäule und den Po. Bis zur geraden Linie, nicht überstrecken. Schaffst du 3 × 20, nimm eine Scheibe vor die Brust. Ersetzt die Dips: Die tiefe Ellbogenbeugung unter Last reizt den Nerv am Ellbogen.',
         home: { n: 'Superman auf der Matte (2 Sek. halten)', kind: 'bw', lo: 10, hi: 15 } },
       { id: 'face', n: 'Face Pulls am Seilzug stehend', s: 3, lo: 12, hi: 20, w: 32, inc: 2.5, rest: 45, kind: 'w',
         home: { n: 'Face Pulls mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
@@ -99,7 +99,7 @@ FIT.SESSIONS = {
         tip: 'Ersetzt die Goblet-Kniebeuge: Dort hält man das Gewicht minutenlang mit stark gebeugten Ellbogen vor der Brust. Unterer Rücken bleibt am Polster.',
         home: { n: 'Kniebeuge mit Kettlebell, Arme hängen (Kettlebell zwischen den Beinen)', kind: 'bw', lo: 12, hi: 20 } },
       { id: 'rdl', n: 'Rumänisches Kreuzheben', s: 3, lo: 8, hi: 12, w: 50, inc: 2.5, rest: 90, kind: 'w',
-        tip: 'Hintere Oberschenkel und Po, wichtig fürs Laufen und gegen Rückenschmerzen. Stange nah am Körper.',
+        tip: 'Hintere Oberschenkel und Po, wichtig fürs Laufen und gegen Rückenschmerzen. Stange nah am Körper. Arme bleiben gestreckt; wenn der Griff nachlässt, Zughilfen nutzen.',
         home: { n: 'Kettlebell-Swings', kind: 'bw', lo: 15, hi: 25 } },
       { id: 'hipthrust', n: 'Hip Thrust (Langhantel oder Maschine)', s: 3, lo: 8, hi: 12, w: 60, inc: 5, rest: 90, kind: 'w', main: 1,
         tip: 'Neu: Der Po ist der stärkste Muskel für Laufen und Haltung und kam bisher nur nebenbei vor. Oben 1 Sek. halten, Kinn zur Brust. Startgewicht geschätzt, die App passt es an.',
@@ -1674,7 +1674,7 @@ for (const h of FIT.HOME) for (const b of h.blocks) for (const x of b.ex) { if (
       { id: 'superman2', n: 'Superman auf der Matte', kind: 'bw', anim: 'plank', how: ['Bauchlage, Arme nach vorn.', 'Arme, Brust und Beine leicht abheben, 2 Sek. halten.', 'Ablegen.'] }],
     hammerP: [
       { id: 'kabelhammer', n: 'Hammercurls am Kabel mit Seil', kind: 'w', w: 15, inc: 2.5, anim: 'curl' },
-      { id: 'revcurl', n: 'Reverse Curls mit SZ-Stange (Obergriff)', kind: 'w', w: 15, inc: 2.5, anim: 'curl', how: ['Stange im Obergriff, Ellbogen am Körper.', 'Hochbeugen bis etwa Brusthöhe.', 'Langsam ablassen.'] }],
+      { id: 'hammerseil2', n: 'Hammercurls einarmig am Kabel', kind: 'w', w: 7.5, inc: 1.25, anim: 'curl' }],
     beinpresse: [
       { id: 'hackeng', n: 'Hackenschmidt-Kniebeuge, enger Stand', kind: 'w', f: 0.7, inc: 5, anim: 'hack' },
       { id: 'smithsq2', n: 'Kniebeuge an der Multipresse', kind: 'w', f: 0.45, inc: 2.5, anim: 'squat' },
@@ -1684,7 +1684,7 @@ for (const h of FIT.HOME) for (const b of h.blocks) for (const x of b.ex) { if (
     revflyP: [{ id: 'hpullap', n: 'Band Pull-Aparts', anim: 'facepull' }, { id: 'hvorgeb2', n: 'Vorgebeugtes Seitheben mit Kurzhantel', anim: 'facepull' }],
     aussenrot: [{ id: 'harlieg', n: 'Außenrotation seitlich liegend mit Kurzhantel', anim: 'facepull' }],
     hyper: [{ id: 'hbirddog', n: 'Bird Dog (je Seite)', anim: 'plank' }, { id: 'hbridge3', n: 'Glute Bridge, 2 Sek. halten', anim: 'hipthrust' }],
-    hammerP: [{ id: 'hbandhammer', n: 'Hammercurls mit Teraband', anim: 'curl' }, { id: 'hcurlrev', n: 'Reverse Curls mit Curlstange (Obergriff)', anim: 'curl' }],
+    hammerP: [{ id: 'hbandhammer', n: 'Hammercurls mit Teraband', anim: 'curl' }, { id: 'hhammer2', n: 'Hammercurls einarmig, 3 Sek. ablassen', anim: 'curl' }],
     beinpresse: [{ id: 'hbulg3', n: 'Bulgarische Kniebeuge, Kurzhantel hängend', anim: 'split' }, { id: 'hairsq2', n: 'Kniebeugen langsam (4 Sek. runter)', anim: 'airsquat' }],
   });
   Object.assign(FIT.ALT_HX, {
@@ -1702,4 +1702,4 @@ Object.assign(FIT.TECH, {
   h_aussenrot: { n: 'Außenrotation mit Teraband', anim: 'facepull', how: ['Band auf Ellbogenhöhe fixieren, Ellbogen am Körper.', 'Unterarm nach außen drehen.', 'Langsam zurück.'], err: [] },
 });
 for (const k of ['ksquat', 'pullapart', 'curl']) FIT.TECH['hx_' + k] = FIT.HX[k];
-FIT.ELBOW = ['Kribbeln oder Taubheit im Ring- oder kleinen Finger heißt: Satz beenden, Arm ausschütteln. Nicht „durchziehen“.', 'Ellbogen-Innenseite nie aufstützen, weder auf einem Polster noch am Schreibtisch oder auf der Armlehne.', 'Tiefe Beugung unter Last und langes Halten mit stark gebeugtem Arm meiden. Deshalb sind Dips, Goblet-Kniebeuge, Überkopf-Trizeps und Schrägbank-Curls raus.', 'Nachts den Arm möglichst gestreckt lassen. Ein locker um den Ellbogen gewickeltes Handtuch hilft gegen nächtliches Anwinkeln.', 'Beim Handy und am Laptop den Arm öfter strecken und den Ellbogen nicht lange spitz gebeugt halten.', 'Wird es häufiger, bleibt die Taubheit oder lässt die Kraft in der Hand nach: ärztlich abklären lassen. Eine Nervenmessung zeigt, wie es dem Nerv geht. Nervengleitübungen am besten von der Physiotherapie zeigen lassen.'];
+FIT.ELBOW = ['Deine Beschwerden (Zeige- und Mittelfinger, nur bei gebeugtem Arm) passen zum Mittelnerv, der am Ellbogen bzw. Unterarm eingeengt wird. Gebeugter Ellbogen unter Last, kräftiges Greifen und Eindrehen des Unterarms reizen ihn, gestreckt hat er Ruhe.', 'Kribbeln oder Taubheit in Zeige- oder Mittelfinger heißt: Satz beenden, Arm strecken und ausschütteln. Nicht „durchziehen“.', 'Tiefe Beugung unter Last und langes Halten mit stark gebeugtem Arm meiden. Deshalb sind Dips, Goblet-Kniebeuge, Überkopf-Trizeps und Schrägbank-Curls raus.', 'Curls nur mit neutralem Griff (Hammercurls), nicht im Untergriff eindrehen und keine Reverse Curls. Oben nicht zusammenquetschen.', 'Beim Rudern, Kreuzheben und bei Klimmzügen Zughilfen (Straps) nutzen, wenn der Griff zum Limit wird. Dann musst du weniger fest zupacken.', 'Im Alltag: Handy und Laptop nicht lange mit spitz gebeugtem Arm halten, öfter strecken. Nachts den Arm möglichst gestreckt lassen.', 'Wird es häufiger, bleibt die Taubheit oder lässt die Kraft in der Hand nach: ärztlich abklären lassen. Eine Nervenmessung zeigt, an welcher Stelle der Nerv eingeengt ist.'];
