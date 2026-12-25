@@ -49,12 +49,15 @@ FIT.SESSIONS = {
       { id: 'seiten', n: 'Seitenheben sitzend mit Kurzhanteln', s: 4, lo: 8, hi: 15, w: 7.5, inc: 1, rest: 45, kind: 'w',
         tip: 'Langsam ablassen (3 Sek.), Ellbogen führt, nicht schwingen. Variante: einarmig am Kabelzug, Start vor der gegenüberliegenden Hüfte (Cross-Body). So hat der seitliche Delta auch in der Dehnung Spannung.',
         home: { n: 'Seitenheben mit Teraband', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'kreuz', n: 'Kabelzug über Kreuz stehend (Flys)', s: 3, lo: 12, hi: 20, w: 12.5, inc: 1.25, rest: 45, kind: 'w',
-        home: { n: 'Flys mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
+      { id: 'revflyP', n: 'Reverse Butterfly an der Maschine', s: 3, lo: 12, hi: 20, w: 30, inc: 2.5, rest: 45, kind: 'w',
+        tip: 'Neu für Haltung: hintere Schulter und oberer Rücken ziehen die Schultern zurück. Arme fast gestreckt, Schulterblätter am Ende zusammen. Ersetzt die Flys, Brust bekommt mit Bank- und Schrägbankdrücken genug.',
+        home: { n: 'Vorgebeugtes Seitheben mit Kurzhantel oder Band Pull-Aparts', kind: 'bw', lo: 15, hi: 25 } },
       { id: 'pushdown', n: 'Trizepsdrücken am Kabelzug mit Seil', s: 3, lo: 10, hi: 15, w: 11.3, inc: 1.25, rest: 45, kind: 'w',
-        home: { n: 'Trizepsstrecken mit Teraband über Kopf', kind: 'bw', lo: 12, hi: 20 } },
-      { id: 'crunch', n: 'Crunches Negativbank', s: 3, lo: 15, hi: 25, w: 0, inc: 0, rest: 40, kind: 'bw',
-        home: { n: 'Crunches auf der Matte, langsam', kind: 'bw', lo: 15, hi: 25 } },
+        tip: 'Ellbogen-Schutz: Trizeps nur am Kabel nach unten, nicht über Kopf. Die Arme bleiben dabei weniger stark gebeugt.',
+        home: { n: 'Trizepsdrücken mit Teraband (Band oben an der Tür fixiert)', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'aussenrot', n: 'Außenrotation am Kabelzug (Schulter)', s: 2, lo: 12, hi: 20, w: 5, inc: 1.25, rest: 45, kind: 'w',
+        tip: 'Neu für Haltung: kräftigt die Rotatorenmanschette, die den Oberarmkopf zentriert. Leichtes Gewicht, langsam, Ellbogen am Körper (Handtuch dazwischen).',
+        home: { n: 'Außenrotation mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
       { id: 'beinheb', n: 'Beinheben am Gerät', s: 3, lo: 12, hi: 20, w: 0, inc: 0, rest: 40, kind: 'bw',
         home: { n: 'Hängendes Knieheben in den Bauchschlaufen', kind: 'bw', lo: 8, hi: 15 } }
     ],
@@ -64,7 +67,7 @@ FIT.SESSIONS = {
     name: 'Pull', sub: 'Rücken · Bizeps · hintere Schulter', color: 'var(--lav)',
     ex: [
       { id: 'klimm', n: 'Klimmzüge mit breitem Obergriff', s: 4, lo: 4, hi: 8, w: 0, inc: 0, rest: 105, kind: 'bw', main: 1,
-        tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht.',
+        tip: 'Ganz hängen, Brust zur Stange. Schaffst du 4 × 8, nimm ein Zusatzgewicht. Ellbogen-Schutz: Kribbeln im Ring- oder kleinen Finger heißt Satz beenden. Im neutralen Griff (Alternative) ist es oft angenehmer.',
         home: { n: 'Klimmzüge an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
       { id: 'latbreit', n: 'Latzug mit breitem Obergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 75, kind: 'w', main: 1,
         home: { n: 'Latzug mit Teraband (Band oben fixiert)', kind: 'bw', lo: 12, hi: 20 } },
@@ -73,16 +76,18 @@ FIT.SESSIONS = {
       { id: 'brustrud', n: 'Brustgestütztes Rudern an der Maschine', s: 3, lo: 8, hi: 12, w: 45, inc: 2.5, rest: 75, kind: 'w',
         tip: 'Neu: Bisher gab es viel Latzug, aber kaum Rudern. Rudern macht den Rücken dick und hält die Schultern gesund. Startgewicht geschätzt, die App passt es an.',
         home: { n: 'Kettlebell-Rudern einarmig, 3 Sek. ablassen', kind: 'bw', lo: 10, hi: 15 } },
-      { id: 'dips', n: 'Barrenstütze (Dips)', s: 3, lo: 8, hi: 12, w: 0, inc: 0, rest: 75, kind: 'bw',
-        home: { n: 'Dips am Stuhl oder an der Sofakante', kind: 'bw', lo: 8, hi: 15 } },
+      { id: 'hyper', n: 'Rückenstrecker (Hyperextensions)', s: 3, lo: 12, hi: 20, w: 0, inc: 0, rest: 60, kind: 'bw',
+        tip: 'Neu für den Rücken: kräftigt die Muskeln entlang der Wirbelsäule und den Po. Bis zur geraden Linie, nicht überstrecken. Schaffst du 3 × 20, nimm eine Scheibe vor die Brust. Ersetzt die Dips: Die tiefe Ellbogenbeugung unter Last reizt den Ellennerv.',
+        home: { n: 'Superman auf der Matte (2 Sek. halten)', kind: 'bw', lo: 10, hi: 15 } },
       { id: 'face', n: 'Face Pulls am Seilzug stehend', s: 3, lo: 12, hi: 20, w: 32, inc: 2.5, rest: 45, kind: 'w',
         home: { n: 'Face Pulls mit Teraband', kind: 'bw', lo: 15, hi: 25 } },
-      { id: 'latengL', n: 'Latzug mit engem Untergriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 60, kind: 'w',
-        home: { n: 'Klimmzüge im Untergriff an den Deckengriffen', kind: 'bw', lo: 3, hi: 8 } },
-      { id: 'curlsch', n: 'Schrägbank-Curls mit Kurzhanteln', s: 3, lo: 8, hi: 12, w: 10, inc: 1, rest: 60, kind: 'w',
-        tip: 'Neu: Direktes Bizepstraining hat gefehlt. Auf der Schrägbank sind die Arme hinter dem Körper, so wird der Bizeps in der Dehnung belastet. Langsam ablassen.',
-        home: { n: 'Bizepscurls mit Curlstange, 3 Sek. ablassen', kind: 'bw', lo: 10, hi: 15 } }
-    ],
+      { id: 'latengL', n: 'Latzug mit engem Parallelgriff', s: 3, lo: 8, hi: 12, w: 59, inc: 2.5, rest: 60, kind: 'w',
+        tip: 'Parallelgriff statt Untergriff: schont den Ellbogen, trifft den Rücken genauso.',
+        home: { n: 'Klimmzüge eng an den Deckengriffen, Handflächen zueinander', kind: 'bw', lo: 3, hi: 8 } },
+      { id: 'hammerP', n: 'Hammercurls mit Kurzhanteln, stehend', s: 3, lo: 8, hi: 12, w: 12, inc: 1, rest: 60, kind: 'w',
+        tip: 'Neutraler Griff (Daumen oben) und frei stehend, ohne Polster unter dem Ellbogen. Oben nicht ganz zusammenquetschen, kontrolliert ablassen. Ersetzt die Schrägbank-Curls.',
+        home: { n: 'Hammercurls mit 10-kg-Kurzhantel, 3 Sek. ablassen', kind: 'bw', lo: 10, hi: 15 } }
+],
     stretch: [['Dead Hang an der Klimmzugstange (Griffkraft, entlastet die Wirbelsäule)', '2 × 30–45 Sek.'], ['Dehnung des breiten Rückenmuskels', '45 Sek.'], ['Brust-Dehnung gegen die Wand', '30 Sek.'], ['Schulterdehnung', '15 Sek.'], ['Dehnung für Brust und Rücken', '45 Sek.'], ['Dehnung des seitlichen Nackens', '20 Sek.']]
   },
   legs: {
@@ -90,8 +95,9 @@ FIT.SESSIONS = {
     ex: [
       { id: 'hack', n: 'Hackenschmidt-Kniebeuge, breiter Stand', s: 3, lo: 8, hi: 12, w: 100, inc: 5, rest: 120, kind: 'w', main: 1,
         home: { n: 'Bulgarische Kniebeuge mit Kurzhantel', kind: 'bw', lo: 8, hi: 12 } },
-      { id: 'goblet', n: 'Goblet-Kniebeuge', s: 3, lo: 10, hi: 15, w: 25, inc: 2.5, rest: 75, kind: 'w',
-        home: { n: 'Goblet-Kniebeuge mit 16-kg-Kettlebell, 3 Sek. runter', kind: 'bw', lo: 12, hi: 20 } },
+      { id: 'beinpresse', n: 'Beinpresse', s: 3, lo: 10, hi: 15, w: 120, inc: 5, rest: 90, kind: 'w',
+        tip: 'Ersetzt die Goblet-Kniebeuge: Dort hält man das Gewicht minutenlang mit stark gebeugten Ellbogen vor der Brust. Unterer Rücken bleibt am Polster.',
+        home: { n: 'Kniebeuge mit Kettlebell, Arme hängen (Kettlebell zwischen den Beinen)', kind: 'bw', lo: 12, hi: 20 } },
       { id: 'rdl', n: 'Rumänisches Kreuzheben', s: 3, lo: 8, hi: 12, w: 50, inc: 2.5, rest: 90, kind: 'w',
         tip: 'Hintere Oberschenkel und Po, wichtig fürs Laufen und gegen Rückenschmerzen. Stange nah am Körper.',
         home: { n: 'Kettlebell-Swings', kind: 'bw', lo: 15, hi: 25 } },
@@ -112,9 +118,9 @@ FIT.SESSIONS = {
   }
 };
 FIT.ROTATION = ['push', 'pull', 'legs'];
-FIT.PLAN_V = 2; // Plan-Version: gespeicherte Pläne werden an die neue Übungsliste angepasst (Gewichte bleiben)
+FIT.PLAN_V = 3; // Plan-Version: gespeicherte Pläne werden an die neue Übungsliste angepasst (Gewichte bleiben)
 FIT.REST_V = 2; // Pausenzeiten-Version: bei Änderung werden gespeicherte Pausen aktualisiert
-FIT.REST = {"brustrud": 75, "curlsch": 60, "hipthrust": 90, "bank": 120, "schraeg": 90, "arnold": 75, "seiten": 45, "crunch": 40, "beinheb": 40, "pushdown": 45, "latengP": 60, "klimm": 105, "dips": 75, "latbreit": 75, "rudern": 75, "face": 45, "latmasch": 60, "kreuz": 45, "latengL": 60, "goblet": 75, "lunges": 75, "beuger": 60, "waden": 45, "hack": 120, "strecker": 45, "rdl": 90};
+FIT.REST = {"revflyP": 45, "aussenrot": 45, "hyper": 60, "hammerP": 60, "beinpresse": 90, "brustrud": 75, "curlsch": 60, "hipthrust": 90, "bank": 120, "schraeg": 90, "arnold": 75, "seiten": 45, "crunch": 40, "beinheb": 40, "pushdown": 45, "latengP": 60, "klimm": 105, "dips": 75, "latbreit": 75, "rudern": 75, "face": 45, "latmasch": 60, "kreuz": 45, "latengL": 60, "goblet": 75, "lunges": 75, "beuger": 60, "waden": 45, "hack": 120, "strecker": 45, "rdl": 90};
 
 /* Mittagspause daheim: 20–25 Min. Kettlebell-Zirkel, abwechselnd A/B/C.
    Wegen des Hustens: Tempo so, dass du überwiegend durch die Nase atmen kannst. */
@@ -1636,3 +1642,64 @@ FIT.CHAL = {
   ]
 };
 
+
+/* ---------- Ellbogen-Schutz und Haltung (Dezember 2026) ----------
+   Ellennerv (Kubitaltunnel): Weniger tiefe Ellbogenbeugung unter Last, kein Aufstützen der Ellbogen-Innenseite,
+   kein langes Halten mit stark gebeugten Armen. Mehr oberer Rücken, Rotatorenmanschette und Rückenstrecker. */
+Object.assign(FIT.HX, {
+  ksquat: { n: 'Sumo-Kniebeuge, Kettlebell hängend', anim: 'squat', how: ['Breiter Stand, Kettlebell mit gestreckten Armen zwischen den Beinen.', '3 Sekunden runter, Brust aufrecht, Knie nach außen.', 'Kraftvoll hoch, Arme bleiben locker gestreckt.'], err: ['Rücken rundet sich'] },
+  pullapart: { n: 'Band Pull-Aparts', anim: 'facepull', how: ['Teraband schulterbreit vor der Brust, Arme fast gestreckt.', 'Band auseinanderziehen, bis es die Brust berührt, Schulterblätter zusammen.', 'Langsam zurück.'], err: ['Schultern ziehen zu den Ohren'] },
+});
+FIT.HX.curl = { ...FIT.HX.curl, n: 'Hammercurls mit Kurzhantel', how: ['Aufrecht, Daumen zeigen nach oben, Ellbogen am Körper.', 'Hochbeugen, oben nicht ganz zusammenquetschen.', 'In 3 Sekunden ablassen.'] };
+for (const h of FIT.HOME) for (const b of h.blocks) for (const x of b.ex) { if (x[0] === 'goblet') x[0] = 'ksquat'; if (x[0] === 'dips') x[0] = 'pullapart'; if (x[0] === 'thruster') x[0] = 'lunge'; }
+(() => {
+  const drop = new Set(['ohkabel', 'frenchpress', 'hdipstuhl', 'hkhoh', 'hkhoh2', 'lhsquat', 'hgoblet', 'bankdips', 'dipmasch', 'hthruster']);
+  for (const M of [FIT.ALT, FIT.ALT_H]) for (const k in M) M[k] = M[k].filter(a => !drop.has(a.id));
+  const bad = new Set(['dips', 'thruster', 'goblet']);
+  for (const k in FIT.ALT_HX) FIT.ALT_HX[k] = FIT.ALT_HX[k].filter(x => !bad.has(x));
+  FIT.ALT.pushdown.push({ id: 'kickback', n: 'Trizeps-Kickbacks am Kabel (einarmig)', kind: 'w', w: 5, inc: 1.25, anim: 'pushdown', how: ['Leicht vorgebeugt, Oberarm parallel zum Körper.', 'Unterarm nach hinten strecken.', 'Langsam zurück, nur bis 90° beugen.'] });
+  FIT.ALT_H.pushdown.push({ id: 'hbandpush', n: 'Trizepsdrücken mit Teraband an der Tür', anim: 'pushdown' });
+  FIT.ALT_H.hack.push({ id: 'hksquat', n: 'Sumo-Kniebeuge, Kettlebell hängend', anim: 'squat' });
+  Object.assign(FIT.ALT, {
+    revflyP: [
+      { id: 'revkabel', n: 'Reverse Flys am Kabelzug über Kreuz', kind: 'w', f: 0.25, inc: 1.25, anim: 'facepull', how: ['Kabel auf Schulterhöhe, Griffe über Kreuz greifen.', 'Arme fast gestreckt nach außen hinten führen.', 'Langsam zurück.'] },
+      { id: 'facepull2', n: 'Face Pulls am Seil', kind: 'w', f: 1, inc: 2.5, anim: 'facepull' },
+      { id: 'vorgeb2', n: 'Vorgebeugtes Seitheben mit Kurzhanteln', kind: 'w', w: 6, inc: 1, anim: 'facepull' }],
+    aussenrot: [
+      { id: 'arband', n: 'Außenrotation mit Teraband', kind: 'bw', anim: 'facepull' },
+      { id: 'arkh', n: 'Außenrotation seitlich liegend mit Kurzhantel', kind: 'w', w: 3, inc: 1, anim: 'facepull', how: ['Auf der Seite liegen, Ellbogen 90° am Körper, Handtuch dazwischen.', 'Unterarm nach oben drehen.', 'Langsam zurück.'] }],
+    hyper: [
+      { id: 'revhyper', n: 'Rückenstrecker an der Maschine', kind: 'w', w: 30, inc: 5, anim: 'rdl', how: ['Polster am oberen Rücken, Füße fest.', 'Oberkörper nach hinten strecken bis zur geraden Linie.', 'Langsam zurück.'] },
+      { id: 'birddog', n: 'Bird Dog (je Seite)', kind: 'bw', anim: 'plank', how: ['Vierfüßlerstand, Rücken gerade.', 'Gegenüberliegenden Arm und Bein lang ausstrecken, 2 Sek. halten.', 'Seite wechseln.'] },
+      { id: 'superman2', n: 'Superman auf der Matte', kind: 'bw', anim: 'plank', how: ['Bauchlage, Arme nach vorn.', 'Arme, Brust und Beine leicht abheben, 2 Sek. halten.', 'Ablegen.'] }],
+    hammerP: [
+      { id: 'kabelhammer', n: 'Hammercurls am Kabel mit Seil', kind: 'w', w: 15, inc: 2.5, anim: 'curl' },
+      { id: 'revcurl', n: 'Reverse Curls mit SZ-Stange (Obergriff)', kind: 'w', w: 15, inc: 2.5, anim: 'curl', how: ['Stange im Obergriff, Ellbogen am Körper.', 'Hochbeugen bis etwa Brusthöhe.', 'Langsam ablassen.'] }],
+    beinpresse: [
+      { id: 'hackeng', n: 'Hackenschmidt-Kniebeuge, enger Stand', kind: 'w', f: 0.7, inc: 5, anim: 'hack' },
+      { id: 'smithsq2', n: 'Kniebeuge an der Multipresse', kind: 'w', f: 0.45, inc: 2.5, anim: 'squat' },
+      { id: 'bulgar3', n: 'Bulgarische Kniebeuge, Kurzhanteln hängend (je Hand)', kind: 'w', f: 0.12, inc: 2, anim: 'split' }],
+  });
+  Object.assign(FIT.ALT_H, {
+    revflyP: [{ id: 'hpullap', n: 'Band Pull-Aparts', anim: 'facepull' }, { id: 'hvorgeb2', n: 'Vorgebeugtes Seitheben mit Kurzhantel', anim: 'facepull' }],
+    aussenrot: [{ id: 'harlieg', n: 'Außenrotation seitlich liegend mit Kurzhantel', anim: 'facepull' }],
+    hyper: [{ id: 'hbirddog', n: 'Bird Dog (je Seite)', anim: 'plank' }, { id: 'hbridge3', n: 'Glute Bridge, 2 Sek. halten', anim: 'hipthrust' }],
+    hammerP: [{ id: 'hbandhammer', n: 'Hammercurls mit Teraband', anim: 'curl' }, { id: 'hcurlrev', n: 'Reverse Curls mit Curlstange (Obergriff)', anim: 'curl' }],
+    beinpresse: [{ id: 'hbulg3', n: 'Bulgarische Kniebeuge, Kurzhantel hängend', anim: 'split' }, { id: 'hairsq2', n: 'Kniebeugen langsam (4 Sek. runter)', anim: 'airsquat' }],
+  });
+  Object.assign(FIT.ALT_HX, {
+    ksquat: ['airsquat', 'lunge', 'bulgar'], pullapart: ['face', 'kbrow'], swing: ['rdl1', 'ksquat', 'squatjump'], airsquat: ['lunge', 'ksquat', 'squatjump'],
+    face: ['pullapart', 'kbrow'], bulgar: ['lunge', 'ksquat'], pushup: ['press', 'plank'], press: ['pushup', 'pullapart'], kbrow: ['pullup', 'pullapart'], curl: ['kbrow', 'pullup'],
+  });
+})();
+Object.assign(FIT.TECH, {
+  revflyP: { anim: 'facepull', how: ['Brust ans Polster, Griffe auf Schulterhöhe, Arme fast gestreckt.', 'Arme nach hinten öffnen, am Ende Schulterblätter zusammen.', 'Langsam zurück, Gewicht nicht absetzen.'], err: ['Zu schwer, dann ziehen die Arme statt der Schultern', 'Schultern wandern zu den Ohren'] },
+  aussenrot: { anim: 'facepull', how: ['Seitlich zum Kabel, Griff auf Ellbogenhöhe, Ellbogen 90° am Körper (Handtuch dazwischen).', 'Unterarm nach außen drehen, Ellbogen bleibt am Körper.', 'Langsam zurück.'], err: ['Zu schwer', 'Ellbogen löst sich vom Körper'] },
+  hyper: { anim: 'rdl', how: ['Hüfte am Polster, Füße fest, Arme vor der Brust gekreuzt.', 'Aus der Hüfte nach unten beugen, Rücken bleibt lang.', 'Hoch bis zur geraden Linie, Po anspannen, nicht ins Hohlkreuz.'], err: ['Überstrecken oben', 'Schwung holen'] },
+  hammerP: { anim: 'curl', how: ['Aufrecht stehen, Daumen zeigen nach oben, Ellbogen locker am Körper.', 'Hochbeugen bis etwa Brusthöhe, oben nicht zusammenquetschen.', 'In 3 Sekunden ablassen.'], err: ['Ellbogen auf ein Polster stützen', 'Mit dem Rücken schwingen'] },
+  beinpresse: { anim: 'hack', how: ['Füße schulterbreit mittig auf der Platte, Rücken am Polster.', 'Tief ablassen, bis die Knie etwa 90° gebeugt sind.', 'Drücken, Knie nicht ganz durchstrecken.'], err: ['Po hebt vom Polster ab', 'Knie fallen nach innen'] },
+  h_hyper: { n: 'Superman auf der Matte', anim: 'plank', how: ['Bauchlage, Arme nach vorn, Stirn über dem Boden.', 'Arme, Brust und Beine leicht abheben, 2 Sek. halten.', 'Langsam ablegen.'], err: ['Kopf in den Nacken'] },
+  h_aussenrot: { n: 'Außenrotation mit Teraband', anim: 'facepull', how: ['Band auf Ellbogenhöhe fixieren, Ellbogen am Körper.', 'Unterarm nach außen drehen.', 'Langsam zurück.'], err: [] },
+});
+for (const k of ['ksquat', 'pullapart', 'curl']) FIT.TECH['hx_' + k] = FIT.HX[k];
+FIT.ELBOW = ['Kribbeln oder Taubheit im Ring- oder kleinen Finger heißt: Satz beenden, Arm ausschütteln. Nicht „durchziehen“.', 'Ellbogen-Innenseite nie aufstützen, weder auf einem Polster noch am Schreibtisch oder auf der Armlehne.', 'Tiefe Beugung unter Last und langes Halten mit stark gebeugtem Arm meiden. Deshalb sind Dips, Goblet-Kniebeuge, Überkopf-Trizeps und Schrägbank-Curls raus.', 'Nachts den Arm möglichst gestreckt lassen. Ein locker um den Ellbogen gewickeltes Handtuch hilft gegen nächtliches Anwinkeln.', 'Beim Handy und am Laptop den Arm öfter strecken und den Ellbogen nicht lange spitz gebeugt halten.', 'Wird es häufiger, bleibt die Taubheit oder lässt die Kraft in der Hand nach: ärztlich abklären lassen. Eine Nervenmessung zeigt, wie es dem Nerv geht. Nervengleitübungen am besten von der Physiotherapie zeigen lassen.'];

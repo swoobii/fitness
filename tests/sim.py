@@ -458,7 +458,7 @@ async def main():
         ok('Plan: keine Beine am Tag vor dem langen Lauf', legsBeforeLong == 0, legsBeforeLong)
         cnt = await S(pg, "['push','pull','legs'].map(k=>S.wo.filter(w=>w.type===k).length)")
         ok('Plan: Push, Pull und Beine gleich oft (±1)', max(cnt) - min(cnt) <= 1, cnt)
-        ok('Plan: neue Übungen im gespeicherten Plan', await S(pg, "['brustrud','curlsch','hipthrust'].every(id=>Object.values(S.sess).flat().some(e=>e.id===id)) && !Object.values(S.sess).flat().some(e=>e.id==='latengP'||e.id==='latmasch')"))
+        ok('Plan: neue Übungen im gespeicherten Plan', await S(pg, "['brustrud','hipthrust','hyper','revflyP','aussenrot','hammerP','beinpresse'].every(id=>Object.values(S.sess).flat().some(e=>e.id===id)) && !Object.values(S.sess).flat().some(e=>['latengP','latmasch','dips','goblet','curlsch','kreuz','crunch'].includes(e.id))"))
         stats = await S(pg, "({wo:S.wo.length,runs:S.wo.filter(w=>w.type==='run').length,gym:S.wo.filter(w=>['push','pull','legs'].includes(w.type)).length,home:S.wo.filter(w=>w.type==='home').length,days:Object.keys(S.food).length,fokus:Object.values(S.fokus).filter(v=>v===1).length,bank:S.prog.bank.w})")
         await b.close()
     srv.terminate()

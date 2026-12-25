@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-22.9';
+const VERSION = '2026-12-25.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,7 +51,7 @@ function load(o) {
   // Plan-Update: Übungsliste und Reihenfolge aus data.js übernehmen. Eigene Gewichte, Pausen und selbst angelegte Übungen bleiben.
   if ((S.planV || 1) < (FIT.PLAN_V || 1)) {
     const all = {}; for (const k of FIT.ROTATION) for (const e of S.sess[k] || []) all[e.id] = e;
-    const fitIds = new Set(Object.values(FIT.SESSIONS).flatMap(v => v.ex.map(e => e.id))), dropped = new Set(['latengP', 'latmasch']);
+    const fitIds = new Set(Object.values(FIT.SESSIONS).flatMap(v => v.ex.map(e => e.id))), dropped = new Set(['latengP', 'latmasch', 'kreuz', 'crunch', 'dips', 'curlsch', 'goblet']);
     for (const [k, v] of Object.entries(FIT.SESSIONS)) {
       const own = (S.sess[k] || []).filter(e => !fitIds.has(e.id) && !dropped.has(e.id));
       S.sess[k] = v.ex.map(f => all[f.id] ? { ...JSON.parse(JSON.stringify(f)), rest: all[f.id].rest || f.rest } : JSON.parse(JSON.stringify(f))).concat(own);
@@ -718,6 +718,7 @@ function renderTraining() {
    <div class="stats"><div class="stat"><b>${rp.perWeek}×</b><span>pro Woche</span></div><div class="stat"><b>${rp.easy[0]}–${rp.easy[1]}</b><span>Min. locker</span></div><div class="stat"><b>${rp.long ? lr[0] : '–'}</b><span>Min. lang</span></div></div>
    <p class="tiny" style="margin-top:10px">Phasen: Dranbleiben bis Februar → Grundlage März/April → Halbmarathon-Aufbau ab Mai. Läufe bisher: ${runs.length}${runs.length ? ', zuletzt am ' + dShort(runs[runs.length - 1].date) : ''}</p>
    <button class="btn" data-run="easy" style="margin-top:12px">Lauf eintragen</button>`;
+  $('#elbowList').innerHTML = FIT.ELBOW.map(x => `<li>${esc(x)}</li>`).join('');
   const last = S.wo.slice(-12).reverse();
   $('#woCount').textContent = S.wo.length ? `${S.wo.length} gesamt` : '';
   $('#woList').innerHTML = last.length ? last.map((w, i) => `<li><span style="font-size:22px">${SESS_ICO[w.type] || '✅'}</span><div class="grow"><b>${esc(woTitle(w))}</b><div class="tiny">${dLong(w.date)}${w.dur ? ' · ' + w.dur + ' Min.' : ''}${w.prs ? ' · ' + w.prs + ' Rekord' + (w.prs > 1 ? 'e' : '') : ''}</div></div><button class="x" data-delwo="${S.wo.length - 1 - i}" aria-label="Eintrag löschen">×</button></li>`).join('') : '<li class="mute">Noch nichts eingetragen. Deine erste Einheit wartet.</li>';
