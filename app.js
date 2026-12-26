@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-26.1';
+const VERSION = '2026-12-26.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -573,6 +573,7 @@ function renderCheck() {
       el.insertAdjacentHTML('beforeend', `<button class="slp" data-slp="${sp.id}" style="border:0;margin-top:6px"><i>${sp.ico}</i><div><b>${dn ? '✓ ' : ''}Für dich: ${esc(sp.t)}</b><span>${esc(sp.sub)} · ${sp.min} Min.</span></div><em>›</em></button>${wd(d) === 6 && !(P0.sl && P0.sl.let.some(x => x.d >= monday(d))) ? `<button class="btn ghost sm" data-go="psyche" data-gopt="selbst" style="margin-top:4px">✉️ Sonntag: Wochenbrief schreiben</button>` : ''}`); }
     $('#coGood').onchange = () => { const x = (P0.day[d] = P0.day[d] || {}); x.g = $('#coGood').value.trim().slice(0, 160); save(); };
   } else { el.classList.add('hide'); el.innerHTML = ''; return; }
+  el.insertAdjacentHTML('beforeend', `<button class="btn ghost sm" data-runde="0" style="margin-top:12px">${morning ? '☀️' : '🌙'} Lieber gleich die ganze Runde (5–10 Min.)</button>`);
   el.classList.remove('hide');
 }
 function saveCheck(k, m) {
@@ -1961,6 +1962,79 @@ function renderSelbst() {
   $('#slAll').innerHTML = `<h2>Alle Übungen</h2><p class="tiny" style="margin-top:4px">Für Momente, in denen du hart zu dir bist, oder einfach zwischendurch.</p>
     ${FIT.SELF.practices.map(x => { const n = P.sl.log.filter(y => y.id === x.id).length; return `<button class="slp" data-slp="${x.id}"><i>${x.ico}</i><div><b>${esc(x.t)}</b><span>${esc(x.sub)} · ${x.min} Min.</span></div><em>${n ? n + '×' : ''}</em></button>`; }).join('')}`;
 }
+/* ---------- Tägliche Runde (5–10 Min.): führt durch alle Baustellen ----------
+   Ankommen → Kopf → Selbst → Mut → Abschluss. Morgens mit Vorsatz, abends mit Rückblick. Alles lokal. */
+function rundeSteps() { return [['ankommen', 'Ankommen', '🌤️'], ['kopf', 'Kopf', '🌀'], ['selbst', 'Selbst', '🤲'], ['mut', 'Mut', '🎯'], ['ende', 'Abschluss', '✨']]; }
+function rundeSheet(start) {
+  const P = psy(), d = today(), td = () => (P.day[d] = P.day[d] || {}), steps = rundeSteps(), eve = new Date().getHours() >= 17;
+  let i = start || 0; const st = {};
+  const head = () => `<div class="rhead">${steps.map(([, l], j) => `<span class="${j < i ? 'ok' : j === i ? 'cur' : ''}">${l}</span>`).join('')}</div><p class="tiny" style="margin:8px 0 0">Schritt ${i + 1} von ${steps.length} · ${eve ? 'Abendrunde' : 'Tagesrunde'}</p>`;
+  const nav = (lbl = 'Weiter', skip = true) => `<button class="btn" id="rNext" style="margin-top:16px">${lbl}</button>${skip ? '<button class="btn ghost" id="rSkip" style="margin-top:8px">Überspringen</button>' : ''}`;
+  const go = () => { i++; td().rs = i; save(); if (i >= steps.length) return finish(); draw(); };
+  const finish = () => { const x = td(); x.run = (x.run || 0) + 1; x.rs = 0; save(); closeSheet(); renderAll(); toast('Runde geschafft. Gut, dass du dir die Zeit genommen hast.'); };
+  const draw = () => {
+    const k = steps[i][0], x = td();
+    if (k === 'ankommen') {
+      const mk = eve ? 'co' : 'ci', cur = x[mk];
+      openSheet(`${head()}<h2 style="margin-top:6px">Ankommen</h2><p class="mute">${eve ? 'Wie war der Tag insgesamt?' : 'Wie geht es dir gerade?'} Ehrlich, ohne Bewertung.</p>
+        <div class="cimood" id="rMood">${MOODS.map((m, j) => `<button data-rm="${j + 1}" aria-pressed="${cur && cur.m === j + 1}">${m}</button>`).join('')}</div>
+        <div class="breath sm" id="rBr" style="margin-top:16px">3 Atemzüge</div><button class="btn ghost sm" id="rBrGo" style="width:auto;margin:8px auto 0;display:block">Mit mir atmen (30 Sek.)</button>${nav('Weiter', false)}`);
+      $('#rMood').onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return; x[mk] = { m: +b.dataset.rm, t: Date.now() }; if (mk === 'co' && !x.m) x.m = +b.dataset.rm; save(); $$('#rMood button').forEach(y => y.setAttribute('aria-pressed', y === b)); };
+      $('#rBrGo').onclick = () => { let n = 0; const b = $('#rBr'); const step = () => { if (!$('#rBr')) return; const inP = n % 2 === 0; b.classList.toggle('in', inP); b.style.transitionDuration = inP ? '4s' : '6s'; b.textContent = inP ? 'Einatmen' : 'Ausatmen'; n++; if (n < 6) setTimeout(step, inP ? 4000 : 6000); else setTimeout(() => { if ($('#rBr')) { b.classList.remove('in'); b.textContent = 'Gut so'; } }, 6000); }; step(); };
+      $('#rNext').onclick = () => { if (!x[mk]) return toast('Tipp kurz an, wie es dir geht.'); go(); };
+    } else if (k === 'kopf') {
+      openSheet(`${head()}<h2 style="margin-top:6px">Kopf</h2><p class="mute">Läuft gerade ein Gedankenkreis oder eine Sorge, die sich festhakt?</p>
+        <div class="two" style="margin-top:12px"><button class="btn ghost" id="rCalm">Nein, gerade ruhig</button><button class="btn ghost" id="rYes">Ja, da ist was</button></div><div id="rK"></div>`);
+      $('#rCalm').onclick = () => go();
+      $('#rYes').onclick = () => {
+        $('#rK').innerHTML = `<h3 style="margin-top:14px">Worum geht es grob?</h3><div class="seg" id="rTh" style="flex-wrap:wrap">${P.th.map(t => `<button data-rth="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+          <h3 style="margin-top:12px">Wie stark ist die Unruhe?</h3>${scaleHTML('ru', null)}
+          <div class="banner" style="margin-top:12px">Sag dir innerlich: <b>„Ich habe gerade den Gedanken, dass …“</b> Du musst ihn nicht lösen, prüfen oder wegmachen. Lass ihn da sein, wie ein Radio im Hintergrund, und geh weiter.</div>
+          <button class="btn" id="rLos" style="margin-top:12px">Da sein lassen und weiter</button><button class="btn ghost" id="rWave" style="margin-top:8px">Lieber jetzt die Welle reiten (länger)</button>`;
+        const sh = $('#sheetHost .sheet'); bindScales(sh, st);
+        $('#rTh').onclick = e => { const b = e.target.closest('[data-rth]'); if (!b) return; st.th = b.dataset.rth; $$('#rTh button').forEach(y => y.setAttribute('aria-pressed', y === b)); };
+        $('#rLos').onclick = () => { if (st.ru == null) return toast('Bitte kurz die Unruhe einschätzen.'); P.n.push({ id: 'k' + Date.now(), t: Date.now(), d, th: st.th || 'Sonstiges', txt: '', u0: st.ru, dr: null, cv: [], act: 'los', src: 'runde' }); save(); go(); };
+        $('#rWave').onclick = () => { td().rs = i + 1; save(); closeSheet(); kreisSheet(); toast('Danach kannst du die Runde auf „Heute“ fortsetzen.'); };
+      };
+    } else if (k === 'selbst') {
+      const p = slPrac(d);
+      openSheet(`${head()}<h2 style="margin-top:6px">${p.ico} ${esc(p.t)}</h2><p class="mute">Selbstmitgefühl · Stufe ${Math.min(slStage(), FIT.SELF.path.length)} · etwa ${p.min} Min.</p>
+        <ol class="slsteps">${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+        ${p.input ? `<div class="fld" style="margin-top:14px"><label for="rIn">${esc(p.input.l)}</label><textarea class="inp" id="rIn" rows="2" placeholder="${esc(p.input.ph)}"></textarea></div>` : ''}${nav('Gemacht, weiter')}`);
+      $('#rNext').onclick = () => { const t = $('#rIn') ? $('#rIn').value.trim().slice(0, 400) : ''; P.sl.log.push({ d, id: p.id, st: slStage(), ...(t ? { t } : {}) }); if (t && p.input.str) P.sl.str.push({ d, t: t.slice(0, 200) }); save(); go(); };
+    } else if (k === 'mut') {
+      if (eve) {
+        const rb = x.rb || {};
+        openSheet(`${head()}<h2 style="margin-top:6px">Rückblick</h2><p class="mute">Drei kurze Zeilen statt den Tag im Kopf nochmal durchzuspielen.${x.plan ? ` Vorgenommen hattest du: <b>${esc(x.plan.t)}</b>.` : ''}</p>
+          <div class="fld" style="margin-top:10px"><label for="rOk">Was lief okay?</label><input id="rOk" autocomplete="off" value="${esc(rb.ok || '')}" placeholder="klein reicht"></div>
+          <div class="fld"><label for="rMut">Wo war ich mutig?</label><input id="rMut" autocomplete="off" value="${esc(rb.mut || '')}" placeholder="z. B. trotz Wärme weitergeredet"></div>
+          <div class="fld"><label for="rNb">Was hat wahrscheinlich niemand bemerkt?</label><input id="rNb" autocomplete="off" value="${esc(rb.nb || '')}" placeholder="z. B. dass ich kurz rot war"></div>${nav('Speichern und Film aus')}`);
+        $('#rNext').onclick = () => { const r = (x.rb = x.rb || {}); r.ok = $('#rOk').value.trim().slice(0, 160); r.mut = $('#rMut').value.trim().slice(0, 160); r.nb = $('#rNb').value.trim().slice(0, 160); r.done = 1; if (r.mut && !P.bew.some(b => b.txt === r.mut)) P.bew.push({ id: 'b' + Date.now(), d, txt: r.mut }); save(); go(); };
+      } else {
+        const next = P.lad.filter(s => !s.done).sort((a, b) => a.ex - b.ex)[0], ch = P.chp ? null : chalOfDay(), opts = [];
+        if (P.chp) opts.push({ k: 'chp', t: P.chp.t || 'Laufende Challenge abschließen', sub: 'Mut-Challenge läuft' });
+        if (ch) opts.push({ k: 'ch', id: ch.id, t: ch.t, sub: 'Challenge des Tages · Stufe ' + ch.l });
+        if (next) opts.push({ k: 'lad', id: next.id, t: next.t, sub: `Mut-Leiter · Schwierigkeit ${next.ex}/10` });
+        openSheet(`${head()}<h2 style="margin-top:6px">Mut</h2><p class="mute">Was nimmst du dir heute vor? Eine kleine Sache reicht. Mut wächst durch Machen, nicht durch Nachdenken.</p>
+          <div class="altl" id="rOpts">${opts.map((o, j) => `<button class="altr" data-ro="${j}" aria-pressed="${x.plan && x.plan.t === o.t}"><div><b>${esc(o.t)}</b><span>${esc(o.sub)}</span></div><i>✓</i></button>`).join('') || '<p class="mute">Lege im Bereich „Mut“ eine Stufe an, dann schlägt die Runde sie dir hier vor.</p>'}</div>${nav('Weiter')}`);
+        $('#rOpts').onclick = e => { const b = e.target.closest('[data-ro]'); if (!b) return; x.plan = opts[+b.dataset.ro]; save(); $$('#rOpts .altr').forEach(y => y.setAttribute('aria-pressed', y === b)); };
+        $('#rNext').onclick = () => go();
+      }
+      if ($('#rSkip')) $('#rSkip').onclick = () => go();
+      return;
+    } else {
+      const stg = FIT.SELF.path[Math.min(slStage(), FIT.SELF.path.length) - 1], fk = S.set.fokus && eve && S.fokus[d] == null;
+      openSheet(`${head()}<h2 style="margin-top:6px">Abschluss</h2><p class="slline">„${esc(slLine(d))}“</p>
+        ${!eve && slStage() <= FIT.SELF.path.length ? `<div class="banner" style="margin-top:10px"><span class="tiny">Für den Alltag heute</span><br>${esc(stg.task)}</div>` : ''}
+        ${x.plan && !eve ? `<p class="mute" style="margin-top:10px">Vorgenommen: <b>${esc(x.plan.t)}</b>. Auf „Heute“ findest du es wieder.</p>` : ''}
+        ${fk ? `<h3 style="margin-top:14px">🌿 Fokus heute gehalten?</h3><div class="two" style="margin-top:8px"><button class="btn ghost" data-fkt="1" id="rFk1">Ja</button><button class="btn ghost" data-fkt="0">Heute nicht</button></div>` : ''}
+        ${eve ? '<p class="mute" style="margin-top:12px">Für heute ist genug analysiert. Was jetzt noch kommt, darf einfach Abend sein.</p>' : ''}${nav('Runde abschließen', false)}`);
+      $('#rNext').onclick = () => go();
+    }
+    if ($('#rSkip')) $('#rSkip').onclick = () => go();
+  };
+  draw();
+}
 function renderPsyche() {
   const P = psy();
   $$('#psySeg [data-pt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pt === pyTab));
@@ -1968,17 +2042,19 @@ function renderPsyche() {
   const d = today(), td = P.day[d] || {}, nToday = P.n.filter(e => e.d === d);
   // Heute
   const next = P.lad.filter(s => !s.done).sort((a, b) => a.ex - b.ex)[0];
-  $('#pyToday').innerHTML = `<div class="row sb"><h2>Heute</h2><span class="pill lav">${nToday.length ? nToday.length + ' notiert' : 'ruhig bisher'}</span></div>
-   <p class="tiny" style="margin-top:8px">Check-in: <b>${td.ci ? MOODS[td.ci.m - 1] : 'noch offen'}</b> · Check-out: <b>${td.co ? MOODS[td.co.m - 1] : 'noch offen'}</b></p>
-   <p class="tiny" style="margin-top:8px">Wie geht’s dir insgesamt?</p>
-   <div class="seg" id="pyMood" style="flex-wrap:nowrap">${MOODS.map((m, i) => `<button data-mood="${i + 1}" aria-pressed="${td.m === i + 1}" style="flex:1;padding:0 4px">${m}</button>`).join('')}</div>
-   <div class="fld" style="margin-top:10px"><label for="pyBrave">Heute trotzdem gemacht (mutig, wertvoll)</label><input id="pyBrave" autocomplete="off" value="${esc(td.b || '')}" placeholder="z. B. Training trotz Kopfkino"></div>
-   <div class="fld"><label for="pyGood">Etwas Gutes heute</label><input id="pyGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>
-   ${next ? `<div class="lad" style="margin-top:12px"><div class="lv">${next.ex}</div><div style="flex:1;min-width:0"><div class="tiny">Nächste Stufe deiner Mut-Leiter</div><b>${esc(next.t)}</b></div><button class="btn sm" data-lpr="${next.id}">Üben</button></div>` : ''}`;
+  // Tägliche Runde
+  { const steps = rundeSteps(), runs = td.run || 0, rs = td.rs || 0, eve = new Date().getHours() >= 17;
+    const doneK = { ankommen: !!(eve ? td.co : td.ci), kopf: nToday.length > 0 || rs > 1 || runs > 0, selbst: P.sl.log.some(x => x.d === d && x.id !== 'brief'), mut: !!(eve ? (td.rb && td.rb.done) : td.plan), ende: runs > 0 };
+    const pl = td.plan, plBtn = !pl ? '' : pl.k === 'lad' && P.lad.find(x => x.id === pl.id) ? `<button class="btn sm" data-lpr="${pl.id}">Üben</button>` : pl.k === 'ch' ? `<button class="btn sm" data-chstart="${pl.id}">Starten</button>` : pl.k === 'chp' ? `<button class="btn sm" id="chDone">Abschließen</button>` : '';
+    $('#pyToday').innerHTML = `<div class="row sb"><h2>Deine tägliche Runde</h2><span class="pill ${runs ? 'ok' : 'lav'}">${runs ? '✓ heute' : '5–10 Min.'}</span></div>
+      <p class="mute" style="margin-top:4px">${eve ? 'Abends: Ankommen, Kopf, Selbstmitgefühl, Rückblick, Abschluss.' : 'Ankommen, Kopf, Selbstmitgefühl, Mut-Vorsatz, Abschluss. Einmal am Tag reicht.'}</p>
+      <div class="rhead big">${steps.map(([k, l, ico]) => `<span class="${doneK[k] ? 'ok' : ''}"><i>${doneK[k] ? '✓' : ico}</i>${l}</span>`).join('')}</div>
+      <button class="btn" data-runde="${rs > 0 && rs < steps.length && !runs ? rs : 0}" style="margin-top:12px">${runs ? 'Noch eine Runde' : rs > 0 && rs < steps.length ? 'Runde fortsetzen' : eve ? 'Abendrunde starten' : 'Runde starten'}</button>
+      ${pl ? `<div class="fokrow" style="margin-top:10px;border-top:1px solid var(--line)"><i>🎯</i><div><span class="tiny">Heute vorgenommen</span><b>${esc(pl.t)}</b></div>${plBtn}</div>` : ''}`; }
   safe(renderFokus, '#fokusCard');
   safe(renderSelbst, '#slToday');
   // Werkzeuge
-  $('#pyTools').innerHTML = `<h2>Werkzeuge</h2><p class="tiny" style="margin-top:4px">Für den Moment und zum Üben an guten Tagen.</p>` + FIT.PSY.tools.map(t => `<details class="rec" style="margin-top:8px"><summary><div><b>${esc(t.t)}</b><div class="tiny">${esc(t.s)}</div></div></summary><div class="body"><ul style="margin:0;padding-left:18px">${t.b.map(x => `<li style="margin:4px 0;font-size:15px">${esc(x)}</li>`).join('')}</ul>${t.id === 'delay' ? '<button class="btn sm" id="pyDelay" style="margin-top:10px">Welle starten</button>' : ''}</div></details>`).join('');
+  $('#pyTools').innerHTML = `<p class="tiny" style="margin:10px 0 0">Für den Moment und zum Üben an guten Tagen.</p>` + FIT.PSY.tools.map(t => `<details class="rec" style="margin-top:8px"><summary><div><b>${esc(t.t)}</b><div class="tiny">${esc(t.s)}</div></div></summary><div class="body"><ul style="margin:0;padding-left:18px">${t.b.map(x => `<li style="margin:4px 0;font-size:15px">${esc(x)}</li>`).join('')}</ul>${t.id === 'delay' ? '<button class="btn sm" id="pyDelay" style="margin-top:10px">Welle starten</button>' : ''}</div></details>`).join('');
   // Muster
   const s = pyStats(pyRange), weeks = pyRange <= 4 ? 8 : 12;
   let html = `<div class="row sb"><h2>Muster</h2><div class="seg" id="pyRng" style="margin:0"><button data-rng="4" aria-pressed="${pyRange === 4}">4 Wo.</button><button data-rng="12" aria-pressed="${pyRange === 12}">12 Wo.</button></div></div>`;
@@ -2058,6 +2134,7 @@ function psyClick(e) {
   const P = psy(), ds = b.dataset, d = today();
   if (ds.pt) { pyTab = ds.pt; renderPsyche(); window.scrollTo(0, 0); return; }
   if (ds.slp) return slPracticeSheet(ds.slp);
+  if (ds.runde != null) return rundeSheet(+ds.runde);
   if (b.id === 'strAdd') return slStrSheet();
   if (b.id === 'slCheck') return slCheckSheet();
   if (b.id === 'slNext') { const st = slStage(); P.sl.stage = st + 1; P.sl.stAt = d; save(); renderPsyche(); window.scrollTo(0, 0); return toast(st < FIT.SELF.path.length ? `Stufe ${st} geschafft. Weiter geht’s mit „${FIT.SELF.path[st].t}“.` : 'Du hast den ganzen Weg geschafft. Das ist ein echter Erfolg.'); }
@@ -2131,7 +2208,7 @@ $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : 
 $('#v-psyche').addEventListener('click', psyClick);
 $('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-slp],[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-runde],[data-slp],[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -2151,7 +2228,7 @@ document.addEventListener('click', e => {
   if (ds.gosouv != null) { pyTab = 'souv'; location.hash = '#psyche'; return; }
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
   if (ds.slp) return slPracticeSheet(ds.slp);
-
+  if (ds.runde != null) return rundeSheet(+ds.runde);
   if (ds.ci) return saveCheck('ci', +ds.ci);
   if (ds.co) return saveCheck('co', +ds.co);
   if (ds.suptog != null) { S.set.supOpen = !S.set.supOpen; save(); return renderHeute(); }

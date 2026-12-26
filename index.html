@@ -394,6 +394,15 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
 .slp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}
 .slp>i{font-style:normal;font-size:24px;width:36px;text-align:center}.slp div{flex:1;display:grid;gap:2px}.slp b{font-size:15px}.slp span{font-size:12.5px;color:var(--mute)}.slp em{font-style:normal;font-size:12px;color:var(--acc);font-weight:700}
 .strl li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.strl li span{flex:1;line-height:1.4}
+.needgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.needgrid button{display:grid;gap:2px;text-align:left;padding:14px;border-radius:18px;border:0;background:var(--soft);color:var(--ink);font:inherit;min-height:96px;align-content:start}
+.needgrid i{font-style:normal;font-size:22px}.needgrid b{font-size:15px}.needgrid span{font-size:12px;color:var(--mute)}.needgrid button:first-child{background:var(--lav);color:#1A1D2B}.needgrid button:first-child span{color:#1A1D2B;opacity:.7}
+.fokrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.fokrow:last-child{border-bottom:0}.fokrow>i{font-style:normal;font-size:20px;width:30px;text-align:center}
+.fokrow>div{flex:1;min-width:0;display:grid;gap:1px}.fokrow b{font-size:14.5px}.fokrow .btn{width:auto;flex:none;padding:0 14px}
+.foldin>h2:first-child{display:none}.foldin{padding-top:6px}
+.rhead{display:flex;gap:4px;margin-top:4px}.rhead span{flex:1;height:6px;border-radius:3px;background:var(--soft);font-size:0}.rhead span.ok{background:var(--acc)}.rhead span.cur{background:var(--lav)}
+.rhead.big{gap:6px;margin-top:12px}.rhead.big span{height:auto;font-size:11.5px;font-weight:700;color:var(--mute);background:none;display:grid;justify-items:center;gap:4px;text-align:center}
+.rhead.big span i{font-style:normal;width:40px;height:40px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:18px;color:var(--ink)}.rhead.big span.ok i{background:var(--acc);color:#10231E}.rhead.big span.ok{color:var(--ink)}
+.breath.sm{width:110px;height:110px;font-size:13px;margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body>
@@ -464,45 +473,44 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
  </main>
 
 <main class="wrap hide" id="v-psyche">
- <div class="seg psyseg" id="psySeg" role="tablist" aria-label="Bereiche">
-  <button data-pt="jetzt" aria-pressed="true">Jetzt</button><button data-pt="selbst" aria-pressed="false">Selbst</button><button data-pt="souv" aria-pressed="false">Souverän</button><button data-pt="muster" aria-pressed="false">Muster</button><button data-pt="leiter" aria-pressed="false">Mut-Leiter</button><button data-pt="schlaf" aria-pressed="false">Schlaf</button>
- </div>
- <div data-pp="jetzt">
-  <section class="card psyhero">
-   <h2>Kopf voll?</h2>
-   <p class="mute">Ein Gedanke hakt sich fest? Notier ihn kurz und reite die Welle, bis die Unruhe von selbst sinkt.</p>
-   <button class="btn" id="pyKreis" style="margin-top:14px">Ein Kreis läuft</button>
-   <button class="btn ghost" data-anchor style="margin-top:10px">Mir wird warm</button>
-   <div class="two" style="margin-top:10px"><button class="btn ghost" id="pyBreath">Durchatmen</button><button class="btn ghost" data-sos>Ich liege wach</button></div>
-   <div id="pyBoost"></div>
-  </section>
-  <section class="card" id="pyToday"></section>
-  <section class="card" id="fokusCard"></section>
-  <section class="card" id="pyTools"></section>
-  <section class="card" id="pyKnowCard"><details><summary style="cursor:pointer"><h2 style="display:inline">Gut zu wissen</h2></summary><ul class="facts" id="pyKnow"></ul></details></section>
- </div>
- <div data-pp="selbst" class="hide">
-  <section class="card psyhero" id="slHero"></section>
-  <section class="card" id="slToday"></section>
-  <section class="card" id="slStr"></section>
-  <section class="card" id="slLetter"></section>
-  <section class="card" id="slAll"></section>
- </div>
- <div data-pp="souv" class="hide">
-  <section class="card psyhero" id="svHero"></section>
-  <section class="card" id="svChal"></section>
-  <section class="card" id="svEve"></section>
-  <section class="card" id="svProof"></section>
-  <section class="card" id="svBody"></section>
-  <section class="card" id="svLines"></section>
- </div>
- <div data-pp="muster" class="hide">
-  <section class="card" id="pyStats"></section>
-  <section class="card" id="pyLog"></section>
- </div>
- <div data-pp="leiter" class="hide">
-  <section class="card" id="pyLad"></section>
- </div>
+  <div class="seg psyseg" id="psySeg" role="tablist" aria-label="Bereiche">
+   <button data-pt="jetzt" aria-pressed="true">Heute</button><button data-pt="selbst" aria-pressed="false">Selbst</button><button data-pt="souv" aria-pressed="false">Mut</button><button data-pt="schlaf" aria-pressed="false">Schlaf</button><button data-pt="muster" aria-pressed="false">Verlauf</button>
+  </div>
+  <div data-pp="jetzt">
+   <section class="card psyhero" id="pyToday"></section>
+   <section class="card">
+    <h2>Akut, jetzt gleich</h2>
+    <div class="needgrid">
+     <button id="pyKreis"><i>🌀</i><b>Ein Kreis läuft</b><span>Gedanke hakt fest</span></button>
+     <button data-anchor><i>🔥</i><b>Mir wird warm</b><span>Rot, Schwitzen, Unruhe</span></button>
+     <button id="pyBreath"><i>🌬️</i><b>Durchatmen</b><span>2 Minuten</span></button>
+     <button data-sos><i>🌙</i><b>Ich liege wach</b><span>Ruhige Schritte</span></button>
+    </div>
+    <div id="pyBoost" class="hide"></div>
+   </section>
+   <section class="card" id="fokusCard"></section>
+   <section class="card"><details class="fold"><summary><h2>Werkzeuge &amp; Wissen</h2></summary><div id="pyTools"></div><h3 style="margin-top:16px">Gut zu wissen</h3><ul class="facts" id="pyKnow"></ul></details></section>
+  </div>
+  <div data-pp="selbst" class="hide">
+   <section class="card psyhero" id="slHero"></section>
+   <section class="card" id="slToday"></section>
+   <section class="card"><details class="fold"><summary><h2>Was ich an mir schätze</h2></summary><div id="slStr" class="foldin"></div></details></section>
+   <section class="card"><details class="fold" id="slLetterFold"><summary><h2>Wochenbrief</h2><span class="tiny" id="slLetterTag"></span></summary><div id="slLetter" class="foldin"></div></details></section>
+   <section class="card"><details class="fold"><summary><h2>Alle Übungen</h2></summary><div id="slAll" class="foldin"></div></details></section>
+  </div>
+  <div data-pp="souv" class="hide">
+   <section class="card psyhero" id="svHero"></section>
+   <section class="card" id="svChal"></section>
+   <section class="card" id="pyLad"></section>
+   <section class="card"><details class="fold" id="svEveFold"><summary><h2>Rückblick heute</h2></summary><div id="svEve" class="foldin"></div></details></section>
+   <section class="card"><details class="fold"><summary><h2>Beweise</h2></summary><div id="svProof" class="foldin"></div></details></section>
+   <section class="card"><details class="fold"><summary><h2>Körper-Experimente</h2></summary><div id="svBody" class="foldin"></div></details></section>
+   <section class="card"><details class="fold"><summary><h2>Sätze für den Moment</h2></summary><div id="svLines" class="foldin"></div></details></section>
+  </div>
+  <div data-pp="muster" class="hide">
+   <section class="card" id="pyStats"></section>
+   <section class="card"><details class="fold"><summary><h2>Alle Notizen</h2></summary><div id="pyLog" class="foldin"></div></details></section>
+  </div>
  <div data-pp="schlaf" class="hide">
   <section class="card hero-sl">
    <div class="moon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div>
@@ -512,7 +520,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
   </section>
   <section class="card" id="slNow"></section>
   <section class="card" id="slEve"></section>
-  <section class="card"><h2>Gut zu wissen</h2><ul class="facts" id="slFacts"></ul></section>
+  <section class="card"><details class="fold"><summary><h2>Gut zu wissen</h2></summary><ul class="facts" id="slFacts"></ul></details></section>
  </div>
 </main>
 
@@ -576,9 +584,9 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-26.1"></script>
-<script src="anim.js?v=2026-12-26.1"></script>
-<script src="app.js?v=2026-12-26.1"></script>
+<script src="data.js?v=2026-12-26.2"></script>
+<script src="anim.js?v=2026-12-26.2"></script>
+<script src="app.js?v=2026-12-26.2"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

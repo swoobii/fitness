@@ -1,4 +1,4 @@
-const VERSION='2026-12-26.1';
+const VERSION='2026-12-26.2';
 const CACHE='fitness-'+VERSION, FONTS='fitness-fonts';
 const CORE=['./','index.html','app.js?v='+VERSION,'data.js?v='+VERSION,'anim.js?v='+VERSION,'manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-512-maskable.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});

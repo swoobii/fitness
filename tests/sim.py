@@ -110,6 +110,22 @@ async def do_home(pg):
     ok('Bestzeit gespeichert', await S(pg, f"(S.hbest||{{}})['{hc}'] !== undefined"))
     await pg.click('#sheetX')
 
+async def do_runde(pg, ds):
+    await pg.goto(URL + '#psyche'); await pg.click('[data-pt="jetzt"]'); await pg.wait_for_timeout(60)
+    r0 = await S(pg, f"((S.psy.day||{{}})['{ds}']||{{}}).run||0"); l0 = await S(pg, "S.psy.sl.log.length")
+    await pg.click('#pyToday [data-runde]'); await pg.wait_for_timeout(60)
+    await pg.click(f'[data-rm="{random.choice([2,3,4,5])}"]'); await pg.click('#rNext'); await pg.wait_for_timeout(40)
+    if random.random() < 0.3:
+        await pg.click('#rYes'); await pg.locator('#rTh [data-rth]').first.click(); await pg.click('[data-sc="ru"] [data-v="5"]'); await pg.click('#rLos')
+    else:
+        await pg.click('#rCalm')
+    await pg.wait_for_timeout(40); await pg.click('#rNext'); await pg.wait_for_timeout(40)
+    if await pg.locator('#rOk').count(): await pg.fill('#rOk', 'Training gemacht')
+    elif await pg.locator('#rOpts [data-ro]').count(): await pg.locator('#rOpts [data-ro]').first.click()
+    await pg.click('#rNext'); await pg.wait_for_timeout(40)
+    await pg.click('#rNext'); await pg.wait_for_timeout(60)
+    ok('Tägliche Runde: alle 5 Schritte durchlaufen', await S(pg, f"((S.psy.day||{{}})['{ds}']||{{}}).run||0") == r0 + 1 and await S(pg, "S.psy.sl.log.length") == l0 + 1 and await pg.locator('#pyToday .pill.ok').count() == 1)
+
 async def do_selbst(pg, n, ds):
     await pg.goto(URL + '#psyche'); await pg.click('[data-pt="selbst"]'); await pg.wait_for_timeout(60)
     if await pg.locator('#slCheck').count():
@@ -129,7 +145,7 @@ async def do_selbst(pg, n, ds):
     await pg.click('#slDone'); await pg.wait_for_timeout(40)
     ok('Selbstmitgefühl: Tagesübung gespeichert (lokal)', await S(pg, "S.psy.sl.log.length") == l0 + 1 and await pg.locator('#slToday .pill.ok').count() == 1)
     if dt.date.fromisoformat(ds).weekday() == 6 and random.random() < 0.7:
-        await pg.click('#letNew'); await pg.fill('#letT', 'Lieber du, diese Woche war viel los, und du bist drangeblieben.'); await pg.click('#letSave'); await pg.wait_for_timeout(40)
+        await pg.evaluate("document.querySelectorAll('#v-psyche details').forEach(d=>d.open=true)"); await pg.click('#letNew'); await pg.fill('#letT', 'Lieber du, diese Woche war viel los, und du bist drangeblieben.'); await pg.click('#letSave'); await pg.wait_for_timeout(40)
         ok('Wochenbrief gespeichert', await S(pg, f"S.psy.sl.let.some(x=>x.d==='{ds}')"))
 
 async def do_psyche(pg, act):
@@ -150,6 +166,7 @@ async def do_psyche(pg, act):
     if not CUR.get('souv'):
         CUR['souv'] = 1
         await pg.click('[data-pt="souv"]'); await pg.wait_for_timeout(60)
+        await pg.evaluate("document.querySelectorAll('#v-psyche details').forEach(d=>d.open=true)")
         await pg.click('#svHero [data-anchor]')
         for _ in range(4): await pg.click('#anN'); await pg.wait_for_timeout(30)
         await pg.click('#anX'); await pg.wait_for_timeout(60)
@@ -375,7 +392,9 @@ async def main():
             if await pg.locator('#psyCheck [data-co]').count() and random.random() < 0.8:
                 await pg.click(f'#psyCheck [data-co="{random.choice([2,3,4,4,5])}"]')
                 ok('Check-out gespeichert (Psyche)', await S(pg, f"!!((S.psy.day||{{}})['{ds}']||{{}}).co"))
-            if random.random() < 0.75: await do_selbst(pg, n, ds)
+            r = random.random()
+            if r < 0.4: await do_selbst(pg, n, ds)
+            elif r < 0.85: await do_runde(pg, ds)
             # ---------- Nacht ----------
             if n % 9 == 0:
                 await set_now(pg, d, 23, 10)
