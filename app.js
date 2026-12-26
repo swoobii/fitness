@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-25.2';
+const VERSION = '2026-12-26.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -568,7 +568,9 @@ function renderCheck() {
       ${h < 12 && !(sl && sl.q) ? `<p class="tiny" style="margin-top:12px">Und die Nacht, ganz grob?</p><div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><button class="btn ghost sm" data-slq="1">Zäh</button><button class="btn ghost sm" data-slq="2">Geht so</button><button class="btn ghost sm" data-slq="3">Gut</button></div>` : ''}`;
   } else if (!morning && !td.co) {
     el.innerHTML = `<div class="row sb"><h3>🌙 Check-out</h3><span class="tiny">10 Sekunden</span></div><p class="mute" style="margin-top:4px">Wie war der Tag insgesamt?</p>${mood('co')}
-      <div class="fld" style="margin-top:12px"><label for="coGood">Etwas Gutes heute (freiwillig)</label><input id="coGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>`;
+      <div class="fld" style="margin-top:12px"><label for="coGood">Was hast du heute gut gemacht? (freiwillig)</label><input id="coGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>`;
+    { const sp = slPrac(d), dn = P0.sl && P0.sl.log.some(x => x.d === d && x.id !== 'brief');
+      el.insertAdjacentHTML('beforeend', `<button class="slp" data-slp="${sp.id}" style="border:0;margin-top:6px"><i>${sp.ico}</i><div><b>${dn ? '✓ ' : ''}Für dich: ${esc(sp.t)}</b><span>${esc(sp.sub)} · ${sp.min} Min.</span></div><em>›</em></button>${wd(d) === 6 && !(P0.sl && P0.sl.let.some(x => x.d >= monday(d))) ? `<button class="btn ghost sm" data-go="psyche" data-gopt="selbst" style="margin-top:4px">✉️ Sonntag: Wochenbrief schreiben</button>` : ''}`); }
     $('#coGood').onchange = () => { const x = (P0.day[d] = P0.day[d] || {}); x.g = $('#coGood').value.trim().slice(0, 160); save(); };
   } else { el.classList.add('hide'); el.innerHTML = ''; return; }
   el.classList.remove('hide');
@@ -576,7 +578,7 @@ function renderCheck() {
 function saveCheck(k, m) {
   const P0 = psy(), d = ciDay(), x = (P0.day[d] = P0.day[d] || {});
   x[k] = { m, t: Date.now() }; if (k === 'co' && !x.m) x.m = m;
-  save(); renderAll(); toast(k === 'ci' ? 'Check-in gespeichert. Einen guten Tag!' : 'Check-out gespeichert. Der Tag ist erledigt.');
+  save(); renderAll(); toast(k === 'ci' ? slLine(d) : 'Check-out gespeichert. Der Tag ist erledigt.');
 }
 /* Schlaf-Bereich (KVT-I-Bausteine): kein Messen, keine Punkte. */
 function renderSchlaf() {
@@ -1593,6 +1595,8 @@ function psy() {
   for (const k of ['n', 'lad', 'lx', 'bew', 'kx', 'ax', 'ch']) if (!Array.isArray(P[k])) P[k] = [];
   if (!P.day || typeof P.day !== 'object') P.day = {};
   if (!Array.isArray(P.th) || !P.th.length) P.th = FIT.PSY.themes.slice();
+  if (!P.sl || typeof P.sl !== 'object') P.sl = {};
+  for (const k of ['log', 'str', 'let', 'chk']) if (!Array.isArray(P.sl[k])) P.sl[k] = [];
   return P;
 }
 const uEnd = e => e.cv && e.cv.length > 1 ? e.cv[e.cv.length - 1][1] : (e.u1 ?? null);
@@ -1874,6 +1878,89 @@ function renderSouv() {
   $('#svLines').innerHTML = `<h2>Sätze für den Moment</h2><p class="tiny" style="margin-top:4px">Etwas laut zu benennen nimmt ihm die Macht. Such dir einen aus, der zu dir passt.</p>${FIT.SOUV.lines.map(l => `<div class="line">${esc(l)}</div>`).join('')}
    <h3 style="margin-top:16px">Gut zu wissen</h3><ul class="facts">${FIT.SOUV.know.map(k => `<li>${esc(k)}</li>`).join('')}</ul>`;
 }
+/* ---------- Selbstmitgefühl: tägliche kleine Übung, Wochenbrief, Sammlung „Was ich an mir schätze“ ----------
+   Gespeichert nur lokal in S.psy.sl = { log: [{d, id, t?}], str: [{d, t}], let: [{d, t}] } */
+const slStage = () => { const P = psy(); return Math.min(P.sl.stage || 1, FIT.SELF.path.length + 1); };
+const slDaysInStage = () => { const P = psy(); return new Set(P.sl.log.filter(x => x.d >= (P.sl.stAt || '0000') && x.id !== 'brief' && (x.st || 1) === slStage()).map(x => x.d)).size; };
+const slPrac = d => { const st = slStage(), pool = st <= FIT.SELF.path.length ? FIT.SELF.path[st - 1].p : FIT.SELF.practices.map(x => x.id); return FIT.SELF.practices.find(x => x.id === pool[dayNum(d) % pool.length]); };
+const slScore = c => c.v.reduce((a, v, i) => a + (FIT.SELF.check[i].r ? 10 - v : v), 0) / c.v.length;
+const slCheckDue = () => { const P = psy(), l = P.sl.chk[P.sl.chk.length - 1]; return !l || dayNum(today()) - dayNum(l.d) >= 14; };
+function slCheckSheet() {
+  const P = psy(), st = {};
+  openSheet(`<h2>Selbst-Check</h2><p class="mute">Vier kurze Fragen, ehrlich aus dem Bauch. Es gibt kein richtig oder falsch. Alle zwei Wochen, damit du siehst, wie sich etwas verändert.</p>
+    ${FIT.SELF.check.map((c, i) => `<h3 style="margin-top:14px;font-size:15px">${esc(c.q)}</h3>${scaleHTML('c' + i, null, c.lo, c.hi)}`).join('')}
+    <button class="btn" id="ckSave" style="margin-top:16px">Speichern</button>`);
+  bindScales($('#sheetHost .sheet'), st);
+  $('#ckSave').onclick = () => { const v = FIT.SELF.check.map((_, i) => st['c' + i]); if (v.some(x => x == null)) return toast('Bitte alle vier Fragen antippen.'); P.sl.chk.push({ d: today(), v }); save(); closeSheet(); renderPsyche(); toast(P.sl.chk.length > 1 ? 'Gespeichert. Schau dir deinen Verlauf an.' : 'Gespeichert. Das ist dein Startpunkt.'); };
+}
+const slLine = d => FIT.SELF.lines[dayNum(d) % FIT.SELF.lines.length];
+function slWeek() { const P = psy(), m = monday(today()); return P.sl.log.filter(x => x.d >= m).length; }
+function slPracticeSheet(id) {
+  const P = psy(), p = FIT.SELF.practices.find(x => x.id === id); if (!p) return;
+  openSheet(`<h2>${p.ico} ${esc(p.t)}</h2><p class="mute">${esc(p.sub)} · etwa ${p.min} Min.</p>
+    <ol class="slsteps">${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${p.timer ? `<div class="sltimer" id="slT">${mmss(p.timer)}</div><button class="btn ghost" id="slTGo">Timer starten</button>` : ''}
+    ${p.input ? `<div class="fld" style="margin-top:14px"><label for="slIn">${esc(p.input.l)}</label><textarea class="inp" id="slIn" rows="3" placeholder="${esc(p.input.ph)}"></textarea></div>` : ''}
+    <button class="btn" id="slDone" style="margin-top:14px">Fertig</button>
+    <p class="tiny" style="margin-top:10px">Es muss sich nicht „richtig“ anfühlen. Die freundliche Absicht ist die Übung. Alles bleibt nur auf diesem Gerät.</p>`);
+  if (p.timer) { let left = p.timer, iv = null; $('#slTGo').onclick = () => { if (iv) return; $('#slTGo').textContent = 'Läuft …'; iv = setInterval(() => { if (!$('#slT')) return clearInterval(iv); left--; $('#slT').textContent = mmss(Math.max(0, left)); if (left <= 0) { clearInterval(iv); $('#slTGo').textContent = 'Geschafft'; if (navigator.vibrate) navigator.vibrate(80); } }, 1000); }; }
+  $('#slDone').onclick = () => {
+    const t = $('#slIn') ? $('#slIn').value.trim().slice(0, 400) : '';
+    P.sl.log.push({ d: today(), id: p.id, st: slStage(), ...(t ? { t } : {}) });
+    if (t && p.input && p.input.str) P.sl.str.push({ d: today(), t: t.slice(0, 200) });
+    save(); closeSheet(); renderAll(); toast('Schön, dass du dir die Zeit genommen hast.');
+  };
+}
+function slLetterSheet(L) {
+  const P = psy(), f = FIT.SELF.letter;
+  openSheet(L ? `<h2>Brief vom ${dLong(L.d)}</h2><p style="white-space:pre-wrap;line-height:1.55;margin-top:10px">${esc(L.t)}</p><button class="btn ghost" id="letDel" style="margin-top:14px">Brief löschen</button>`
+    : `<h2>✉️ ${esc(f.t)}</h2><ol class="slsteps">${f.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <div class="fld" style="margin-top:14px"><label for="letT">Lieber …</label><textarea class="inp" id="letT" rows="9" placeholder="Diese Woche war …"></textarea></div>
+    <button class="btn" id="letSave" style="margin-top:12px">Speichern</button><p class="tiny" style="margin-top:8px">Nur auf diesem Gerät gespeichert. Später nochmal zu lesen tut oft gut.</p>`);
+  if (L) $('#letDel').onclick = () => { if (!confirm('Diesen Brief löschen?')) return; P.sl.let = P.sl.let.filter(x => x !== L); save(); closeSheet(); renderPsyche(); };
+  else $('#letSave').onclick = () => { const t = $('#letT').value.trim().slice(0, 4000); if (!t) return toast('Ein paar Zeilen reichen.'); P.sl.let.push({ d: today(), t }); P.sl.log.push({ d: today(), id: 'brief' }); save(); closeSheet(); renderAll(); toast('Gespeichert. Danke an dich.'); };
+}
+function slStrSheet() {
+  const P = psy();
+  openSheet(`<h2>Was ich an mir schätze</h2><p class="mute">Eine Eigenschaft, eine Stärke oder etwas, das du gut gemacht hast. Ruhig konkret.</p>
+    <div class="fld"><label for="strT">Ich schätze an mir …</label><input id="strT" autocomplete="off" placeholder="z. B. dass ich dranbleibe, auch wenn es zäh ist"></div>
+    <button class="btn" id="strSave" style="margin-top:12px">Hinzufügen</button>`);
+  $('#strSave').onclick = () => { const t = $('#strT').value.trim().slice(0, 200); if (!t) return; P.sl.str.push({ d: today(), t }); save(); closeSheet(); renderPsyche(); toast('Notiert.'); };
+}
+function renderSelbst() {
+  const P = psy(), d = today(), p = slPrac(d), doneToday = P.sl.log.some(x => x.d === d && x.id !== 'brief'), wk = slWeek();
+  const st = slStage(), N = FIT.SELF.path.length, stg = FIT.SELF.path[st - 1], dIn = slDaysInStage(), ready = st <= N && dIn >= 4;
+  const ch = P.sl.chk, sc = ch.map(slScore), first = sc[0], lastS = sc[sc.length - 1];
+  $('#slHero').innerHTML = `<p class="tiny" style="margin:0">${st <= N ? `Dein Weg · Stufe ${st} von ${N}` : 'Dein Weg · geschafft'}</p>
+    <h2 style="margin:4px 0 2px">${st <= N ? esc(stg.t) : 'Dranbleiben'}</h2>
+    <p class="mute" style="margin:0">${st <= N ? esc(stg.goal) : 'Du hast alle acht Stufen durchlaufen. Jetzt geht es ums Beibehalten: jeden Tag eine Übung aus allen, der Wochenbrief, alle zwei Wochen der Check.'}</p>
+    <div class="ladder" style="display:flex;gap:5px;margin:12px 0 6px">${FIT.SELF.path.map((x, i) => `<span title="${esc(x.t)}" style="flex:1;height:7px;border-radius:4px;background:${i + 1 < st ? 'var(--acc)' : i + 1 === st ? 'var(--lav)' : 'var(--soft)'}"></span>`).join('')}</div>
+    ${st <= N ? `<p class="tiny" style="margin:0">${ready ? 'Stufe geschafft.' : `${dIn} von 4 Übungstagen in dieser Stufe. Kein Zeitdruck.`}</p>
+      <div class="banner" style="margin:10px 0 0"><span class="tiny">Aufgabe für den Alltag</span><br>${esc(stg.task)}</div>
+      ${ready ? `<button class="btn" id="slNext" style="margin-top:10px">${st < N ? `Weiter zu Stufe ${st + 1}: ${esc(FIT.SELF.path[st].t)}` : 'Weg abschließen'}</button>` : ''}` : `<button class="btn ghost sm" id="slRestart" style="margin-top:10px;width:auto">Weg von vorn beginnen</button>`}
+    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><div class="row sb"><h3 style="font-size:15px">Freundlichkeit mit mir</h3><span class="pill ${slCheckDue() ? 'hot' : 'lav'}">${ch.length ? nf(lastS, 1) + ' / 10' : 'noch kein Check'}</span></div>
+      ${ch.length > 1 ? `<svg class="chart" id="slChart" role="img" aria-label="Verlauf Selbst-Check"></svg><p class="tiny">${lastS - first >= 0.5 ? `Seit dem Start +${nf(lastS - first, 1)}. Das ist echte Veränderung.` : lastS - first <= -0.5 ? 'Gerade etwas weniger als am Anfang. Phasen gehören dazu, gerade bei Stress. Bleib bei den kleinen Übungen.' : 'Noch etwa auf dem Startwert. Veränderung braucht meist ein paar Wochen.'}</p>` : `<p class="tiny" style="margin-top:4px">${ch.length ? 'Der nächste Check zeigt die erste Veränderung.' : 'Ein kurzer Check mit vier Fragen legt deinen Startpunkt fest.'}</p>`}
+      ${slCheckDue() ? `<button class="btn ${ch.length ? '' : ''} sm" id="slCheck" style="margin-top:8px;width:auto">${ch.length ? 'Selbst-Check (alle 2 Wochen)' : 'Startpunkt festhalten'}</button>` : `<p class="tiny" style="margin-top:4px">Nächster Check am ${dShort(addD(ch[ch.length - 1].d, 14))}</p>`}</div>
+    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p class="tiny" style="margin:0">Satz für heute</p><p class="slline">„${esc(slLine(d))}“</p></div>
+    <details class="fold" style="margin-top:6px"><summary><h3 style="font-size:14px;color:var(--mute)">Worum es hier geht</h3></summary><p class="mute" style="margin-top:8px">${esc(FIT.SELF.intro)}</p></details>`;
+  if (ch.length > 1) chart($('#slChart'), [{ pts: ch.map((c, i) => [dayNum(c.d), sc[i]]), color: 'var(--lav)', dots: 1 }], { dec: 1, min: 0, max: 10 });
+  $('#slToday').innerHTML = `<div class="row sb"><h2>Heute für dich</h2><span class="pill ${doneToday ? 'ok' : 'lav'}">${doneToday ? '✓ gemacht' : 'etwa ' + p.min + ' Min.'}</span></div>
+    <button class="slp" data-slp="${p.id}" style="border:0"><i>${p.ico}</i><div><b>${esc(p.t)}</b><span>${esc(p.sub)}</span></div><em>${doneToday ? 'nochmal ›' : 'starten ›'}</em></button>
+    <p class="tiny" style="margin-top:4px">${wk ? `Diese Woche ${wk} ${wk === 1 ? 'Moment' : 'Momente'} der Freundlichkeit mit dir.` : 'Jeden Tag eine andere kleine Übung. Ein verpasster Tag ist kein Problem.'}</p>`;
+  const fromCo = Object.entries(P.day).filter(([, v]) => v && v.g).map(([k, v]) => ({ d: k, t: v.g, co: 1 }));
+  const all = [...P.sl.str.map((x, i) => ({ ...x, i })), ...fromCo].sort((a, b) => a.d < b.d ? 1 : -1);
+  const pick = all.length ? all[dayNum(d) % all.length] : null;
+  $('#slStr').innerHTML = `<div class="row sb"><h2>Was ich an mir schätze</h2><button class="btn ghost sm" id="strAdd" style="width:auto">+ Neu</button></div>
+    ${pick ? `<div class="banner" style="margin:10px 0 4px"><span class="tiny">Erinnerung</span><br><b>${esc(pick.t)}</b></div>` : `<p class="mute" style="margin-top:8px">Hier sammelt sich, was du gut gemacht hast und an dir magst. Auch dein „Etwas Gutes heute“ aus dem Check-out landet hier.</p>`}
+    ${all.length ? `<details class="fold" style="margin-top:8px"><summary><h3 style="font-size:15px">Alle anzeigen</h3><span class="tiny">${all.length}</span></summary><ul class="strl" style="list-style:none;padding:0;margin:6px 0 0">${all.map(x => `<li><span>${esc(x.t)}<br><span class="tiny">${dShort(x.d)}${x.co ? ' · Check-out' : ''}</span></span>${x.co ? '' : `<button class="x" data-strdel="${x.i}" aria-label="Löschen">×</button>`}</li>`).join('')}</ul></details>` : ''}`;
+  const sun = wd(d) === 6, thisWk = P.sl.let.some(x => x.d >= monday(d));
+  $('#slLetter').innerHTML = `<div class="row sb"><h2>✉️ ${esc(FIT.SELF.letter.t)}</h2><span class="pill ${thisWk ? 'ok' : sun ? 'hot' : 'lav'}">${thisWk ? '✓ diese Woche' : sun ? 'heute' : 'Sonntag'}</span></div>
+    <p class="mute" style="margin-top:6px">Ein paar Zeilen an dich, aus der Sicht eines Freundes, der dich mag. Was war schwer, was hast du geschafft, was wünschst du dir?</p>
+    <button class="btn ${thisWk ? 'ghost' : ''}" id="letNew" style="margin-top:10px">${thisWk ? 'Noch einen schreiben' : 'Brief schreiben'}</button>
+    ${P.sl.let.length ? `<details class="fold" style="margin-top:10px"><summary><h3 style="font-size:15px">Frühere Briefe</h3><span class="tiny">${P.sl.let.length}</span></summary><ul class="list">${P.sl.let.map((x, i) => [x, i]).reverse().map(([x, i]) => `<li><button class="pllink" data-letshow="${i}" style="text-align:left">${dLong(x.d)}</button><span class="tiny grow" style="text-align:right">${esc(x.t.slice(0, 40))}${x.t.length > 40 ? '…' : ''}</span></li>`).join('')}</ul></details>` : ''}`;
+  $('#slAll').innerHTML = `<h2>Alle Übungen</h2><p class="tiny" style="margin-top:4px">Für Momente, in denen du hart zu dir bist, oder einfach zwischendurch.</p>
+    ${FIT.SELF.practices.map(x => { const n = P.sl.log.filter(y => y.id === x.id).length; return `<button class="slp" data-slp="${x.id}"><i>${x.ico}</i><div><b>${esc(x.t)}</b><span>${esc(x.sub)} · ${x.min} Min.</span></div><em>${n ? n + '×' : ''}</em></button>`; }).join('')}`;
+}
 function renderPsyche() {
   const P = psy();
   $$('#psySeg [data-pt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pt === pyTab));
@@ -1889,6 +1976,7 @@ function renderPsyche() {
    <div class="fld"><label for="pyGood">Etwas Gutes heute</label><input id="pyGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>
    ${next ? `<div class="lad" style="margin-top:12px"><div class="lv">${next.ex}</div><div style="flex:1;min-width:0"><div class="tiny">Nächste Stufe deiner Mut-Leiter</div><b>${esc(next.t)}</b></div><button class="btn sm" data-lpr="${next.id}">Üben</button></div>` : ''}`;
   safe(renderFokus, '#fokusCard');
+  safe(renderSelbst, '#slToday');
   // Werkzeuge
   $('#pyTools').innerHTML = `<h2>Werkzeuge</h2><p class="tiny" style="margin-top:4px">Für den Moment und zum Üben an guten Tagen.</p>` + FIT.PSY.tools.map(t => `<details class="rec" style="margin-top:8px"><summary><div><b>${esc(t.t)}</b><div class="tiny">${esc(t.s)}</div></div></summary><div class="body"><ul style="margin:0;padding-left:18px">${t.b.map(x => `<li style="margin:4px 0;font-size:15px">${esc(x)}</li>`).join('')}</ul>${t.id === 'delay' ? '<button class="btn sm" id="pyDelay" style="margin-top:10px">Welle starten</button>' : ''}</div></details>`).join('');
   // Muster
@@ -1960,6 +2048,7 @@ function pyExportText() {
     `Kreise notiert: ${s.E.length}`, `Davon da sein lassen: ${s.los} von ${s.withAct.length}`,
     `Wellen: ${s.W.length}, Unruhe im Schnitt ${nf(s.u0, 1)} → ${nf(s.u1, 1)}${s.dur ? `, ${Math.round(s.dur / 60)} Min.` : ''}`,
     `Mut-Leiter: ${s.L.length}× geübt, Befürchtung nicht eingetreten: ${s.L.filter(x => x.hap === 0).length}`,
+    `Selbstmitgefühl: Stufe ${slStage()} von ${FIT.SELF.path.length}, ${P.sl.log.length} Übungen, ${P.sl.let.length} Wochenbriefe${P.sl.chk.length > 1 ? `, Selbst-Check ${nf(slScore(P.sl.chk[0]), 1)} → ${nf(slScore(P.sl.chk[P.sl.chk.length - 1]), 1)}` : ''}`,
     `Körper-Experimente: ${P.kx.length}, Anker genutzt: ${P.ax.length}, Beweise gesammelt: ${P.bew.length}`,
     `Mut-Challenges: ${P.ch.filter(x => x.done).length} (Stufe ${chalLevel()}), Befürchtung eingetreten: ${P.ch.filter(x => x.hap === 2).length}`,
     `Stufen: ${P.lad.map(x => `${x.t} (${x.ex}/10${x.done ? ', geschafft' : ''})`).join('; ') || 'keine'}`].join('\n');
@@ -1968,6 +2057,14 @@ function psyClick(e) {
   const b = e.target.closest('button,[data-pt]'); if (!b) return;
   const P = psy(), ds = b.dataset, d = today();
   if (ds.pt) { pyTab = ds.pt; renderPsyche(); window.scrollTo(0, 0); return; }
+  if (ds.slp) return slPracticeSheet(ds.slp);
+  if (b.id === 'strAdd') return slStrSheet();
+  if (b.id === 'slCheck') return slCheckSheet();
+  if (b.id === 'slNext') { const st = slStage(); P.sl.stage = st + 1; P.sl.stAt = d; save(); renderPsyche(); window.scrollTo(0, 0); return toast(st < FIT.SELF.path.length ? `Stufe ${st} geschafft. Weiter geht’s mit „${FIT.SELF.path[st].t}“.` : 'Du hast den ganzen Weg geschafft. Das ist ein echter Erfolg.'); }
+  if (b.id === 'slRestart') { if (!confirm('Den Weg von Stufe 1 neu beginnen? Deine Einträge bleiben erhalten.')) return; P.sl.stage = 1; P.sl.stAt = d; save(); return renderPsyche(); }
+  if (ds.strdel != null) { if (!confirm('Diesen Eintrag löschen?')) return; P.sl.str.splice(+ds.strdel, 1); save(); return renderPsyche(); }
+  if (b.id === 'letNew') return slLetterSheet();
+  if (ds.letshow != null) return slLetterSheet(P.sl.let[+ds.letshow]);
   if (b.id === 'pyKreis') return kreisSheet();
   if (ds.anchor != null) return anchorSheet();
   if (ds.chstart) return chalStartSheet(FIT.CHAL.list.find(x => x.id === ds.chstart));
@@ -2034,7 +2131,7 @@ $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : 
 $('#v-psyche').addEventListener('click', psyClick);
 $('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-slp],[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -2046,13 +2143,15 @@ document.addEventListener('click', e => {
   if (ds.home) return startHome(ds.home);
   if (ds.skiphome != null) { S.day[today()] = { ...(S.day[today()] || {}), skipHome: 1 }; S.homeIdx++; save(); toast('Kein Problem. Heute ist frei.'); return renderAll(); }
   if (ds.other != null) return otherSheet();
-  if (ds.go) { location.hash = '#' + ds.go; return; }
+  if (ds.go) { if (ds.gopt) pyTab = ds.gopt; location.hash = '#' + ds.go; return; }
   if (ds.fk) { const k = ds.fk, v = S.fokus[k]; if (v === undefined) S.fokus[k] = 1; else if (v === 1) S.fokus[k] = 0; else delete S.fokus[k]; save(); return renderFokus(); }
   if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
   if (ds.sos != null) return nightSheet();
   if (ds.kreis != null) return kreisSheet();
   if (ds.gosouv != null) { pyTab = 'souv'; location.hash = '#psyche'; return; }
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
+  if (ds.slp) return slPracticeSheet(ds.slp);
+
   if (ds.ci) return saveCheck('ci', +ds.ci);
   if (ds.co) return saveCheck('co', +ds.co);
   if (ds.suptog != null) { S.set.supOpen = !S.set.supOpen; save(); return renderHeute(); }

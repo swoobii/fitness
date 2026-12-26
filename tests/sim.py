@@ -110,6 +110,28 @@ async def do_home(pg):
     ok('Bestzeit gespeichert', await S(pg, f"(S.hbest||{{}})['{hc}'] !== undefined"))
     await pg.click('#sheetX')
 
+async def do_selbst(pg, n, ds):
+    await pg.goto(URL + '#psyche'); await pg.click('[data-pt="selbst"]'); await pg.wait_for_timeout(60)
+    if await pg.locator('#slCheck').count():
+        k0 = await S(pg, "S.psy.sl.chk.length")
+        await pg.click('#slCheck')
+        for i in range(4): await pg.click(f'[data-sc="c{i}"] [data-v="{min(10, 3 + k0 + random.choice([0, 1]))}"]')
+        await pg.click('#ckSave'); await pg.wait_for_timeout(40)
+        ok('Selbst-Check gespeichert (alle 14 Tage)', await S(pg, "S.psy.sl.chk.length") == k0 + 1)
+        await pg.click('[data-pt="selbst"]')
+    if await pg.locator('#slNext').count():
+        st0 = await S(pg, "S.psy.sl.stage||1")
+        await pg.click('#slNext'); await pg.wait_for_timeout(40)
+        ok('Selbst-Weg: Stufe nach 4 Übungstagen geschafft', await S(pg, "S.psy.sl.stage") == st0 + 1)
+    l0 = await S(pg, "S.psy.sl.log.length")
+    await pg.click('#slToday [data-slp]'); await pg.wait_for_timeout(40)
+    if await pg.locator('#slIn').count() and random.random() < 0.6: await pg.fill('#slIn', 'Heute dran geblieben')
+    await pg.click('#slDone'); await pg.wait_for_timeout(40)
+    ok('Selbstmitgefühl: Tagesübung gespeichert (lokal)', await S(pg, "S.psy.sl.log.length") == l0 + 1 and await pg.locator('#slToday .pill.ok').count() == 1)
+    if dt.date.fromisoformat(ds).weekday() == 6 and random.random() < 0.7:
+        await pg.click('#letNew'); await pg.fill('#letT', 'Lieber du, diese Woche war viel los, und du bist drangeblieben.'); await pg.click('#letSave'); await pg.wait_for_timeout(40)
+        ok('Wochenbrief gespeichert', await S(pg, f"S.psy.sl.let.some(x=>x.d==='{ds}')"))
+
 async def do_psyche(pg, act):
     await pg.goto(URL + '#psyche'); await pg.wait_for_timeout(80)
     n0 = await S(pg, "(S.psy&&S.psy.n||[]).length")
@@ -353,6 +375,7 @@ async def main():
             if await pg.locator('#psyCheck [data-co]').count() and random.random() < 0.8:
                 await pg.click(f'#psyCheck [data-co="{random.choice([2,3,4,4,5])}"]')
                 ok('Check-out gespeichert (Psyche)', await S(pg, f"!!((S.psy.day||{{}})['{ds}']||{{}}).co"))
+            if random.random() < 0.75: await do_selbst(pg, n, ds)
             # ---------- Nacht ----------
             if n % 9 == 0:
                 await set_now(pg, d, 23, 10)
@@ -420,6 +443,7 @@ async def main():
         await set_now(pg, mon + dt.timedelta(days=6), 8, 0); await heute_open(pg)
         ok('D3 nach 5/5 in der Woche ausgeblendet oder heute schon abgehakt', await pg.locator('[data-sup="d3"]').count() == 0 or await pg.locator('[data-sup="d3"]').is_checked())
         # Kalorien-Vorschlag bei stagnierendem Gewicht
+        ok('Selbst-Weg: nach 16 Wochen mehrere Stufen geschafft und Verlauf sichtbar', await S(pg, "(S.psy.sl.stage||1) >= 5 && S.psy.sl.chk.length >= 6"), await S(pg, "[S.psy.sl.stage, S.psy.sl.chk.length]"))
         await pg.goto(URL + '#fortschritt')
         ki = await pg.locator('#frOver').inner_text()
         ok('Fortschritt: Kraft-Index im Überblick', 'Kraft-Index' in ki and re.search(r'Kraft-Index\s*\n?\s*1\d\d', ki) is not None, ki[:200])

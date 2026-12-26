@@ -1703,3 +1703,67 @@ Object.assign(FIT.TECH, {
 });
 for (const k of ['ksquat', 'pullapart', 'curl']) FIT.TECH['hx_' + k] = FIT.HX[k];
 FIT.ELBOW = ['Deine Beschwerden (Zeige- und Mittelfinger, nur bei gebeugtem Arm) passen zum Mittelnerv, der am Ellbogen bzw. Unterarm eingeengt wird. Gebeugter Ellbogen unter Last, kräftiges Greifen und Eindrehen des Unterarms reizen ihn, gestreckt hat er Ruhe.', 'Kribbeln oder Taubheit in Zeige- oder Mittelfinger heißt: Satz beenden, Arm strecken und ausschütteln. Nicht „durchziehen“.', 'Tiefe Beugung unter Last und langes Halten mit stark gebeugtem Arm meiden. Deshalb sind Dips, Goblet-Kniebeuge, Überkopf-Trizeps und Schrägbank-Curls raus.', 'Curls nur mit neutralem Griff (Hammercurls), nicht im Untergriff eindrehen und keine Reverse Curls. Oben nicht zusammenquetschen.', 'Beim Rudern, Kreuzheben und bei Klimmzügen Zughilfen (Straps) nutzen, wenn der Griff zum Limit wird. Dann musst du weniger fest zupacken.', 'Im Alltag: Handy und Laptop nicht lange mit spitz gebeugtem Arm halten, öfter strecken. Nachts den Arm möglichst gestreckt lassen.', 'Wird es häufiger, bleibt die Taubheit oder lässt die Kraft in der Hand nach: ärztlich abklären lassen. Eine Nervenmessung zeigt, an welcher Stelle der Nerv eingeengt ist.'];
+
+/* ---------- Selbstmitgefühl (Psyche · „Selbst“) ----------
+   Angelehnt an Mindful Self-Compassion und Compassion Focused Therapy: sich selbst begegnen wie einem guten Freund.
+   Keine Punkte, keine Serien. Alles bleibt lokal auf dem Gerät. */
+FIT.SELF = {
+  intro: 'Selbstmitgefühl heißt nicht, sich toll zu finden. Es heißt, mit dir so umzugehen wie mit einem guten Freund, gerade dann, wenn etwas schwer ist oder schiefgeht. Das beruhigt das Alarmsystem, aus dem Gedankenkreisen und Angst oft gespeist werden. Es ist ein Muskel: Kleine, regelmäßige Momente bringen mehr als seltene große.',
+  lines: ['Du musst dir Freundlichkeit nicht erst verdienen.', 'Es ist okay, gerade nicht okay zu sein.', 'Du machst das so gut, wie es heute geht. Das reicht.', 'Fehler machen dich nicht weniger wert, sie machen dich menschlich.', 'Du darfst dir selbst der Mensch sein, den du gebraucht hättest.', 'Unsicherheit ist kein Zeichen von Schwäche, sondern davon, dass dir etwas wichtig ist.', 'Rot werden, schwitzen, zweifeln: Das kennen fast alle. Du bist damit nicht allein.', 'Sei heute ein bisschen geduldiger mit dir als gestern.', 'Was du für andere tust, darfst du auch für dich tun.', 'Du bist mehr als deine Gedanken.'],
+  practices: [
+    { id: 'pause', ico: '🤲', t: 'Selbstmitgefühls-Pause', min: 2, sub: 'Drei Sätze für einen schweren Moment',
+      steps: ['Denk an etwas, das dich gerade belastet. Etwas Mittleres, nicht das Schwerste.', 'Sag dir innerlich: „Das ist gerade schwer.“ Oder: „Das tut weh.“ Einfach anerkennen, ohne es wegzumachen.', 'Dann: „Schwierigkeiten gehören zum Menschsein. Andere fühlen sich auch so.“', 'Leg eine Hand aufs Herz oder an die Wange und sag dir: „Möge ich freundlich zu mir sein.“ Oder ein Satz, der für dich passt.'] },
+    { id: 'freund', ico: '🫂', t: 'Wie zu einem guten Freund', min: 3, sub: 'Die Perspektive wechseln',
+      steps: ['Denk an eine Situation, in der du gerade hart zu dir bist.', 'Was sagt die kritische Stimme? Merk dir den Satz, ohne mit ihm zu diskutieren.', 'Stell dir vor, ein guter Freund erzählt dir genau das von sich. Was würdest du ihm sagen? In welchem Ton?', 'Sag dir diesen Satz jetzt selbst. Auch wenn es sich ungewohnt anfühlt.'],
+      input: { l: 'Was würdest du einem Freund sagen? (freiwillig)', ph: 'z. B. Du bist neu, natürlich ist das aufregend' } },
+    { id: 'hand', ico: '💛', t: 'Beruhigende Berührung', min: 1, sub: 'Eine Minute für das Nervensystem', timer: 60,
+      steps: ['Leg eine oder beide Hände auf die Brust, den Bauch oder halte eine Hand in der anderen.', 'Spür die Wärme und den leichten Druck. Atme ruhig durch die Nase.', 'Dein Körper reagiert auf freundliche Berührung wie auf Trost von außen, auch wenn der Kopf skeptisch ist.'] },
+    { id: 'gut', ico: '🌱', t: 'Was ich heute gut gemacht habe', min: 2, sub: 'Kleines zählt',
+      steps: ['Schreib eine Sache auf, die du heute gut gemacht hast. Klein ist völlig in Ordnung: aufgestanden, trainiert, freundlich gewesen, etwas Unangenehmes angefangen.', 'Lies es einmal bewusst und lass es kurz wirken.'],
+      input: { l: 'Heute habe ich gut gemacht …', ph: 'klein reicht', str: 1 } },
+    { id: 'koerper', ico: '💪', t: 'Danke an den Körper', min: 2, sub: 'Statt ihn zu bewerten',
+      steps: ['Denk an das, was dein Körper heute für dich getan hat: getragen, trainiert, verdaut, geheilt, dich atmen lassen.', 'Such dir eine Sache aus und bedank dich innerlich dafür, auch bei einem Teil, mit dem du sonst unzufrieden bist.'],
+      input: { l: 'Danke, Körper, für … (freiwillig)', ph: 'z. B. dass die Beine heute beim Training mitgemacht haben' } },
+    { id: 'kritiker', ico: '🗣️', t: 'Den inneren Kritiker erkennen', min: 3, sub: 'Er will schützen, nur ungeschickt',
+      steps: ['Was sagt deine kritische Stimme in letzter Zeit oft? Schreib den typischen Satz auf.', 'Gib ihr einen Namen, z. B. „der Antreiber“. Wenn sie wieder auftaucht: „Ah, der Antreiber ist da.“ Das schafft Abstand.', 'Frag dich: Wovor will sie mich eigentlich schützen? Meist vor Ablehnung oder Versagen.', 'Antworte ihr freundlich und bestimmt: „Danke, ich hab’s gehört. Ich mache es trotzdem auf meine Art.“'],
+      input: { l: 'Wie nennst du deinen Kritiker? (freiwillig)', ph: 'z. B. der Antreiber' } },
+    { id: 'mensch', ico: '🌍', t: 'Du bist nicht allein', min: 2, sub: 'Gemeinsames Menschsein',
+      steps: ['Denk an etwas, für das du dich schämst oder bei dem du dich unsicher fühlst, z. B. rot werden im neuen Job.', 'Stell dir vor, wie viele Menschen genau in diesem Moment Ähnliches fühlen: am ersten Tag, im Meeting, beim Vortrag.', 'Sag dir: „Ich bin einer von vielen, die das kennen.“ Das Gefühl verbindet dich mit anderen, statt dich abzusondern.'] },
+    { id: 'wunsch', ico: '🕊️', t: 'Freundliche Wünsche', min: 2, sub: 'Zwei Minuten Wohlwollen', timer: 120,
+      steps: ['Setz dich bequem hin und atme ruhig.', 'Wiederhole innerlich langsam ein paar Sätze, z. B.: „Möge ich mich annehmen, wie ich bin. Möge ich geduldig mit mir sein. Möge ich mir selbst ein guter Freund sein.“', 'Es muss sich nicht warm anfühlen. Die Absicht zählt, das Gefühl folgt mit der Zeit.'] },
+    { id: 'erfolg', ico: '🏔️', t: 'Würdigen, was du geschafft hast', min: 2, sub: 'Mut sichtbar machen',
+      steps: ['Denk an etwas, das du in den letzten Monaten trotz Angst oder Zweifel geschafft hast. Zum Beispiel: Den neuen Job hast du dir erarbeitet.', 'Was hat es dich gekostet? Welche Eigenschaft von dir hat geholfen?', 'Gönn dir einen Moment Stolz, ohne ihn gleich zu relativieren.'],
+      input: { l: 'Geschafft habe ich … (freiwillig)', ph: 'z. B. den Job bekommen, obwohl ich nervös war', str: 1 } },
+    { id: 'brauche', ico: '🫖', t: 'Was brauche ich gerade?', min: 2, sub: 'Für dich sorgen wie für einen Freund',
+      steps: ['Halt kurz inne und frag dich ehrlich: Was brauche ich gerade? Ruhe, Bewegung, Kontakt, Essen, frische Luft, eine Pause?', 'Such dir eine kleine Sache aus, die du dir in den nächsten Stunden gönnen kannst, und tu sie.'],
+      input: { l: 'Ich gönne mir heute … (freiwillig)', ph: 'z. B. 20 Minuten Spaziergang ohne Handy' } },
+  ],
+  letter: { t: 'Wochenbrief an dich', sub: 'Einmal pro Woche, gern am Sonntag',
+    steps: ['Schreib dir ein paar Zeilen aus der Sicht eines Freundes, der dich gut kennt und dich mag, mit allen Ecken und Kanten.', 'Was war diese Woche schwer? Was hast du trotzdem geschafft? Was würde dieser Freund dir für die nächste Woche wünschen?', 'Nicht schön formulieren. Ehrlich und warm reicht.'] },
+};
+FIT.SELF.practices.push(
+  { id: 'fehler', ico: '🩹', t: 'Nach einem Fehler oder Rotwerden', min: 3, sub: 'Statt Grübeln: freundlich nachsorgen',
+    steps: ['Benenne, was passiert ist, in einem nüchternen Satz. Zum Beispiel: „Ich bin im Meeting rot geworden.“', 'Benenne das Gefühl: Scham, Ärger, Enttäuschung. „Da ist Scham.“ Gefühle sind Wetter, nicht Wahrheit.', 'Mach es normal: Wie viele Menschen ist das heute auch passiert? Würdest du einen Kollegen dafür verurteilen?', 'Was würdest du ihm sagen? Sag es dir. Und dann: Was nehme ich mit? Einen Satz, dann weiter im Tag.'],
+    input: { l: 'Was nimmst du mit? (freiwillig)', ph: 'z. B. Es hat niemand kommentiert, es war schneller vorbei als gedacht' } },
+  { id: 'zukunft', ico: '🌅', t: 'Brief an dein Ich in einem Jahr', min: 5, sub: 'Verankern, wohin du willst',
+    steps: ['Stell dir vor, du bist in einem Jahr freundlicher mit dir. Wie gehst du dann mit einem schlechten Tag um? Wie sprichst du innerlich mit dir?', 'Schreib deinem Ich in einem Jahr ein paar Sätze: was du dir für ihn wünschst und woran du ihn erinnern willst.', 'Lies am Ende einmal deinen ersten und deinen letzten Selbst-Check: Was hat sich verändert?'],
+    input: { l: 'Lieber Ich in einem Jahr …', ph: 'ein paar ehrliche Sätze' } });
+/* Der Weg: 8 Stufen, die aufeinander aufbauen. Eine Stufe ist geschafft nach 4 Übungstagen, egal wie lange es dauert. */
+FIT.SELF.path = [
+  { t: 'Bemerken', goal: 'Die kritische Stimme bemerken, statt ihr automatisch zu glauben.', p: ['kritiker', 'pause'], task: 'Wenn dich heute ein harter Gedanke über dich trifft: kurz innerlich „Ah, der Kritiker“ sagen. Mehr nicht.' },
+  { t: 'Beruhigen', goal: 'Dem Körper zeigen, dass er sicher ist, wenn es innen laut wird.', p: ['hand', 'wunsch', 'pause'], task: 'Einmal am Tag die Hand aufs Herz legen und drei ruhige Atemzüge nehmen, gern bevor du in ein Gespräch gehst.' },
+  { t: 'Nicht allein', goal: 'Erkennen: Unsicherheit und Fehler verbinden dich mit anderen, statt dich abzusondern.', p: ['mensch', 'pause'], task: 'Bei einem unangenehmen Gefühl denken: „Das kennen gerade viele.“' },
+  { t: 'Wie ein guter Freund', goal: 'Mit dir sprechen, wie du mit einem Freund sprechen würdest.', p: ['freund', 'kritiker'], task: 'Einen harten Satz über dich bewusst in den Satz umformulieren, den du einem Freund sagen würdest.' },
+  { t: 'Würdigen', goal: 'Sehen, was du kannst und schaffst, ohne es gleich kleinzureden.', p: ['gut', 'erfolg'], task: 'Abends im Check-out eine Sache eintragen, die du gut gemacht hast.' },
+  { t: 'Für mich sorgen', goal: 'Deine Bedürfnisse ernst nehmen, auch an vollen Tagen.', p: ['brauche', 'koerper'], task: 'Dir jeden Tag eine kleine Sache gönnen, die nur für dich ist.' },
+  { t: 'Mit Fehlern umgehen', goal: 'Nach Fehlern, Rotwerden oder Patzern freundlich nachsorgen statt grübeln.', p: ['fehler', 'freund'], task: 'Nach dem nächsten Patzer die Übung „Nach einem Fehler“ machen, statt die Situation im Kopf zu wiederholen.' },
+  { t: 'Verankern', goal: 'Zusammenführen, was du gelernt hast, und deinen eigenen Weg festhalten.', p: ['zukunft', 'pause', 'gut'], task: 'Überleg dir, welche zwei Übungen du dauerhaft behalten willst.' },
+];
+/* Selbst-Check alle 14 Tage: 4 kurze, eigene Fragen (0–10), kein Test, nur dein Verlauf. r = umgekehrt gewertet */
+FIT.SELF.check = [
+  { q: 'Wenn etwas schiefgeht: Wie freundlich gehst du dann mit dir um?', lo: 'sehr hart', hi: 'sehr freundlich' },
+  { q: 'Wie stark hat dich deine innere Kritik in letzter Zeit runtergezogen?', lo: 'gar nicht', hi: 'sehr stark', r: 1 },
+  { q: 'Wie sehr fühlst du dich mit deinen Schwächen grundsätzlich in Ordnung?', lo: 'gar nicht', hi: 'völlig' },
+  { q: 'Wie gut sorgst du für dich, wenn es stressig wird?', lo: 'gar nicht', hi: 'sehr gut' },
+];
+FIT.SELF.letter = { ...FIT.SELF.letter };

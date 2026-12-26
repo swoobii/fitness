@@ -388,6 +388,12 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
 .ovgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.ovt{display:grid;gap:3px;text-align:left;padding:14px;border-radius:18px;border:0;background:var(--soft);color:var(--ink);font:inherit}
 .ovt span{font-size:12.5px;color:var(--mute);font-weight:600}.ovt b{font-size:24px;font-weight:800;letter-spacing:-.02em}.ovt small{font-size:12px;color:var(--mute)}.ovt b.up{color:var(--acc)}
 .grp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.grp3 div{background:var(--soft);border-radius:16px;padding:10px;text-align:center}.grp3 b{display:block;font-size:19px}.grp3 span{font-size:12px;color:var(--mute)}
+.slline{font-size:17px;font-weight:700;line-height:1.4;margin:10px 0 4px}
+.slsteps{margin:10px 0 0;padding-left:20px;display:grid;gap:8px}.slsteps li{line-height:1.45}
+.sltimer{font-size:34px;font-weight:800;text-align:center;margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.slp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}
+.slp>i{font-style:normal;font-size:24px;width:36px;text-align:center}.slp div{flex:1;display:grid;gap:2px}.slp b{font-size:15px}.slp span{font-size:12.5px;color:var(--mute)}.slp em{font-style:normal;font-size:12px;color:var(--acc);font-weight:700}
+.strl li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.strl li span{flex:1;line-height:1.4}
 </style>
 </head>
 <body>
@@ -459,7 +465,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
 
 <main class="wrap hide" id="v-psyche">
  <div class="seg psyseg" id="psySeg" role="tablist" aria-label="Bereiche">
-  <button data-pt="jetzt" aria-pressed="true">Jetzt</button><button data-pt="souv" aria-pressed="false">Souverän</button><button data-pt="muster" aria-pressed="false">Muster</button><button data-pt="leiter" aria-pressed="false">Mut-Leiter</button><button data-pt="schlaf" aria-pressed="false">Schlaf</button>
+  <button data-pt="jetzt" aria-pressed="true">Jetzt</button><button data-pt="selbst" aria-pressed="false">Selbst</button><button data-pt="souv" aria-pressed="false">Souverän</button><button data-pt="muster" aria-pressed="false">Muster</button><button data-pt="leiter" aria-pressed="false">Mut-Leiter</button><button data-pt="schlaf" aria-pressed="false">Schlaf</button>
  </div>
  <div data-pp="jetzt">
   <section class="card psyhero">
@@ -474,6 +480,13 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
   <section class="card" id="fokusCard"></section>
   <section class="card" id="pyTools"></section>
   <section class="card" id="pyKnowCard"><details><summary style="cursor:pointer"><h2 style="display:inline">Gut zu wissen</h2></summary><ul class="facts" id="pyKnow"></ul></details></section>
+ </div>
+ <div data-pp="selbst" class="hide">
+  <section class="card psyhero" id="slHero"></section>
+  <section class="card" id="slToday"></section>
+  <section class="card" id="slStr"></section>
+  <section class="card" id="slLetter"></section>
+  <section class="card" id="slAll"></section>
  </div>
  <div data-pp="souv" class="hide">
   <section class="card psyhero" id="svHero"></section>
@@ -563,9 +576,9 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-25.2"></script>
-<script src="anim.js?v=2026-12-25.2"></script>
-<script src="app.js?v=2026-12-25.2"></script>
+<script src="data.js?v=2026-12-26.1"></script>
+<script src="anim.js?v=2026-12-26.1"></script>
+<script src="app.js?v=2026-12-26.1"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>
