@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-27.1';
+const VERSION = '2026-12-27.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2117,6 +2117,26 @@ function rundeSheet(start) {
   };
   draw();
 }
+/* Deine Programme: Selbstmitgefühl, Mut, Schlaf (+ Fokus) auf einen Blick, jeweils mit dem nächsten Schritt */
+function renderProg() {
+  const P = psy(), d = today(), td = P.day[d] || {}, rows = [];
+  const bar = (n, cur) => `<div class="pbar">${Array.from({ length: n }, (_, i) => `<s class="${i + 1 < cur ? 'ok' : i + 1 === cur ? 'cur' : ''}"></s>`).join('')}</div>`;
+  // Selbstmitgefühl
+  { const st = slStage(), N = FIT.SELF.path.length, sp = slPrac(d), dn = P.sl.log.some(x => x.d === d && x.id !== 'brief');
+    rows.push(`<div class="prow"><i>🤲</i><button class="pm" data-pt="selbst"><span>Selbstmitgefühl · ${st <= N ? `Stufe ${st} von ${N}` : 'Weg geschafft'}</span><b>${esc(st <= N ? FIT.SELF.path[st - 1].t : 'Dranbleiben')}</b>${bar(N, st)}<small>${st <= N ? `${slDaysInStage()} von 4 Übungstagen` : 'Eine Übung am Tag hält es lebendig'}${slCheckDue() ? ' · Selbst-Check fällig' : ''}</small></button>${dn ? '<span class="pill ok">✓</span>' : `<button class="btn sm" data-slp="${sp.id}">Üben</button>`}</div>`); }
+  // Mut
+  { const done = P.ch.length, lvl = chalLevel(), lvN = FIT.CHAL.levels ? FIT.CHAL.levels.length : 5, pl = td.plan, lad = P.lad.filter(s => s.done).length;
+    const btn = pl ? (pl.k === 'lad' && P.lad.find(x => x.id === pl.id) ? `<button class="btn sm" data-lpr="${pl.id}">Üben</button>` : pl.k === 'ch' ? `<button class="btn sm" data-chstart="${pl.id}">Starten</button>` : pl.k === 'chp' ? '<button class="btn sm" data-gochdone>Abschließen</button>' : '') : P.chp ? '<button class="btn sm" data-gochdone>Abschließen</button>' : '<button class="btn sm ghost" data-pt="souv">Ansehen</button>';
+    rows.push(`<div class="prow"><i>🎯</i><button class="pm" data-pt="souv"><span>Mut · Stufe ${lvl} von ${lvN}</span><b>${esc(pl ? pl.t : P.chp ? (P.chp.t || 'Challenge läuft') : 'Noch kein Vorsatz für heute')}</b>${bar(lvN, lvl)}<small>${done} Challenges${P.lad.length ? ` · Leiter ${lad}/${P.lad.length}` : ''}${pl ? ' · heute vorgenommen' : ''}</small></button>${btn}</div>`); }
+  // Schlaf
+  if (kvtOn()) { const wk = kvtWeek(), N = FIT.KVT.weeks.length, win = kvtWindow(), dd = !!((S.sleep[d] || {}).dy), unread = wk <= N && !(S.kvt.read || {})[wk];
+    rows.push(`<div class="prow"><i>🌙</i><button class="pm" data-pt="schlaf"><span>Schlaf · ${wk <= N ? `Woche ${wk} von ${N}` : 'Programm geschafft'}</span><b>${win ? `Fenster ${win.bed}–${win.up}` : `Aufstehen um ${esc(S.set.wake)}`}</b>${bar(N, wk)}<small>${unread ? 'Neue Lektion wartet' : dd ? 'Tagebuch ✓ heute' : 'Tagebuch für letzte Nacht offen'}</small></button>${unread ? '<button class="btn sm" data-kvtgo="lesson">Lesen</button>' : dd ? '<span class="pill ok">✓</span>' : '<button class="btn sm" data-kvtdiary>Tagebuch</button>'}</div>`); }
+  else rows.push(`<div class="prow"><i>🌙</i><button class="pm" data-pt="schlaf"><span>Schlafprogramm · 6 Wochen</span><b>Noch nicht gestartet</b><small>Weniger Angst vor der Nacht, Schritt für Schritt</small></button><button class="btn sm ghost" data-kvtgo="start">Starten</button></div>`);
+  // Fokus (neutral)
+  if (S.set.fokus !== false) { const st = fokusStats(d), v = S.fokus[d];
+    rows.push(`<div class="prow"><i>🌿</i><button class="pm" data-pt="muster"><span>Fokus</span><b>${st.cur} ${st.cur === 1 ? 'Tag' : 'Tage'}</b><small>${st.month} diesen Monat${st.best > st.cur ? ` · Bestwert ${st.best}` : ''}</small></button><div class="fk2"><button class="btn sm ${v === 1 ? '' : 'ghost'}" data-fkt="1" aria-label="Heute geschafft">${v === 1 ? '✓' : 'Heute ✓'}</button><button class="btn sm ghost" data-moment aria-label="Schwieriger Moment">🌊</button></div></div>`); }
+  $('#pyProg').innerHTML = `<h2>Deine Programme</h2>${rows.join('')}`;
+}
 function renderPsyche() {
   const P = psy();
   $$('#psySeg [data-pt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pt === pyTab));
@@ -2127,14 +2147,15 @@ function renderPsyche() {
   // Tägliche Runde
   { const steps = rundeSteps(), runs = td.run || 0, rs = td.rs || 0, eve = new Date().getHours() >= 17;
     const doneK = { ankommen: !!(eve ? td.co : td.ci), kopf: nToday.length > 0 || rs > 1 || runs > 0, selbst: P.sl.log.some(x => x.d === d && x.id !== 'brief'), mut: !!(eve ? (td.rb && td.rb.done) : td.plan), ende: runs > 0 };
-    const pl = td.plan, plBtn = !pl ? '' : pl.k === 'lad' && P.lad.find(x => x.id === pl.id) ? `<button class="btn sm" data-lpr="${pl.id}">Üben</button>` : pl.k === 'ch' ? `<button class="btn sm" data-chstart="${pl.id}">Starten</button>` : pl.k === 'chp' ? `<button class="btn sm" id="chDone">Abschließen</button>` : '';
+    const pl = td.plan, plBtn = !pl ? '' : pl.k === 'lad' && P.lad.find(x => x.id === pl.id) ? `<button class="btn sm" data-lpr="${pl.id}">Üben</button>` : pl.k === 'ch' ? `<button class="btn sm" data-chstart="${pl.id}">Starten</button>` : pl.k === 'chp' ? `<button class="btn sm" data-gochdone>Abschließen</button>` : '';
     $('#pyToday').innerHTML = `<div class="row sb"><h2>Deine tägliche Runde</h2><span class="pill ${runs ? 'ok' : 'lav'}">${runs ? '✓ heute' : '5–10 Min.'}</span></div>
       <p class="mute" style="margin-top:4px">${eve ? 'Abends: Ankommen, Kopf, Selbstmitgefühl, Rückblick, Abschluss.' : 'Ankommen, Kopf, Selbstmitgefühl, Mut-Vorsatz, Abschluss. Einmal am Tag reicht.'}</p>
       <div class="rhead big">${steps.map(([k, l, ico]) => `<span class="${doneK[k] ? 'ok' : ''}"><i>${doneK[k] ? '✓' : ico}</i>${l}</span>`).join('')}</div>
       <button class="btn" data-runde="${rs > 0 && rs < steps.length && !runs ? rs : 0}" style="margin-top:12px">${runs ? 'Noch eine Runde' : rs > 0 && rs < steps.length ? 'Runde fortsetzen' : eve ? 'Abendrunde starten' : 'Runde starten'}</button>
-      ${pl ? `<div class="fokrow" style="margin-top:10px;border-top:1px solid var(--line)"><i>🎯</i><div><span class="tiny">Heute vorgenommen</span><b>${esc(pl.t)}</b></div>${plBtn}</div>` : ''}`; }
+      `; }
   safe(renderFokus, '#fokusCard');
   safe(renderSelbst, '#slToday');
+  safe(renderProg, '#pyProg');
   // Werkzeuge
   $('#pyTools').innerHTML = `<p class="tiny" style="margin:10px 0 0">Für den Moment und zum Üben an guten Tagen.</p>` + FIT.PSY.tools.map(t => `<details class="rec" style="margin-top:8px"><summary><div><b>${esc(t.t)}</b><div class="tiny">${esc(t.s)}</div></div></summary><div class="body"><ul style="margin:0;padding-left:18px">${t.b.map(x => `<li style="margin:4px 0;font-size:15px">${esc(x)}</li>`).join('')}</ul>${t.id === 'delay' ? '<button class="btn sm" id="pyDelay" style="margin-top:10px">Welle starten</button>' : ''}</div></details>`).join('');
   // Muster
@@ -2219,8 +2240,8 @@ function psyClick(e) {
   if (ds.slp) return slPracticeSheet(ds.slp);
   if (ds.runde != null) return rundeSheet(+ds.runde);
   if (b.id === 'strAdd') return slStrSheet();
-  if (b.id === 'kvtStart') return kvtStartSheet();
-  if (b.id === 'kvtLesson') return kvtLessonSheet(kvtWeek());
+  if (b.id === 'kvtStart' || ds.kvtgo === 'start') return kvtStartSheet();
+  if (b.id === 'kvtLesson' || ds.kvtgo === 'lesson') return kvtLessonSheet(kvtWeek());
   if (b.id === 'kvtDiary') return kvtDiarySheet();
   if (b.id === 'slCheck') return slCheckSheet();
   if (b.id === 'slNext') { const st = slStage(); P.sl.stage = st + 1; P.sl.stAt = d; save(); renderPsyche(); window.scrollTo(0, 0); return toast(st < FIT.SELF.path.length ? `Stufe ${st} geschafft. Weiter geht’s mit „${FIT.SELF.path[st].t}“.` : 'Du hast den ganzen Weg geschafft. Das ist ein echter Erfolg.'); }
@@ -2231,7 +2252,7 @@ function psyClick(e) {
   if (b.id === 'pyKreis') return kreisSheet();
   if (ds.anchor != null) return anchorSheet();
   if (ds.chstart) return chalStartSheet(FIT.CHAL.list.find(x => x.id === ds.chstart));
-  if (b.id === 'chDone') return chalDoneSheet();
+  if (b.id === 'chDone' || ds.gochdone != null) return chalDoneSheet();
   if (b.id === 'chDrop') { P.chp = null; save(); toast('Kein Problem. Morgen ist eine neue Gelegenheit.'); return renderPsyche(); }
   if (b.id === 'chSwap') { P.chOff = P.chOff || {}; P.chOff[d] = (P.chOff[d] || 0) + 1; save(); return renderPsyche(); }
   if (b.id === 'chAll') return chalAllSheet();
@@ -2308,7 +2329,7 @@ document.addEventListener('click', e => {
   if (ds.other != null) return otherSheet();
   if (ds.go) { if (ds.gopt) pyTab = ds.gopt; location.hash = '#' + ds.go; return; }
   if (ds.fk) { const k = ds.fk, v = S.fokus[k]; if (v === undefined) S.fokus[k] = 1; else if (v === 1) S.fokus[k] = 0; else delete S.fokus[k]; save(); return renderFokus(); }
-  if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
+  if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if ($('#pyProg')) safe(renderProg, '#pyProg'); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
   if (ds.sos != null) return nightSheet();
   if (ds.kreis != null) return kreisSheet();
   if (ds.gosouv != null) { pyTab = 'souv'; location.hash = '#psyche'; return; }

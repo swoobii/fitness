@@ -397,7 +397,7 @@ async def main():
             if n == 3: ok('Wasser wird gezählt', await S(pg, f"S.water['{ds}']") >= 1500)
             await pg.goto(URL + '#psyche'); await pg.click('[data-pt="jetzt"]')
             if random.random() < 0.85: await pg.click('[data-fkt="1"]')
-            else: await pg.click('[data-fkt="0"]')
+            else: await pg.click('[data-pt="muster"]'); await pg.click('#fokusCard [data-fkt="0"]')
             # Abends: Check-out
             await set_now(pg, d, 21, 30)
             if await pg.locator('#psyCheck [data-co]').count() and random.random() < 0.8:
