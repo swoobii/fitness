@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-26.2';
+const VERSION = '2026-12-27.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -565,7 +565,7 @@ function renderCheck() {
   const morning = h >= 4 && h < 17, mood = k => `<div class="cimood" role="group" aria-label="Stimmung">${MOODS.map((m, i) => `<button data-${k}="${i + 1}" aria-pressed="${(td[k] || {}).m === i + 1}">${m}</button>`).join('')}</div>`;
   if (morning && !td.ci) {
     el.innerHTML = `<div class="row sb"><h3>☀️ Check-in</h3><span class="tiny">10 Sekunden</span></div><p class="mute" style="margin-top:4px">Wie startest du in den Tag?</p>${mood('ci')}
-      ${h < 12 && !(sl && sl.q) ? `<p class="tiny" style="margin-top:12px">Und die Nacht, ganz grob?</p><div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><button class="btn ghost sm" data-slq="1">Zäh</button><button class="btn ghost sm" data-slq="2">Geht so</button><button class="btn ghost sm" data-slq="3">Gut</button></div>` : ''}`;
+      ${kvtOn() && h < 12 && !(sl && sl.dy) ? `<button class="btn ghost sm" data-kvtdiary style="margin-top:12px">🌙 Schlaftagebuch für letzte Nacht (1 Min.)</button>` : !kvtOn() && h < 12 && !(sl && sl.q) ? `<p class="tiny" style="margin-top:12px">Und die Nacht, ganz grob?</p><div class="two" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><button class="btn ghost sm" data-slq="1">Zäh</button><button class="btn ghost sm" data-slq="2">Geht so</button><button class="btn ghost sm" data-slq="3">Gut</button></div>` : ''}`;
   } else if (!morning && !td.co) {
     el.innerHTML = `<div class="row sb"><h3>🌙 Check-out</h3><span class="tiny">10 Sekunden</span></div><p class="mute" style="margin-top:4px">Wie war der Tag insgesamt?</p>${mood('co')}
       <div class="fld" style="margin-top:12px"><label for="coGood">Was hast du heute gut gemacht? (freiwillig)</label><input id="coGood" autocomplete="off" value="${esc(td.g || '')}" placeholder="klein reicht"></div>`;
@@ -582,10 +582,91 @@ function saveCheck(k, m) {
   save(); renderAll(); toast(k === 'ci' ? slLine(d) : 'Check-out gespeichert. Der Tag ist erledigt.');
 }
 /* Schlaf-Bereich (KVT-I-Bausteine): kein Messen, keine Punkte. */
+/* ---------- Schlafprogramm (KVT-I) ----------
+   S.kvt = { on, start, tib (Minuten im Bett), adj: {woche: {se, tst, tib, n}}, read: {woche: 1}, notes: {woche: text} }
+   Tagebuch je Morgen in S.sleep[d].dy = { bed, up, lat, waso, rest } */
+const tmin = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const mtime = m => { m = ((m % 1440) + 1440) % 1440; return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); };
+const hm = m => `${Math.floor(m / 60)}:${pad2(Math.round(m % 60))} Std.`;
+const kvtOn = () => !!(S.kvt && S.kvt.on);
+const kvtWeek = () => Math.min(FIT.KVT.weeks.length + 1, Math.floor((dayNum(today()) - dayNum(S.kvt.start)) / 7) + 1);
+function dyCalc(e) { const b = tmin(e.bed), u = tmin(e.up); if (b == null || u == null) return null; const tib = b > u ? 1440 - b + u : u - b; if (tib < 120 || tib > 900) return null; const tst = Math.max(0, tib - (e.lat || 0) - (e.waso || 0)); return { tib, tst, se: tst / tib }; }
+function dyRange(from, to) { const r = []; for (let x = from; x < to; x = addD(x, 1)) { const e = (S.sleep[x] || {}).dy, c = e && dyCalc(e); if (c) r.push(c); } return r; }
+function kvtAdjust() {
+  if (!kvtOn()) return; const k = S.kvt, wk = kvtWeek(); k.adj = k.adj || {};
+  for (let w = 2; w <= Math.min(wk, FIT.KVT.weeks.length + 1); w++) {
+    if (k.adj[w]) continue;
+    const from = addD(k.start, 7 * (w - 2)), to = addD(k.start, 7 * (w - 1)), L = dyRange(from, to);
+    const avg = f => L.reduce((a, x) => a + x[f], 0) / L.length, r15 = m => Math.round(m / 15) * 15;
+    let tib = k.tib || null, se = L.length ? avg('tst') / avg('tib') : null;
+    if (L.length >= 4) {
+      if (!tib) tib = Math.min(r15(avg('tib')), Math.max(360, r15(avg('tst') + 30)));
+      else if (se >= 0.9) tib += 15; else if (se < 0.85) tib = Math.max(360, tib - 15);
+    }
+    k.adj[w] = { se, tst: L.length ? avg('tst') : null, tib, n: L.length }; if (tib) k.tib = Math.min(tib, 600);
+  }
+  save();
+}
+function kvtWindow() { if (!kvtOn() || !S.kvt.tib) return null; const up = tmin(S.set.wake) ?? 420; return { bed: mtime(up - S.kvt.tib), up: S.set.wake, tib: S.kvt.tib }; }
+function kvtStartSheet() {
+  openSheet(`<h2>Schlafprogramm starten</h2><p class="mute">${esc(FIT.KVT.intro)}</p>
+    <div class="fld" style="margin-top:12px"><label for="kvtWake">Deine feste Aufstehzeit, jeden Tag</label><input class="inp" type="time" id="kvtWake" value="${esc(S.set.wake || '07:00')}"></div>
+    <p class="tiny">Wähl eine Zeit, die an Arbeits- und freien Tagen machbar ist. Sie ist der wichtigste Anker des Programms.</p>
+    <div class="banner warn" style="margin-top:10px">${esc(FIT.KVT.safety)}</div>
+    <button class="btn" id="kvtGo" style="margin-top:12px">Los geht’s mit Woche 1</button>`);
+  $('#kvtGo').onclick = () => { const w = $('#kvtWake').value; if (/^\d{2}:\d{2}$/.test(w)) S.set.wake = w; S.kvt = { on: 1, start: today(), tib: null, adj: {}, read: {}, notes: {} }; save(); closeSheet(); renderAll(); kvtLessonSheet(1); };
+}
+function kvtLessonSheet(w) {
+  const L = FIT.KVT.weeks[w - 1]; if (!L) return; const k = S.kvt, win = kvtWindow();
+  openSheet(`<p class="tiny" style="margin:0">Schlafprogramm · Woche ${w} von ${FIT.KVT.weeks.length}</p><h2>${esc(L.t)}</h2>
+    <ul class="facts" style="margin-top:10px">${L.lesson.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${w >= 2 && win ? `<div class="banner" style="margin-top:12px"><span class="tiny">Dein Schlaffenster</span><br><b>${win.bed} bis ${win.up}</b> (${hm(win.tib)})</div>` : ''}
+    <h3 style="margin-top:14px">Deine Aufgaben diese Woche</h3><ul class="facts">${L.tasks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${L.input ? `<div class="fld" style="margin-top:12px"><label for="kvtNote">${esc(L.input.l)}</label><textarea class="inp" id="kvtNote" rows="3" placeholder="${esc(L.input.ph)}">${esc((k.notes || {})[w] || '')}</textarea></div>` : ''}
+    <button class="btn" id="kvtRead" style="margin-top:12px">Verstanden</button>`);
+  $('#kvtRead').onclick = () => { k.read = k.read || {}; k.read[w] = 1; if ($('#kvtNote')) { k.notes = k.notes || {}; k.notes[w] = $('#kvtNote').value.trim().slice(0, 600); } save(); closeSheet(); renderAll(); };
+}
+function kvtDiarySheet() {
+  const d = today(), e = (S.sleep[d] || {}).dy || {}, win = kvtWindow(), st = { lat: e.lat, waso: e.waso, rest: e.rest };
+  const chips = (k, L) => `<div class="seg" id="dy_${k}" style="flex-wrap:wrap">${L.map(([l, v]) => `<button data-v="${v}" aria-pressed="${st[k] === v}">${l}</button>`).join('')}</div>`;
+  openSheet(`<h2>Schlaftagebuch</h2><p class="mute">Für die letzte Nacht. Grob schätzen reicht völlig, nicht nachrechnen.</p>
+    <div class="two" style="margin-top:10px"><div class="fld"><label for="dyBed">Ins Bett gegangen</label><input class="inp" type="time" id="dyBed" value="${esc(e.bed || (win ? win.bed : '23:00'))}"></div><div class="fld"><label for="dyUp">Aufgestanden</label><input class="inp" type="time" id="dyUp" value="${esc(e.up || S.set.wake || '07:00')}"></div></div>
+    <h3 style="margin-top:8px;font-size:15px">Bis zum Einschlafen, etwa</h3>${chips('lat', FIT.KVT.lat)}
+    <h3 style="margin-top:12px;font-size:15px">Nachts wach, insgesamt etwa</h3>${chips('waso', FIT.KVT.waso)}
+    <h3 style="margin-top:12px;font-size:15px">Wie erholt fühlst du dich?</h3>${chips('rest', MOODS.map((m, i) => [m, i + 1]))}
+    <button class="btn" id="dySave" style="margin-top:14px">Speichern</button>`);
+  for (const k of ['lat', 'waso', 'rest']) $('#dy_' + k).onclick = ev => { const b = ev.target.closest('[data-v]'); if (!b) return; st[k] = +b.dataset.v; $$('#dy_' + k + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  $('#dySave').onclick = () => {
+    if (st.lat == null || st.waso == null || st.rest == null) return toast('Bitte alle drei Fragen kurz antippen.');
+    const dy = { bed: $('#dyBed').value, up: $('#dyUp').value, lat: st.lat, waso: st.waso, rest: st.rest };
+    if (!dyCalc(dy)) return toast('Bitte die Zeiten prüfen.');
+    const x = (S.sleep[d] = S.sleep[d] || {}); x.dy = dy; if (!x.q) x.q = st.rest <= 2 ? 1 : st.rest === 3 ? 2 : 3;
+    save(); closeSheet(); renderAll(); toast(st.rest <= 2 ? 'Danke. Heute normaler Tag mit Licht und Bewegung, nicht ausgleichen.' : 'Gespeichert. Einen guten Tag!');
+  };
+}
+function renderKvt() {
+  const el = $('#kvtCard'); if (!el) return;
+  if (!kvtOn()) { el.innerHTML = `<div class="row sb"><h2>Schlafprogramm</h2><span class="pill lav">6 Wochen</span></div><p class="mute" style="margin-top:6px">${esc(FIT.KVT.intro)}</p><button class="btn" id="kvtStart" style="margin-top:12px">Programm starten</button>`; return; }
+  kvtAdjust();
+  const k = S.kvt, wk = kvtWeek(), N = FIT.KVT.weeks.length, L = FIT.KVT.weeks[Math.min(wk, N) - 1], win = kvtWindow(), d = today();
+  const from = addD(k.start, 7 * (Math.min(wk, N + 1) - 1)), nWeek = dyRange(from, addD(d, 1)).length, dToday = !!((S.sleep[d] || {}).dy), last = k.adj[wk];
+  const hist = Object.entries(k.adj).filter(([, a]) => a.se != null).map(([w, a]) => `<li class="tiny"><span class="grow">Woche ${w - 1}</span>${Math.round(a.se * 100)} % Schlafeffizienz · Ø ${hm(a.tst)} Schlaf${a.tib ? ` → Fenster ${hm(a.tib)}` : ''}</li>`).join('');
+  el.innerHTML = `<div class="row sb"><h2>Schlafprogramm</h2><span class="pill ${wk > N ? 'ok' : 'lav'}">${wk > N ? 'abgeschlossen' : `Woche ${wk} von ${N}`}</span></div>
+    <div class="ladder" style="display:flex;gap:5px;margin:10px 0 4px">${FIT.KVT.weeks.map((x, i) => `<span title="${esc(x.t)}" style="flex:1;height:7px;border-radius:4px;background:${i + 1 < wk ? 'var(--acc)' : i + 1 === wk ? 'var(--lav)' : 'var(--soft)'}"></span>`).join('')}</div>
+    ${wk <= N ? `<button class="slp" id="kvtLesson" style="border:0"><i>📖</i><div><b>${esc(L.t)}</b><span>${k.read && k.read[wk] ? 'Lektion gelesen · nochmal ansehen' : 'Neue Lektion, etwa 2 Min.'}</span></div><em>${k.read && k.read[wk] ? '›' : 'lesen ›'}</em></button>` : `<p class="mute" style="margin-top:6px">Du hast alle sechs Wochen geschafft. Die Regeln bleiben: feste Aufstehzeit, Bett nur zum Schlafen, nicht ausgleichen. In schwierigen Phasen: eine Woche Tagebuch, dann passt die App das Fenster wieder an.</p>`}
+    <div class="ovgrid" style="margin-top:8px"><div class="ovt"><span>Schlaffenster</span><b style="font-size:20px">${win ? `${win.bed}–${win.up}` : `bis ${esc(S.set.wake)}`}</b><small>${win ? hm(win.tib) + ' im Bett' : wk < 2 ? 'ab Woche 2, aus deinem Tagebuch' : 'mehr Tagebuch-Nächte nötig (mind. 4)'}</small></div>
+      <div class="ovt"><span>Tagebuch</span><b style="font-size:20px">${nWeek} / 7</b><small>${dToday ? '✓ heute eingetragen' : 'Nächte diese Woche'}</small></div></div>
+    <button class="btn ${dToday ? 'ghost' : ''}" id="kvtDiary" style="margin-top:10px">${dToday ? 'Tagebuch von heute ändern' : 'Tagebuch für letzte Nacht (1 Min.)'}</button>
+    ${last && last.se != null && wk <= N + 1 ? `<p class="tiny" style="margin-top:10px">Letzte Woche: ${Math.round(last.se * 100)} % der Bettzeit geschlafen. ${wk === 2 ? 'Daraus ergibt sich dein erstes Schlaffenster: dein Schlaf plus 30 Minuten.' : last.se >= 0.9 ? 'Sehr gut, das Fenster wird 15 Min. länger.' : last.se < 0.85 ? 'Das Fenster wird etwas enger, das baut Schlafdruck auf.' : 'Das Fenster bleibt.'}</p>` : ''}
+    ${hist ? `<details class="fold" style="margin-top:8px"><summary><h3 style="font-size:15px">Verlauf</h3></summary><ul class="list">${hist}</ul></details>` : ''}
+    <p class="tiny" style="margin-top:10px">${esc(FIT.KVT.safety)}</p>`;
+}
 function renderSchlaf() {
   const d = today(), h = new Date().getHours(), sl = S.sleep[d], ev = (sl || {}).ev || {};
   let now;
-  if (h >= 4 && h < 12 && !(sl && sl.q)) now = `<h2>Heute Morgen</h2>${sleepMorningQ(d)}`;
+  safe(renderKvt, '#kvtCard');
+  if (kvtOn() && h >= 4 && h < 12 && !(sl && sl.dy)) now = `<h2>Heute Morgen</h2><p class="mute">Kurz das Schlaftagebuch für letzte Nacht, dann ist es erledigt.</p><button class="btn" data-kvtdiary style="margin-top:10px">Tagebuch (1 Min.)</button>`;
+  else if (h >= 4 && h < 12 && !(sl && sl.q)) now = `<h2>Heute Morgen</h2>${sleepMorningQ(d)}`;
   else {
     const msg = sl && sl.q === 1 && h < 17 ? 'Nach einer zähen Nacht: kein Mittagsschlaf über 20 Min., nicht früher ins Bett. Bewegung und Tageslicht helfen am meisten.' : 'Bewegung und Tageslicht tagsüber machen abends müde.';
     now = `<h2>Tagsüber</h2><p class="mute">${caffeineLine(h)} ${msg}</p><p class="tiny" style="margin-top:8px">Feste Aufstehzeit: ${esc(S.set.wake)}, auch am Wochenende (±1 Std.).</p>`;
@@ -2028,6 +2109,7 @@ function rundeSheet(start) {
         ${!eve && slStage() <= FIT.SELF.path.length ? `<div class="banner" style="margin-top:10px"><span class="tiny">Für den Alltag heute</span><br>${esc(stg.task)}</div>` : ''}
         ${x.plan && !eve ? `<p class="mute" style="margin-top:10px">Vorgenommen: <b>${esc(x.plan.t)}</b>. Auf „Heute“ findest du es wieder.</p>` : ''}
         ${fk ? `<h3 style="margin-top:14px">🌿 Fokus heute gehalten?</h3><div class="two" style="margin-top:8px"><button class="btn ghost" data-fkt="1" id="rFk1">Ja</button><button class="btn ghost" data-fkt="0">Heute nicht</button></div>` : ''}
+        ${eve && kvtWindow() ? `<div class="banner" style="margin-top:12px"><span class="tiny">Schlafprogramm</span><br>Ins Bett ab <b>${kvtWindow().bed}</b>, wenn du müde bist. Aufstehen um ${esc(S.set.wake)}.</div>` : ''}
         ${eve ? '<p class="mute" style="margin-top:12px">Für heute ist genug analysiert. Was jetzt noch kommt, darf einfach Abend sein.</p>' : ''}${nav('Runde abschließen', false)}`);
       $('#rNext').onclick = () => go();
     }
@@ -2124,6 +2206,7 @@ function pyExportText() {
     `Kreise notiert: ${s.E.length}`, `Davon da sein lassen: ${s.los} von ${s.withAct.length}`,
     `Wellen: ${s.W.length}, Unruhe im Schnitt ${nf(s.u0, 1)} → ${nf(s.u1, 1)}${s.dur ? `, ${Math.round(s.dur / 60)} Min.` : ''}`,
     `Mut-Leiter: ${s.L.length}× geübt, Befürchtung nicht eingetreten: ${s.L.filter(x => x.hap === 0).length}`,
+    ...(kvtOn() ? [`Schlafprogramm: Woche ${Math.min(kvtWeek(), FIT.KVT.weeks.length)} von ${FIT.KVT.weeks.length}${S.kvt.tib ? `, Schlaffenster ${hm(S.kvt.tib)}` : ''}${Object.values(S.kvt.adj || {}).filter(a => a.se != null).map(a => Math.round(a.se * 100) + ' %').join(' → ') ? ', Schlafeffizienz ' + Object.values(S.kvt.adj || {}).filter(a => a.se != null).map(a => Math.round(a.se * 100) + ' %').join(' → ') : ''}`] : []),
     `Selbstmitgefühl: Stufe ${slStage()} von ${FIT.SELF.path.length}, ${P.sl.log.length} Übungen, ${P.sl.let.length} Wochenbriefe${P.sl.chk.length > 1 ? `, Selbst-Check ${nf(slScore(P.sl.chk[0]), 1)} → ${nf(slScore(P.sl.chk[P.sl.chk.length - 1]), 1)}` : ''}`,
     `Körper-Experimente: ${P.kx.length}, Anker genutzt: ${P.ax.length}, Beweise gesammelt: ${P.bew.length}`,
     `Mut-Challenges: ${P.ch.filter(x => x.done).length} (Stufe ${chalLevel()}), Befürchtung eingetreten: ${P.ch.filter(x => x.hap === 2).length}`,
@@ -2136,6 +2219,9 @@ function psyClick(e) {
   if (ds.slp) return slPracticeSheet(ds.slp);
   if (ds.runde != null) return rundeSheet(+ds.runde);
   if (b.id === 'strAdd') return slStrSheet();
+  if (b.id === 'kvtStart') return kvtStartSheet();
+  if (b.id === 'kvtLesson') return kvtLessonSheet(kvtWeek());
+  if (b.id === 'kvtDiary') return kvtDiarySheet();
   if (b.id === 'slCheck') return slCheckSheet();
   if (b.id === 'slNext') { const st = slStage(); P.sl.stage = st + 1; P.sl.stAt = d; save(); renderPsyche(); window.scrollTo(0, 0); return toast(st < FIT.SELF.path.length ? `Stufe ${st} geschafft. Weiter geht’s mit „${FIT.SELF.path[st].t}“.` : 'Du hast den ganzen Weg geschafft. Das ist ein echter Erfolg.'); }
   if (b.id === 'slRestart') { if (!confirm('Den Weg von Stufe 1 neu beginnen? Deine Einträge bleiben erhalten.')) return; P.sl.stage = 1; P.sl.stAt = d; save(); return renderPsyche(); }
@@ -2208,7 +2294,7 @@ $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : 
 $('#v-psyche').addEventListener('click', psyClick);
 $('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-runde],[data-slp],[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-kvtdiary],[data-runde],[data-slp],[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -2229,6 +2315,7 @@ document.addEventListener('click', e => {
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }
   if (ds.slp) return slPracticeSheet(ds.slp);
   if (ds.runde != null) return rundeSheet(+ds.runde);
+  if (ds.kvtdiary != null) return kvtDiarySheet();
   if (ds.ci) return saveCheck('ci', +ds.ci);
   if (ds.co) return saveCheck('co', +ds.co);
   if (ds.suptog != null) { S.set.supOpen = !S.set.supOpen; save(); return renderHeute(); }

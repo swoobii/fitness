@@ -263,6 +263,17 @@ async def main():
             if wd == 0 and week == 6:
                 await pg.goto(URL + '#profil'); await pg.click('#pEnd'); await pg.goto(URL + '#heute')
                 ok('Nach ≥5 Krankheitstagen: reduceNext gesetzt', await S(pg, 'S.reduceNext') is True)
+            if n == 2:
+                await pg.goto(URL + '#psyche'); await pg.click('[data-pt="schlaf"]'); await pg.click('#kvtStart'); await pg.click('#kvtGo'); await pg.wait_for_timeout(60); await pg.click('#kvtRead')
+                ok('Schlafprogramm gestartet, Lektion 1 gelesen', await S(pg, "!!(S.kvt&&S.kvt.on&&S.kvt.read[1])"))
+                await pg.goto(URL + '#heute'); await pg.wait_for_timeout(60)
+            if await pg.locator('#psyCheck [data-kvtdiary]').count() and random.random() < 0.85:
+                await pg.click('#psyCheck [data-kvtdiary]'); await pg.wait_for_timeout(40)
+                await pg.fill('#dyBed', random.choice(['22:45', '23:00', '23:15', '23:30', '00:10'])); await pg.fill('#dyUp', '07:00')
+                await pg.locator('#dy_lat [data-v]').nth(random.choice([0, 0, 1, 1, 2, 3])).click(); await pg.locator('#dy_waso [data-v]').nth(random.choice([0, 0, 1, 1, 2])).click(); await pg.locator('#dy_rest [data-v]').nth(random.choice([1, 2, 3, 3, 4])).click()
+                await pg.click('#dySave'); await pg.wait_for_timeout(40)
+                if n < 30: ok('Schlaftagebuch gespeichert', await S(pg, f"!!(S.sleep['{ds}']||{{}}).dy"))
+                await pg.goto(URL + '#heute'); await pg.wait_for_timeout(40)
             if await pg.locator('#psyCheck [data-slq]').count(): await pg.click(f'#psyCheck [data-slq="{random.choice([1,2,3])}"]')
             if await pg.locator('#psyCheck [data-ci]').count() and random.random() < 0.9:
                 await pg.click(f'#psyCheck [data-ci="{random.choice([2,3,3,4,4,5])}"]')
@@ -462,6 +473,10 @@ async def main():
         await set_now(pg, mon + dt.timedelta(days=6), 8, 0); await heute_open(pg)
         ok('D3 nach 5/5 in der Woche ausgeblendet oder heute schon abgehakt', await pg.locator('[data-sup="d3"]').count() == 0 or await pg.locator('[data-sup="d3"]').is_checked())
         # Kalorien-Vorschlag bei stagnierendem Gewicht
+        kv = await S(pg, "S.kvt")
+        ok('Schlafprogramm: Fenster aus dem Tagebuch berechnet (6–10 Std.) und wöchentlich angepasst', kv and kv.get('tib') and 360 <= kv['tib'] <= 600 and len([a for a in kv['adj'].values() if a.get('se') is not None]) >= 5, kv and {k: kv[k] for k in ('tib',)})
+        await pg.goto(URL + '#psyche'); await pg.click('[data-pt="schlaf"]'); await pg.wait_for_timeout(60)
+        ok('Schlafprogramm nach 6 Wochen abgeschlossen, Fenster sichtbar', 'abgeschlossen' in await pg.locator('#kvtCard').inner_text() and re.search(r'\d\d:\d\d–07:00', await pg.locator('#kvtCard').inner_text()) is not None)
         ok('Selbst-Weg: nach 16 Wochen mehrere Stufen geschafft und Verlauf sichtbar', await S(pg, "(S.psy.sl.stage||1) >= 5 && S.psy.sl.chk.length >= 6"), await S(pg, "[S.psy.sl.stage, S.psy.sl.chk.length]"))
         await pg.goto(URL + '#fortschritt')
         ki = await pg.locator('#frOver').inner_text()

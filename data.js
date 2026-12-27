@@ -1767,3 +1767,50 @@ FIT.SELF.check = [
   { q: 'Wie gut sorgst du für dich, wenn es stressig wird?', lo: 'gar nicht', hi: 'sehr gut' },
 ];
 FIT.SELF.letter = { ...FIT.SELF.letter };
+
+/* ---------- Schlafprogramm nach KVT-I (6 Wochen) ----------
+   Aufgebaut wie die kognitive Verhaltenstherapie für Insomnie: feste Aufstehzeit, Schlaftagebuch (grob geschätzt),
+   Schlaffenster (sanfte Schlafkompression), Bett nur zum Schlafen, Gedanken über den Schlaf, Abschalten, Annehmen, Rückfallplan.
+   Ersetzt keine ärztliche Abklärung. */
+FIT.KVT = {
+  intro: 'Sechs Wochen, jede Woche ein Baustein. Pro Tag etwa eine Minute für das Schlaftagebuch am Morgen und ein paar Regeln für Abend und Nacht. Die Methode gilt in der deutschen Leitlinie als erste Wahl bei Schlafproblemen und wirkt besser und länger als Schlafmittel.',
+  safety: 'Wichtig: Wirst du tagsüber gefährlich müde, etwa beim Autofahren, vergrößere das Schlaffenster sofort um 30 Minuten. Bei lautem Schnarchen, Atemaussetzern oder sehr starker Tagesmüdigkeit bitte ärztlich abklären lassen.',
+  weeks: [
+    { t: 'Verstehen und beobachten', lesson: [
+      'Schlaf entsteht aus zwei Kräften: dem Schlafdruck, der steigt, je länger du wach bist, und der inneren Uhr, die durch feste Zeiten und Tageslicht stabil wird.',
+      'Angst vor der Nacht hält den Körper auf Alarm. Deshalb funktioniert „sich anstrengen zu schlafen“ nicht. Schlaf lässt sich nicht erzwingen, nur einladen.',
+      'Du musst nichts genau messen. Das Tagebuch am Morgen ist eine grobe Schätzung. Nachts nicht auf die Uhr schauen.',
+      'Diese Woche geht es nur ums Beobachten und um einen festen Anker: die Aufstehzeit.'],
+      tasks: ['Jeden Tag zur gleichen Zeit aufstehen, auch am Wochenende (±30 Min.).', 'Morgens eine Minute Schlaftagebuch, grob geschätzt.', 'Kein Mittagsschlaf über 20 Minuten.'] },
+    { t: 'Schlaffenster und Bett = Schlafen', lesson: [
+      'Liegst du viel länger im Bett, als du schläfst, wird der Schlaf flach und zerstückelt. Das Bett wird zum Ort des Wachliegens.',
+      'Ab jetzt hast du ein Schlaffenster: Zeit im Bett ≈ dein bisheriger Schlaf + 30 Minuten, mindestens 6 Stunden. Das baut Schlafdruck auf, der Schlaf wird tiefer und durchgehender.',
+      'Die ersten Tage können zäher sein. Das ist ein Zeichen, dass es wirkt. Jede Woche passt die App das Fenster an: Schläfst du gut durch, wird es länger.',
+      'Bett nur zum Schlafen: Liegst du wach und es wird unangenehm (schätzen, nicht nachschauen), steh auf, gedimmtes Licht, etwas Ruhiges, zurück erst, wenn die Augen schwer werden.'],
+      tasks: ['Ins Bett frühestens zur Fensterzeit und nur, wenn du müde bist.', 'Wach und unruhig im Bett? Aufstehen statt kämpfen.', 'Aufstehzeit halten, auch nach einer schlechten Nacht.'] },
+    { t: 'Gedanken über den Schlaf', lesson: [
+      'Gedanken wie „Wenn ich nicht schlafe, wird morgen eine Katastrophe“ machen Druck und halten wach. Sie fühlen sich wahr an, sind aber Vorhersagen.',
+      'Prüf sie an deiner Erfahrung: Wie oft hast du nach einer schlechten Nacht den Tag trotzdem geschafft? Fast immer.',
+      'Paradoxe Intention: Leg dich hin mit dem Vorsatz, entspannt wach zu bleiben, Augen offen im Dunkeln. Ohne Einschlaf-Ziel fällt der Druck weg, und Schlaf kommt oft von allein.'],
+      tasks: ['Schreib deinen häufigsten Schlaf-Sorgengedanken auf und eine realistische Antwort darauf.', 'Probier mindestens eine Nacht die paradoxe Intention.'],
+      input: { l: 'Mein Schlaf-Sorgengedanke und meine realistische Antwort', ph: 'Gedanke: … / Antwort: Ich habe schon viele zähe Tage geschafft …' } },
+    { t: 'Den Tag vor der Nacht abschließen', lesson: [
+      'Der Kopf braucht einen Übergang. Wer bis kurz vor dem Schlafen arbeitet, grübelt oder recherchiert, nimmt den Tag mit ins Bett.',
+      'Grübelzeit: täglich 15 Minuten am frühen Abend Sorgen aufschreiben, zu jedem Punkt ein nächster Schritt oder „heute nicht lösbar“. Im Bett heißt es dann: „Ist geparkt.“',
+      'Pufferzone: die letzte Stunde vor dem Fenster gedimmt, ohne Arbeit, ohne Gesundheitsrecherche, ohne aufwühlende Inhalte.'],
+      tasks: ['Täglich Grübelzeit am frühen Abend (Gedanken parken im Schlaf-Bereich).', '60 Minuten Pufferzone vor dem Schlaffenster.', 'Nach 21 Uhr keine Gesundheitsrecherche.'] },
+    { t: 'Annehmen statt kämpfen', lesson: [
+      'Wachsein in der Nacht ist unangenehm, aber nicht gefährlich. Je weniger du dagegen ankämpfst, desto schneller verliert es an Macht.',
+      'Wenn Entspannen selbst zum Druck wird: Lass die Unruhe da sein. Du musst nicht entspannen, um die Nacht zu überstehen.',
+      'Nach einer schlechten Nacht nichts ausgleichen: nicht länger liegen bleiben, nicht früher ins Bett, normaler Tag mit Bewegung und Licht. So bleibt der Schlafdruck für die nächste Nacht.'],
+      tasks: ['Bei Unruhe im Bett: benennen („Da ist Unruhe“) statt wegmachen.', 'Nach einer zähen Nacht: normaler Tag, kein Ausgleich.'] },
+    { t: 'Dranbleiben', lesson: [
+      'Schlaf hat gute und schlechte Phasen, auch nach dem Programm. Entscheidend ist, wie du reagierst.',
+      'Dein Notfallplan für schwierige Phasen: eine Woche Tagebuch, feste Aufstehzeit, Schlaffenster wieder etwas enger, Bett nur zum Schlafen. Meist ist der Spuk nach 1–2 Wochen vorbei.',
+      'Was hat dir am meisten geholfen? Das behältst du bei.'],
+      tasks: ['Schreib deinen persönlichen Plan für schwierige Phasen auf.'],
+      input: { l: 'Mein Plan, wenn der Schlaf wieder schlechter wird', ph: 'z. B. 1 Woche Tagebuch, Aufstehzeit halten, Fenster 6,5 Std., abends Gedanken parken' } },
+  ],
+  lat: [['unter 15 Min.', 10], ['15–30 Min.', 22], ['30–60 Min.', 45], ['über 1 Std.', 75]],
+  waso: [['kaum', 5], ['etwa 30 Min.', 30], ['etwa 1 Std.', 60], ['über 1,5 Std.', 100]],
+};
