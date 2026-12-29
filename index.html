@@ -410,6 +410,14 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
 .prow .pm span{font-size:12px;color:var(--mute);font-weight:600}.prow .pm b{font-size:15px}.prow .pm small{font-size:12.5px;color:var(--mute)}
 .pbar{display:flex;gap:3px;margin-top:2px}.pbar s{flex:1;height:5px;border-radius:3px;background:var(--soft);text-decoration:none}.pbar s.ok{background:var(--acc)}.pbar s.cur{background:var(--lav)}
 .prow .btn{width:auto;flex:none;padding:0 14px}.prow .fk2{display:flex;gap:6px;flex:none}.prow .fk2 .btn{padding:0 12px}
+#night{position:fixed;inset:0;z-index:999;background:#050608;color:#8f7a5a;display:flex;flex-direction:column;font-family:inherit}
+#night .nm-top{display:flex;justify-content:flex-end;padding:calc(14px + env(safe-area-inset-top)) 16px 0}#night .nm-x{background:none;border:1px solid #2a2418;color:#7a6849;border-radius:14px;padding:8px 14px;font:inherit;font-size:14px}
+#night .nm-body{flex:1;overflow:auto;padding:16px 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#night .nm-line{font-size:20px;line-height:1.4;color:#a08a64;margin:6px 0 10px;font-weight:600}#night .nm-text{font-size:16px;line-height:1.6;margin:0}
+#night .nm-b{display:grid;gap:3px;text-align:left;padding:16px;border-radius:18px;border:1px solid #241f16;background:#0c0b09;color:#a08a64;font:inherit}#night .nm-b b{font-size:17px}#night .nm-b span{font-size:13px;color:#6b5c42}#night .nm-b.sm{padding:12px 16px}
+#night .nm-tip{font-size:13px;color:#5e5240;line-height:1.5;margin:6px 0}#night .nm-word{font-size:38px;font-weight:700;text-align:center;margin:40px 0;color:#a08a64;min-height:50px}
+#night .nm-orb{width:150px;height:150px;border-radius:50%;margin:24px auto 6px;background:radial-gradient(circle,#2a2216,#0c0b09);transform:scale(.6);transition:transform 4s ease-in-out}#night .nm-orb.in{transform:scale(1)}
+#night .nm-cue{text-align:center;font-size:17px;margin:0}#night .nm-speak{align-self:center;background:none;border:1px solid #2a2418;color:#7a6849;border-radius:14px;padding:8px 14px;font:inherit;font-size:14px}
 </style>
 </head>
 <body>
@@ -491,7 +499,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
      <button id="pyKreis"><i>🌀</i>Kreis</button>
      <button data-anchor><i>🔥</i>Mir wird warm</button>
      <button id="pyBreath"><i>🌬️</i>Atmen</button>
-     <button data-sos><i>🌙</i>Wach im Bett</button>
+     <button data-sos><i>🌙</i>Nacht&shy;begleiter</button>
     </div>
     <div id="pyBoost" class="hide"></div>
    </section>
@@ -592,9 +600,9 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
 <div id="restBar" class="hide"></div>
 <div id="sheetHost"></div>
 
-<script src="data.js?v=2026-12-27.2"></script>
-<script src="anim.js?v=2026-12-27.2"></script>
-<script src="app.js?v=2026-12-27.2"></script>
+<script src="data.js?v=2026-12-29.1"></script>
+<script src="anim.js?v=2026-12-29.1"></script>
+<script src="app.js?v=2026-12-29.1"></script>
 <script>if(!window.__fitBooted){document.body.insertAdjacentHTML("afterbegin","<div class=\"banner warn\" style=\"margin:12px\">App wird aktualisiert … <button class=\"btn sm\" onclick=\"location.reload()\">Neu laden</button></div>");}</script>
 </body>
 </html>

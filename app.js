@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-27.2';
+const VERSION = '2026-12-29.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -644,14 +644,20 @@ function kvtDiarySheet() {
     save(); closeSheet(); renderAll(); toast(st.rest <= 2 ? 'Danke. Heute normaler Tag mit Licht und Bewegung, nicht ausgleichen.' : 'Gespeichert. Einen guten Tag!');
   };
 }
+function nightTools() {
+  const eb = (S.sleep[today()] || {}).eb;
+  return `<h2>Für heute Nacht</h2><div class="two" style="margin-top:10px"><button class="btn ${eb ? 'ghost' : ''}" data-evebridge>${eb ? '✓ Abend-Brücke' : '🌆 Abend-Brücke'}</button><button class="btn ghost" data-sos>🌙 Nachtbegleiter</button></div>
+    <button class="btn ghost" data-bedpractice style="margin-top:8px">🛏️ Übung: Bett ohne Ziel (tagsüber, 10 Min.)</button>
+    <button class="pllink" data-nightlearn style="margin-top:8px">Warum der Alarm beim Einschlafen kommt ›</button>`;
+}
 function renderKvt() {
   const el = $('#kvtCard'); if (!el) return;
-  if (!kvtOn()) { el.innerHTML = `<div class="row sb"><h2>Schlafprogramm</h2><span class="pill lav">6 Wochen</span></div><p class="mute" style="margin-top:6px">${esc(FIT.KVT.intro)}</p><button class="btn" id="kvtStart" style="margin-top:12px">Programm starten</button>`; return; }
+  if (!kvtOn()) { el.innerHTML = nightTools() + `<div class="row sb" style="margin-top:16px"><h2>Schlafprogramm</h2><span class="pill lav">6 Wochen</span></div><p class="mute" style="margin-top:6px">${esc(FIT.KVT.intro)}</p><button class="btn" id="kvtStart" style="margin-top:12px">Programm starten</button>`; return; }
   kvtAdjust();
   const k = S.kvt, wk = kvtWeek(), N = FIT.KVT.weeks.length, L = FIT.KVT.weeks[Math.min(wk, N) - 1], win = kvtWindow(), d = today();
   const from = addD(k.start, 7 * (Math.min(wk, N + 1) - 1)), nWeek = dyRange(from, addD(d, 1)).length, dToday = !!((S.sleep[d] || {}).dy), last = k.adj[wk];
   const hist = Object.entries(k.adj).filter(([, a]) => a.se != null).map(([w, a]) => `<li class="tiny"><span class="grow">Woche ${w - 1}</span>${Math.round(a.se * 100)} % Schlafeffizienz · Ø ${hm(a.tst)} Schlaf${a.tib ? ` → Fenster ${hm(a.tib)}` : ''}</li>`).join('');
-  el.innerHTML = `<div class="row sb"><h2>Schlafprogramm</h2><span class="pill ${wk > N ? 'ok' : 'lav'}">${wk > N ? 'abgeschlossen' : `Woche ${wk} von ${N}`}</span></div>
+  el.innerHTML = nightTools() + `<div class="row sb" style="margin-top:16px"><h2>Schlafprogramm</h2><span class="pill ${wk > N ? 'ok' : 'lav'}">${wk > N ? 'abgeschlossen' : `Woche ${wk} von ${N}`}</span></div>
     <div class="ladder" style="display:flex;gap:5px;margin:10px 0 4px">${FIT.KVT.weeks.map((x, i) => `<span title="${esc(x.t)}" style="flex:1;height:7px;border-radius:4px;background:${i + 1 < wk ? 'var(--acc)' : i + 1 === wk ? 'var(--lav)' : 'var(--soft)'}"></span>`).join('')}</div>
     ${wk <= N ? `<button class="slp" id="kvtLesson" style="border:0"><i>📖</i><div><b>${esc(L.t)}</b><span>${k.read && k.read[wk] ? 'Lektion gelesen · nochmal ansehen' : 'Neue Lektion, etwa 2 Min.'}</span></div><em>${k.read && k.read[wk] ? '›' : 'lesen ›'}</em></button>` : `<p class="mute" style="margin-top:6px">Du hast alle sechs Wochen geschafft. Die Regeln bleiben: feste Aufstehzeit, Bett nur zum Schlafen, nicht ausgleichen. In schwierigen Phasen: eine Woche Tagebuch, dann passt die App das Fenster wieder an.</p>`}
     <div class="ovgrid" style="margin-top:8px"><div class="ovt"><span>Schlaffenster</span><b style="font-size:20px">${win ? `${win.bed}–${win.up}` : `bis ${esc(S.set.wake)}`}</b><small>${win ? hm(win.tib) + ' im Bett' : wk < 2 ? 'ab Woche 2, aus deinem Tagebuch' : 'mehr Tagebuch-Nächte nötig (mind. 4)'}</small></div>
@@ -688,6 +694,108 @@ function nightSheet() {
   let tm = 0;
   $('#brGo').onclick = () => { const b = $('#br'); clearInterval(tm); let phase = 0, n = 0; const step = () => { if (!$('#br')) return clearInterval(tm); phase = 1 - phase; b.classList.toggle('in', phase === 1); b.style.transitionDuration = phase ? '4s' : '6s'; b.textContent = phase ? 'Ein' : 'Aus'; clearTimeout(tm); if (++n > 24) { b.textContent = 'Gut so'; return; } tm = setTimeout(step, phase ? 4000 : 6000); }; step(); $('#brGo').classList.add('hide'); };
 }
+/* ---------- Abend-Brücke (vor dem Schlafen) und Nachtbegleiter (im Bett) ---------- */
+function eveBridge() {
+  const d = today(), x = (S.sleep[d] = S.sleep[d] || {}), win = typeof kvtWindow === 'function' ? kvtWindow() : null;
+  let i = 0; const st = { line: x.nl || FIT.NIGHT.lines[0] };
+  const steps = ['Kopf leeren', 'Satz für die Nacht', 'Dein Plan'];
+  const head = () => `<div class="rhead">${steps.map((l, j) => `<span class="${j < i ? 'ok' : j === i ? 'cur' : ''}">${l}</span>`).join('')}</div><p class="tiny" style="margin:8px 0 0">Abend-Brücke · Schritt ${i + 1} von 3 · etwa 5 Min.</p>`;
+  const draw = () => {
+    if (i === 0) {
+      openSheet(`${head()}<h2 style="margin-top:6px">Kopf leeren</h2><p class="mute">Schreib in Stichworten auf, was im Kopf ist. Zu jedem Punkt ein nächster Schritt oder „heute nicht lösbar“. Danach ist es geparkt, nicht vergessen.</p>
+        <div class="fld" style="margin-top:10px"><textarea class="inp" id="ebT" rows="6" placeholder="z. B. Schlaf heute Nacht → nicht lösbar, darf offen bleiben">${esc(S.park[d] || '')}</textarea></div>
+        <button class="btn" id="ebN" style="margin-top:12px">Geparkt, weiter</button><button class="btn ghost" id="ebS" style="margin-top:8px">Heute nichts zu parken</button>`);
+      $('#ebN').onclick = () => { const t = $('#ebT').value.trim(); if (t) S.park[d] = t.slice(0, 2000); x.ev = { ...(x.ev || {}), park: 1 }; save(); i++; draw(); };
+      $('#ebS').onclick = () => { i++; draw(); };
+    } else if (i === 1) {
+      openSheet(`${head()}<h2 style="margin-top:6px">Satz für die Nacht</h2><p class="mute">Welcher Satz passt heute? Er erscheint nachher im Nachtbegleiter.</p>
+        <div class="altl" id="ebL">${FIT.NIGHT.lines.map((l, j) => `<button class="altr" data-l="${j}" aria-pressed="${st.line === l}"><div><b>${esc(l)}</b></div><i>✓</i></button>`).join('')}</div>
+        <button class="btn" id="ebN" style="margin-top:12px">Weiter</button>`);
+      $('#ebL').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; st.line = FIT.NIGHT.lines[+b.dataset.l]; $$('#ebL .altr').forEach(y => y.setAttribute('aria-pressed', y === b)); };
+      $('#ebN').onclick = () => { x.nl = st.line; save(); i++; draw(); };
+    } else {
+      openSheet(`${head()}<h2 style="margin-top:6px">Dein Plan für die Nacht</h2>
+        <ul class="facts" style="margin-top:10px">
+          <li>Ins Bett erst, wenn du richtig müde bist${win ? `, frühestens ${win.bed}` : ', lieber etwas später als sonst'}. Aufstehen um ${esc(S.set.wake)}, egal wie die Nacht war.</li>
+          <li>Kommt der Alarm beim Wegdämmern: „Da ist der Alarm, das kenne ich.“ Liegen bleiben, weiteratmen. Er ebbt ab.</li>
+          <li>Kreist der Kopf: Nachtbegleiter öffnen und Wörter mischen, gern mit Vorlesen und geschlossenen Augen.</li>
+          <li>Wird es im Bett unerträglich: aufstehen, gedimmtes Licht, Hörbuch, zurück, wenn die Augen schwer werden.</li>
+          <li>Nicht auf die Uhr schauen. Die Nacht wird morgen nicht bewertet.</li></ul>
+        <div class="banner" style="margin-top:12px"><span class="tiny">Dein Satz</span><br><b>${esc(st.line)}</b></div>
+        <button class="btn" id="ebN" style="margin-top:12px">Fertig, Abend beginnt</button>`);
+      $('#ebN').onclick = () => { x.eb = 1; save(); closeSheet(); renderAll(); toast('Gut vorbereitet. Was jetzt kommt, darf einfach Abend sein.'); };
+    }
+  };
+  draw();
+}
+function bedPracticeSheet() {
+  openSheet(`<h2>🛏️ Bett ohne Ziel</h2><p class="mute">Eine kleine Übung, um die Verknüpfung „Bett = Alarm“ zu lösen. Am besten zu einer ruhigen Zeit, nicht kurz vor dem Schlafen.</p>
+    <ol class="slsteps">${FIT.NIGHT.bed.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="sltimer" id="bpT">10:00</div><button class="btn" id="bpGo">10 Minuten starten</button>`);
+  let left = 600, iv = null;
+  $('#bpGo').onclick = () => { if (iv) return; $('#bpGo').textContent = 'Läuft, einfach liegen …'; iv = setInterval(() => { if (!$('#bpT')) return clearInterval(iv); left--; $('#bpT').textContent = mmss(Math.max(0, left)); if (left <= 0) { clearInterval(iv); const x = (S.sleep[today()] = S.sleep[today()] || {}); x.bp = (x.bp || 0) + 1; save(); $('#bpGo').textContent = 'Geschafft. Gut gemacht.'; if (navigator.vibrate) navigator.vibrate(80); } }, 1000); };
+}
+function nightLearnSheet() {
+  openSheet(`<h2>Warum der Alarm beim Einschlafen kommt</h2><ul class="facts" style="margin-top:10px">${FIT.NIGHT.learn.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button class="btn" id="nlOk" style="margin-top:12px">Verstanden</button>`);
+  $('#nlOk').onclick = closeSheet;
+}
+/* Nachtbegleiter: fast schwarzer Vollbildmodus, keine Uhrzeit, nichts zu bewerten */
+let NM = null;
+function nightMode() {
+  closeSheet(); nightStop();
+  const el = document.createElement('div'); el.id = 'night'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nachtbegleiter'); document.body.appendChild(el);
+  NM = { el, timers: [], speak: false };
+  const line = (S.sleep[today()] || {}).nl || (S.sleep[addD(today(), -1)] || {}).nl || FIT.NIGHT.lines[0];
+  const menu = () => {
+    nightClear();
+    el.innerHTML = `<div class="nm-top"><button class="nm-x" id="nmX" aria-label="Schließen">Schließen</button></div>
+      <div class="nm-body"><p class="nm-line">${esc(line)}</p>
+      <button class="nm-b" data-nm="alarm"><b>Der Alarm ist da</b><span>Anspannung, Herzklopfen, hochgeschreckt</span></button>
+      <button class="nm-b" data-nm="mix"><b>Der Kopf kreist</b><span>Wörter mischen, gern mit geschlossenen Augen</span></button>
+      <button class="nm-b" data-nm="lie"><b>Ich liege einfach wach</b><span>Ohne Ziel, ohne Druck</span></button>
+      <p class="nm-tip">Bildschirm ganz dunkel lassen. Wird es im Bett unerträglich: aufstehen, gedimmtes Licht, später zurück.</p></div>`;
+  };
+  const breathe = () => {
+    nightClear();
+    el.innerHTML = `<div class="nm-top"><button class="nm-x" data-nm="menu">Zurück</button></div><div class="nm-body">
+      <p class="nm-line">Da ist der Alarm. Das kenne ich. Er darf da sein, er geht wieder.</p>
+      <div class="nm-orb" id="nmOrb"></div><p class="nm-cue" id="nmCue">Einatmen durch die Nase</p>
+      <p class="nm-tip">Länger aus- als einatmen. Nichts muss sich ändern. Nach ein paar Runden einfach weiter liegen.</p>
+      ${speakToggle()}<button class="nm-b sm" data-nm="mix"><b>Danach: Wörter mischen</b></button></div>`;
+    let n = 0; const orb = $('#nmOrb'), cue = $('#nmCue');
+    const step = () => { if (!NM || n >= 20) { if (cue) cue.textContent = 'Gut so. Einfach weiter liegen.'; return; } const inh = n % 2 === 0; orb.classList.toggle('in', inh); orb.style.transitionDuration = inh ? '4s' : '6s'; cue.textContent = inh ? 'Einatmen durch die Nase' : 'Langsam ausatmen'; say(inh ? 'ein' : 'aus'); n++; NM.timers.push(setTimeout(step, inh ? 4000 : 6000)); };
+    step();
+  };
+  const mix = () => {
+    nightClear();
+    el.innerHTML = `<div class="nm-top"><button class="nm-x" data-nm="menu">Zurück</button></div><div class="nm-body">
+      <p class="nm-tip" style="margin-top:0">Stell dir jedes Wort kurz bildlich vor, eine Sekunde, ohne Geschichte daraus zu machen. Dann kommt das nächste. Abschweifen ist erwünscht.</p>
+      <p class="nm-word" id="nmW">…</p>${speakToggle()}
+      <p class="nm-tip">Läuft etwa 20 Minuten und hört dann leise auf.</p></div>`;
+    const W = FIT.NIGHT.words.slice().sort(() => Math.random() - 0.5); let k = 0;
+    const next = () => { if (!NM || k >= 100) { const w = $('#nmW'); if (w) w.textContent = '…'; return; } const w = W[k % W.length]; $('#nmW').textContent = w; say(w); k++; NM.timers.push(setTimeout(next, 12000)); };
+    next();
+  };
+  const lie = () => {
+    nightClear();
+    el.innerHTML = `<div class="nm-top"><button class="nm-x" data-nm="menu">Zurück</button></div><div class="nm-body">
+      <p class="nm-line">Du musst jetzt nichts schaffen.</p>
+      <p class="nm-text">Nicht schlafen, nicht entspannen, nicht ruhig werden. Einfach im Dunkeln liegen. Wenn du magst: Augen offen lassen und dir vornehmen, gemütlich wach zu bleiben. Wenn Unruhe da ist, darf sie mitliegen. Dein Körper ruht trotzdem, und der Schlafdruck steigt mit jeder Minute.</p>
+      <p class="nm-text">Morgen stehst du zur gewohnten Zeit auf und machst einen ganz normalen Tag. Mehr gehört heute Nacht nicht dazu.</p>
+      <button class="nm-b sm" data-nm="mix"><b>Wörter mischen</b></button><button class="nm-b sm" data-nm="alarm"><b>Atmen</b></button></div>`;
+  };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-nm],#nmX,#nmSpeak'); if (!b) return;
+    if (b.id === 'nmX') return nightStop();
+    if (b.id === 'nmSpeak') { NM.speak = !NM.speak; b.setAttribute('aria-pressed', NM.speak); b.textContent = NM.speak ? '🔈 Vorlesen an (leise)' : '🔇 Vorlesen aus'; if (!NM.speak && window.speechSynthesis) speechSynthesis.cancel(); return; }
+    ({ menu, alarm: breathe, mix, lie })[b.dataset.nm]();
+  });
+  menu();
+}
+function speakToggle() { return 'speechSynthesis' in window ? `<button class="nm-speak" id="nmSpeak" aria-pressed="${!!(NM && NM.speak)}">${NM && NM.speak ? '🔈 Vorlesen an (leise)' : '🔇 Vorlesen aus'}</button>` : ''; }
+function say(t) { try { if (!NM || !NM.speak || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = 0.75; u.pitch = 0.9; u.volume = 0.5; speechSynthesis.speak(u); } catch (e) { } }
+function nightClear() { if (NM) { NM.timers.forEach(clearTimeout); NM.timers = []; } try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
+function nightStop() { if (!NM) return; nightClear(); NM.el.remove(); NM = null; }
 function parkSheet() {
   const d = today();
   openSheet(`<h2>Gedanken parken</h2><p class="mute">Schreib auf, was im Kopf ist. Zu jedem Punkt: ein nächster kleiner Schritt oder „heute nicht lösbar“. Bleibt nur auf diesem iPhone.</p>
@@ -2110,6 +2218,7 @@ function rundeSheet(start) {
         ${x.plan && !eve ? `<p class="mute" style="margin-top:10px">Vorgenommen: <b>${esc(x.plan.t)}</b>. Auf „Heute“ findest du es wieder.</p>` : ''}
         ${fk ? `<h3 style="margin-top:14px">🌿 Fokus heute gehalten?</h3><div class="two" style="margin-top:8px"><button class="btn ghost" data-fkt="1" id="rFk1">Ja</button><button class="btn ghost" data-fkt="0">Heute nicht</button></div>` : ''}
         ${eve && kvtWindow() ? `<div class="banner" style="margin-top:12px"><span class="tiny">Schlafprogramm</span><br>Ins Bett ab <b>${kvtWindow().bed}</b>, wenn du müde bist. Aufstehen um ${esc(S.set.wake)}.</div>` : ''}
+        ${eve && !(S.sleep[d] || {}).eb ? '<button class="btn ghost" data-evebridge style="margin-top:12px">🌆 Danach: Abend-Brücke für die Nacht (5 Min.)</button>' : ''}
         ${eve ? '<p class="mute" style="margin-top:12px">Für heute ist genug analysiert. Was jetzt noch kommt, darf einfach Abend sein.</p>' : ''}${nav('Runde abschließen', false)}`);
       $('#rNext').onclick = () => go();
     }
@@ -2130,7 +2239,8 @@ function renderProg() {
     rows.push(`<div class="prow"><i>🎯</i><button class="pm" data-pt="souv"><span>Mut · Stufe ${lvl} von ${lvN}</span><b>${esc(pl ? pl.t : P.chp ? (P.chp.t || 'Challenge läuft') : 'Noch kein Vorsatz für heute')}</b>${bar(lvN, lvl)}<small>${done} Challenges${P.lad.length ? ` · Leiter ${lad}/${P.lad.length}` : ''}${pl ? ' · heute vorgenommen' : ''}</small></button>${btn}</div>`); }
   // Schlaf
   if (kvtOn()) { const wk = kvtWeek(), N = FIT.KVT.weeks.length, win = kvtWindow(), dd = !!((S.sleep[d] || {}).dy), unread = wk <= N && !(S.kvt.read || {})[wk];
-    rows.push(`<div class="prow"><i>🌙</i><button class="pm" data-pt="schlaf"><span>Schlaf · ${wk <= N ? `Woche ${wk} von ${N}` : 'Programm geschafft'}</span><b>${win ? `Fenster ${win.bed}–${win.up}` : `Aufstehen um ${esc(S.set.wake)}`}</b>${bar(N, wk)}<small>${unread ? 'Neue Lektion wartet' : dd ? 'Tagebuch ✓ heute' : 'Tagebuch für letzte Nacht offen'}</small></button>${unread ? '<button class="btn sm" data-kvtgo="lesson">Lesen</button>' : dd ? '<span class="pill ok">✓</span>' : '<button class="btn sm" data-kvtdiary>Tagebuch</button>'}</div>`); }
+    const ebNow = new Date().getHours() >= 19 && !(S.sleep[d] || {}).eb;
+    rows.push(`<div class="prow"><i>🌙</i><button class="pm" data-pt="schlaf"><span>Schlaf · ${wk <= N ? `Woche ${wk} von ${N}` : 'Programm geschafft'}</span><b>${win ? `Fenster ${win.bed}–${win.up}` : `Aufstehen um ${esc(S.set.wake)}`}</b>${bar(N, wk)}<small>${ebNow ? 'Abend-Brücke für heute Nacht' : unread ? 'Neue Lektion wartet' : dd ? 'Tagebuch ✓ heute' : 'Tagebuch für letzte Nacht offen'}</small></button>${ebNow ? '<button class="btn sm" data-evebridge>Brücke</button>' : unread ? '<button class="btn sm" data-kvtgo="lesson">Lesen</button>' : dd ? '<span class="pill ok">✓</span>' : '<button class="btn sm" data-kvtdiary>Tagebuch</button>'}</div>`); }
   else rows.push(`<div class="prow"><i>🌙</i><button class="pm" data-pt="schlaf"><span>Schlafprogramm · 6 Wochen</span><b>Noch nicht gestartet</b><small>Weniger Angst vor der Nacht, Schritt für Schritt</small></button><button class="btn sm ghost" data-kvtgo="start">Starten</button></div>`);
   // Fokus (neutral)
   if (S.set.fokus !== false) { const st = fokusStats(d), v = S.fokus[d];
@@ -2315,7 +2425,7 @@ $('#menuBtn').onclick = () => { location.hash = route === 'profil' ? '#heute' : 
 $('#v-psyche').addEventListener('click', psyClick);
 $('#v-psyche').addEventListener('input', psyInput);
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-kvtdiary],[data-runde],[data-slp],[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
+  const t = e.target.closest('[data-bedpractice],[data-evebridge],[data-nightlearn],[data-kvtdiary],[data-runde],[data-slp],[data-ci],[data-co],[data-suptog],[data-ft],[data-hxtech],[data-kreis],[data-gosouv],[data-start],[data-run],[data-home],[data-skiphome],[data-other],[data-go],[data-dayclose],[data-dayopen],[data-water],[data-supinfo],[data-techsheet],[data-gapadd],[data-fw],[data-planpick],[data-planrm],[data-planweek],[data-shop],[data-moment],[data-fk],[data-fkt],[data-sos],[data-park],[data-slq],[data-resume],[data-revok],[data-editex],[data-addex],[data-delwo],[data-food],[data-fedit],[data-cat],[data-crav],[data-quickfood],[data-exsel],[data-delwt],[data-delfest],[data-jump],[data-rest]');
   if (!t) return;
   const ds = t.dataset;
   if (ds.jump != null) { e.preventDefault(); const x = document.querySelector(t.getAttribute('href')); x && x.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -2330,7 +2440,10 @@ document.addEventListener('click', e => {
   if (ds.go) { if (ds.gopt) pyTab = ds.gopt; location.hash = '#' + ds.go; return; }
   if (ds.fk) { const k = ds.fk, v = S.fokus[k]; if (v === undefined) S.fokus[k] = 1; else if (v === 1) S.fokus[k] = 0; else delete S.fokus[k]; save(); return renderFokus(); }
   if (ds.fkt != null) { const d = today(); S.fokus[d] = +ds.fkt; save(); renderFokus(); if ($('#pyProg')) safe(renderProg, '#pyProg'); if (+ds.fkt === 0) toast('Neustart. Die bisherigen Tage bleiben dir.'); return; }
-  if (ds.sos != null) return nightSheet();
+  if (ds.sos != null) return nightMode();
+  if (ds.evebridge != null) return eveBridge();
+  if (ds.nightlearn != null) return nightLearnSheet();
+  if (ds.bedpractice != null) return bedPracticeSheet();
   if (ds.kreis != null) return kreisSheet();
   if (ds.gosouv != null) { pyTab = 'souv'; location.hash = '#psyche'; return; }
   if (ds.park != null) { e.preventDefault(); return parkSheet(); }

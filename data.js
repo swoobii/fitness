@@ -1814,3 +1814,20 @@ FIT.KVT = {
   lat: [['unter 15 Min.', 10], ['15–30 Min.', 22], ['30–60 Min.', 45], ['über 1 Std.', 75]],
   waso: [['kaum', 5], ['etwa 30 Min.', 30], ['etwa 1 Std.', 60], ['über 1,5 Std.', 100]],
 };
+
+/* ---------- Angst vor dem Einschlafen: Abend-Brücke und Nachtbegleiter ----------
+   Kognitives Mischen (nach Luc Beaudoin): zufällige, neutrale Wörter nacheinander kurz bildlich vorstellen.
+   Das beschäftigt den Kopf auf eine schlaf-ähnliche, ungeordnete Art und nimmt dem Grübeln die Bühne. */
+FIT.NIGHT = {
+  bed: ['Leg dich tagsüber oder am frühen Abend, wenn du ruhig bist, 10 Minuten aufs Bett. Angezogen, Licht an, ohne Ziel zu schlafen.', 'Beobachte, was im Körper passiert. Kommt Anspannung, benenn sie: „Da ist Anspannung.“ Sie muss nicht weg.', 'Bleib liegen, bis die 10 Minuten um sind, auch wenn es unangenehm ist. Meist wird es nach ein paar Minuten von allein ruhiger.', 'Jedes Mal lernt dein Gehirn: Bett heißt nicht Gefahr. Am besten täglich, eine Woche lang.'],
+  words: ['Apfel', 'Leuchtturm', 'Schneeflocke', 'Kanu', 'Tannenzapfen', 'Teekanne', 'Wolke', 'Fahrrad', 'Muschel', 'Laterne', 'Brezel', 'Feder', 'Zitrone', 'Bergsee', 'Gießkanne', 'Kastanie', 'Segelboot', 'Kerze', 'Sonnenblume', 'Strohhut', 'Brücke', 'Igel', 'Kieselstein', 'Bücherregal', 'Hängematte', 'Erdbeere', 'Windmühle', 'Schal', 'Pinguin', 'Holzlöffel', 'Regenschirm', 'Ahornblatt', 'Gitarre', 'Mohnfeld', 'Gartenzaun', 'Eichhörnchen', 'Zug', 'Honigglas', 'Wanderweg', 'Teppich', 'Seestern', 'Briefkasten', 'Kirschbaum', 'Fischerboot', 'Wollmütze', 'Sanduhr', 'Bäckerei', 'Schmetterling', 'Kompass', 'Weinberg', 'Holzhütte', 'Badeente', 'Gewürzregal', 'Kürbis', 'Stadtpark', 'Drachen', 'Kaffeetasse', 'Leiter', 'Seerose', 'Sternenhimmel', 'Pfannkuchen', 'Schneemann', 'Fernglas', 'Kakteen', 'Marktstand', 'Strandkorb', 'Glockenturm', 'Heuballen', 'Papierflieger', 'Murmel', 'Rotkehlchen', 'Waldweg', 'Blumentopf', 'Zelt', 'Ruderboot', 'Mondsichel', 'Orangenbaum', 'Schaukel', 'Bauernhof', 'Kamin', 'Wasserfall', 'Reisekoffer', 'Gummistiefel', 'Walnuss', 'Hafen', 'Dampflok', 'Lavendel', 'Eule', 'Gartenbank', 'Brunnen', 'Schachbrett', 'Tulpe', 'Fuchs', 'Heißluftballon', 'Strickjacke', 'Erdkugel', 'Kirchturm', 'Löwenzahn', 'Picknickkorb', 'Hirsch'],
+  lines: ['Die Nacht darf werden, wie sie wird.', 'Wach liegen ist unangenehm, aber nicht gefährlich.', 'Morgen schaffe ich auch müde. Das habe ich schon oft.', 'Ich muss heute nichts erreichen, auch nicht schlafen.', 'Der Alarm ist gelernt. Er darf da sein, er geht wieder.', 'Mein Körper holt sich den Schlaf, den er braucht.'],
+  learn: [
+    'Wichtig vorweg: Dein Schlaf funktioniert. Wenn du schläfst, schläfst du fest. Das Problem ist die Angst vor dem Einschlafen und der Druck, den du dir davor machst. Das ist eine gute Nachricht, denn genau diese Angst lässt sich gezielt verlernen.',
+    'Wenn die Schlafenszeit näher rückt und die Angst steigt, ist das eine gelernte Reaktion: Das Gehirn hat die Situation „einschlafen“ mit Gefahr verknüpft. Deshalb kommt der Alarm genau dann, wenn du müde wirst und loslassen willst.',
+    'Das Hochschrecken beim Wegdämmern ist meist ein normaler Einschlafruck, den jeder Mensch kennt. Mit Angst im Hintergrund wird er nur viel lauter wahrgenommen und als Bestätigung gelesen.',
+    'Was den Alarm füttert: Lauern auf das Einschlafen, auf die Uhr schauen, sich zum Entspannen zwingen, früh ins Bett, um „vorzuschlafen“, und nach schlechten Nächten ausgleichen.',
+    'Was ihn verlernt: später ins Bett, erst wenn du richtig müde bist, feste Aufstehzeit, den Ruck erwarten und benennen statt fürchten, dem Kopf eine harmlose Aufgabe geben (Wörter mischen) und Nächte nicht bewerten.',
+    'Realistische Erwartung: Es wird nicht in einer Nacht gut. Meist wird es nach 1–3 Wochen spürbar leichter, mit Auf und Ab. Eine schlechte Nacht zwischendurch ist kein Rückschritt, sondern Teil des Verlernens.',
+    'Der Schlafdruck ist dein Verbündeter. Er steigt mit jeder wachen Stunde und lässt sich auf Dauer nicht überstimmen, auch nicht von Angst.'],
+};

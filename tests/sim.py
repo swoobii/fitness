@@ -404,6 +404,16 @@ async def main():
                 await pg.click(f'#psyCheck [data-co="{random.choice([2,3,4,4,5])}"]')
                 ok('Check-out gespeichert (Psyche)', await S(pg, f"!!((S.psy.day||{{}})['{ds}']||{{}}).co"))
             r = random.random()
+            if n % 9 == 4:
+                await pg.goto(URL + '#psyche'); await pg.click('[data-pt="schlaf"]'); await pg.click('#kvtCard [data-evebridge]')
+                await pg.fill('#ebT', 'Schlaf heute → darf offen bleiben'); await pg.click('#ebN'); await pg.locator('#ebL [data-l]').nth(1).click(); await pg.click('#ebN'); await pg.click('#ebN'); await pg.wait_for_timeout(40)
+                ok('Abend-Brücke durchlaufen (Kopf leeren, Satz, Plan)', await S(pg, f"!!(S.sleep['{ds}']||{{}}).eb && !!(S.sleep['{ds}']||{{}}).nl"))
+                await pg.click('#kvtCard [data-sos]'); await pg.click('#night [data-nm="mix"]'); await pg.wait_for_timeout(60)
+                w = await pg.locator('#nmW').inner_text()
+                await pg.click('#night [data-nm="menu"]'); await pg.click('#night [data-nm="alarm"]'); await pg.wait_for_timeout(40)
+                ok('Nachtbegleiter: Wörter mischen und Atmen, ohne Uhrzeit', len(w) > 2 and w != '…' and await pg.locator('#nmOrb').count() == 1 and not re.search(r'\b\d{1,2}:\d{2}\b', await pg.locator('#night').inner_text()))
+                await pg.click('#night [data-nm="menu"]'); await pg.click('#nmX')
+                ok('Nachtbegleiter schließt sauber', await pg.locator('#night').count() == 0)
             if r < 0.4: await do_selbst(pg, n, ds)
             elif r < 0.85: await do_runde(pg, ds)
             # ---------- Nacht ----------
@@ -415,8 +425,8 @@ async def main():
                 await pg.check('#slEve [data-slev="dim"]')
                 ok('Abendroutine wird gespeichert', await S(pg, f"(S.sleep['{ds}']||{{}}).ev?.dim") == 1)
                 await pg.click('#v-psyche [data-pp="schlaf"] [data-sos]'); await pg.wait_for_timeout(50)
-                ok('Nachthilfe öffnet', 'paradoxe Intention' in await pg.locator('.sheet').inner_text())
-                await pg.click('#sheetX')
+                ok('Nachthilfe öffnet (Nachtbegleiter)', 'Der Alarm ist da' in await pg.locator('#night').inner_text())
+                await pg.click('#nmX')
             # ---------- Prüfungen ----------
             if wd == 0 and n > 0:
                 await set_now(pg, d, 9, 0)
