@@ -1850,3 +1850,10 @@ FIT.AWAY = { id: 'U', name: 'Unterwegs · Körpergewicht', dur: 30, away: 1,
 for (const k of ['bridge1', 'snowangel', 'pikepush', 'lunge2', 'hollow']) FIT.TECH['hx_' + k] = FIT.HX[k];
 Object.assign(FIT.ALT_HX, { bridge1: ['bulgar', 'lunge2'], snowangel: ['plank', 'hollow'], pikepush: ['pushup', 'plank'], lunge2: ['airsquat', 'bulgar', 'squatjump'], hollow: ['plank', 'climber'] });
 FIT.HX_EQUIP = ['swing', 'goblet', 'thruster', 'kbrow', 'pullup', 'curl', 'knee', 'face', 'press', 'ksquat', 'pullapart', 'rdl1', 'dips'];
+/* Unterwegs: wirklich nur Körpergewicht, nichts zum Abstützen */
+FIT.HX.tempsquat = { n: 'Tempo-Kniebeuge 3-1-1', anim: 'airsquat', how: ['Füße schulterbreit, Arme nach vorn als Gegengewicht.', '3 Sekunden langsam runter, unten 1 Sekunde halten, ohne abzulegen.', 'Kräftig in 1 Sekunde hoch. Das langsame Tempo macht es schwer, nicht das Gewicht.'], err: ['Fersen heben ab', 'Knie fallen nach innen', 'Tempo wird schneller'], easy: 'Leichter: nur 2 Sekunden runter, keine Pause unten.' };
+FIT.TECH.hx_tempsquat = FIT.HX.tempsquat;
+FIT.ALT_HX.tempsquat = ['airsquat', 'lunge2', 'squatjump'];
+FIT.AWAY.blocks[0].ex[0] = ['tempsquat', 10, 20, 1];
+FIT.AWAY.note = 'Für Hotel, Urlaub oder Familienbesuch: nur dein Körpergewicht, keine Geräte, kein Stuhl, etwa 2 × 2 Meter Boden. Erst Kraft mit Pausen, dann 5 Runden Zirkel auf Zeit. Wiederholungen steigen automatisch. Sprünge bei Hustenreiz mit der leisen Variante.';
+FIT.HX_EQUIP.push('bulgar');
