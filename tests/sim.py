@@ -409,7 +409,7 @@ async def main():
                 hi0 = await S(pg, "S.homeIdx"); w0 = await S(pg, "S.wo.length")
                 await pg.click('#awayCard [data-home="U"]'); await pg.wait_for_timeout(60)
                 cu = await S(pg, "S.cur")
-                ok('Unterwegs-Workout: nur Körpergewicht (10 Übungen, Kraft + Zirkel)', cu and cu.get('hc') == 'U' and len(cu['ex']) == 10 and not any(e['hx'] in ('swing','goblet','thruster','kbrow','pullup','curl','knee','face','press','ksquat','pullapart','rdl1','bulgar') for e in cu['ex']))
+                ok('Unterwegs-Workout: nur Körpergewicht (10 Übungen, Kraft + Zirkel)', cu and cu.get('hc') == 'U' and len(cu['ex']) == 10 and not any(e['hx'] in ('swing','goblet','thruster','kbrow','pullup','curl','knee','face','press','ksquat','pullapart','rdl1','bulgar','pushup','lunge') for e in cu['ex']))
                 await pg.evaluate("(()=>{const c=window.__fit.S.cur;c.ex.forEach(e=>e.sets.forEach(s=>s.ok=1));})()")
                 await pg.click('#plDone'); await pg.wait_for_timeout(80)
                 if await pg.locator('#sheetX').count(): await pg.click('#sheetX')
