@@ -1863,3 +1863,7 @@ FIT.ALT_HX.pushfloor = ['pikepush', 'plank'];
 FIT.ALT_HX.pikepush = ['pushfloor', 'plank'];
 FIT.AWAY.blocks[0].ex[1] = ['pushfloor', 10, 25, 1];
 FIT.HX_EQUIP.push('pushup', 'lunge');
+/* Unterwegs: etwas schwerer (4 Kraftsätze, kürzere Pausen, höhere Startwerte) */
+FIT.AWAY.dur = 35;
+FIT.AWAY.blocks[0] = { t: 'k', sets: 4, rest: 45, ex: [['tempsquat', 12, 25, 1], ['pushfloor', 12, 30, 1], ['bridge1', 12, 25, 1], ['snowangel', 10, 20, 1]] };
+FIT.AWAY.blocks[1] = { t: 'z', rounds: 5, rest: 45, ex: [['burpee', 10, 20, 1], ['squatjump', 12, 25, 1], ['pikepush', 8, 18, 1], ['lunge2', 20, 40, 2], ['climber', 30, 60, 4], ['hollow', 30, 60, 5]] };
