@@ -1831,3 +1831,22 @@ FIT.NIGHT = {
     'Realistische Erwartung: Es wird nicht in einer Nacht gut. Meist wird es nach 1–3 Wochen spürbar leichter, mit Auf und Ab. Eine schlechte Nacht zwischendurch ist kein Rückschritt, sondern Teil des Verlernens.',
     'Der Schlafdruck ist dein Verbündeter. Er steigt mit jeder wachen Stunde und lässt sich auf Dauer nicht überstimmen, auch nicht von Angst.'],
 };
+
+/* ---------- Unterwegs-Workout: nur Körpergewicht, jederzeit startbar, nicht in der A–D-Reihe ----------
+   Ellbogen-freundlich (keine Dips, keine tiefe Beugung unter Last), Sprünge mit leiser Variante bei Hustenreiz. */
+Object.assign(FIT.HX, {
+  bridge1: { n: 'Einbeinige Glute Bridge (je Bein)', anim: 'hipthrust', how: ['Rückenlage, ein Fuß aufgestellt, das andere Bein gestreckt in der Luft.', 'Über die Ferse die Hüfte hochdrücken, bis Knie, Hüfte und Schulter eine Linie bilden. Oben 1 Sek. den Po anspannen.', 'Langsam ablassen, Po kurz vor dem Boden wieder hoch.'], err: ['Hohlkreuz statt Po-Spannung', 'Hüfte kippt zur Seite'] },
+  snowangel: { n: 'Rücken-Engel in Bauchlage', anim: 'plank', how: ['Bauchlage, Stirn knapp über dem Boden, Arme seitlich neben dem Körper, Daumen zeigen nach oben.', 'Brust und Arme leicht abheben und die gestreckten Arme in einem großen Bogen über den Boden nach vorn bis über den Kopf führen.', 'Den gleichen Weg zurück. Schulterblätter bleiben dabei hinten und unten.'], err: ['Kopf in den Nacken', 'Schultern ziehen zu den Ohren'] },
+  pikepush: { n: 'Pike Push-ups', anim: 'pushup', how: ['Aus dem Liegestütz die Hüfte hoch schieben, bis du ein umgedrehtes V bist.', 'Kopf zwischen den Händen Richtung Boden senken, Ellbogen etwa 45° nach hinten.', 'Wieder hochdrücken. Trifft die Schultern wie Schulterdrücken.'], err: ['Rücken rund statt Hüfte hoch'], easy: 'Leichter: Füße auf dem Boden näher zu den Händen, nur halbe Bewegung.' },
+  lunge2: { n: 'Ausfallschritte im Wechsel', anim: 'lunge', how: ['Aufrecht stehen, großer Schritt nach vorn.', 'Hinteres Knie Richtung Boden senken, vorderes Knie über dem Fuß.', 'Kräftig zurückdrücken, Seite wechseln. Gezählt werden beide Beine zusammen.'], err: ['Oberkörper kippt nach vorn', 'Knie fällt nach innen'] },
+  hollow: { n: 'Hollow Hold', kind: 't', anim: 'plank', how: ['Rückenlage, unterer Rücken fest am Boden.', 'Schultern und gestreckte Beine leicht anheben, Arme nach vorn oder neben den Ohren.', 'Halten, ruhig durch die Nase atmen. Wird das Hohlkreuz größer: Knie anwinkeln.'], err: ['Unterer Rücken hebt ab'], easy: 'Leichter: Knie angewinkelt, Arme neben dem Körper.' },
+});
+FIT.AWAY = { id: 'U', name: 'Unterwegs · Körpergewicht', dur: 30, away: 1,
+  note: 'Für Hotel, Urlaub oder Familienbesuch: kein Equipment, etwa 2 × 2 Meter Platz, ein Bett oder Stuhl für die Bulgarische Kniebeuge. Erst Kraft mit Pausen, dann 5 Runden Zirkel auf Zeit. Wiederholungen steigen automatisch. Sprünge bei Hustenreiz mit der leisen Variante.',
+  blocks: [
+    { t: 'k', sets: 3, rest: 60, ex: [['bulgar', 8, 15, 1], ['pushup', 10, 25, 1], ['bridge1', 10, 20, 1], ['snowangel', 8, 15, 1]] },
+    { t: 'z', rounds: 5, rest: 60, ex: [['burpee', 8, 15, 1], ['squatjump', 10, 20, 1], ['pikepush', 6, 15, 1], ['lunge2', 16, 30, 2], ['climber', 20, 40, 4], ['hollow', 20, 45, 5]] },
+  ] };
+for (const k of ['bridge1', 'snowangel', 'pikepush', 'lunge2', 'hollow']) FIT.TECH['hx_' + k] = FIT.HX[k];
+Object.assign(FIT.ALT_HX, { bridge1: ['bulgar', 'lunge2'], snowangel: ['plank', 'hollow'], pikepush: ['pushup', 'plank'], lunge2: ['airsquat', 'bulgar', 'squatjump'], hollow: ['plank', 'climber'] });
+FIT.HX_EQUIP = ['swing', 'goblet', 'thruster', 'kbrow', 'pullup', 'curl', 'knee', 'face', 'press', 'ksquat', 'pullapart', 'rdl1', 'dips'];

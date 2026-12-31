@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-29.1';
+const VERSION = '2026-12-31.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -507,7 +507,7 @@ function kcalNote(d) {
 function woTitle(w) {
   if (GYM.includes(w.type)) return FIT.SESSIONS[w.type].name + (w.home ? ' daheim' : '');
   if (w.type === 'run') return `Lauf ${w.min} Min.${w.km ? ' · ' + nf(w.km) + ' km' : ''}`;
-  if (w.type === 'home') return w.name || (FIT.HOME.find(c => c.id === w.c) || {}).name || 'Home-Training';
+  if (w.type === 'home') return w.name || ([...FIT.HOME, FIT.AWAY].find(c => c.id === w.c) || {}).name || 'Home-Training';
   return w.name || 'Training';
 }
 function renderWeekCard() {
@@ -904,6 +904,12 @@ function renderTraining() {
   const hb = S.hbest || {}, mmss = x => Math.floor(x / 60) + ':' + pad2(x % 60);
   $('#homeCard').innerHTML = `<h2>Home-Workouts</h2><p class="mute">Freeletics-Stil mit deiner Ausrüstung: erst Kraft mit Pausen, dann ein Zirkel auf Runden. Reihum A → D, Wiederholungen steigen automatisch. Bei Hustenreiz: Variante ohne Springen.</p>
    ${FIT.HOME.map(c => `<details class="sess"><summary><span class="dot" style="background:${c === hc ? 'var(--acc)' : 'var(--line)'}"></span><div style="flex:1"><b>${c.name}</b><div class="tiny">ca. ${c.dur} Min.${hb[c.id] ? ' · Bestzeit ' + mmss(hb[c.id]) : ''}${c === hc ? ' · als Nächstes dran' : ''}</div></div></summary><div style="padding:0 14px 14px"><p class="tiny" style="margin-bottom:8px">${esc(c.note)}</p>${homeBlocksHTML(c)}<button class="btn sm" data-home="${c.id}" style="margin-top:10px">Starten</button></div></details>`).join('')}`;
+  { const a = FIT.AWAY, n = S.wo.filter(w => w.type === 'home' && w.c === 'U').length;
+    $('#awayCard').innerHTML = `<div class="row sb"><h2>🧳 Unterwegs</h2><span class="pill hot">ohne Equipment</span></div><p class="mute">${esc(a.note)}</p>
+     <div class="ovgrid" style="margin-top:4px"><div class="ovt"><span>Dauer</span><b style="font-size:20px">ca. ${a.dur} Min.</b><small>4 Kraftübungen · 6er-Zirkel × 5</small></div><div class="ovt"><span>${hb.U ? 'Bestzeit' : 'Bisher'}</span><b style="font-size:20px">${hb.U ? mmss(hb.U) : n + '×'}</b><small>${n ? n + '× gemacht' : 'noch nicht gemacht'}</small></div></div>
+     <details class="fold" style="margin-top:12px"><summary><h3 style="font-size:15px">Übungen ansehen</h3></summary><div style="padding-top:8px">${homeBlocksHTML(a)}</div></details>
+     <button class="btn" data-home="U" style="margin-top:12px">Unterwegs-Workout starten</button>
+     <p class="tiny" style="margin-top:8px">Zählt wie ein Home-Workout (Kalorien, Wasser, Woche), schiebt aber die Reihe A–D nicht weiter.</p>`; }
   const rp = runPhase(d), lr = longRunMin(d);
   const runs = S.wo.filter(w => w.type === 'run');
   $('#runCard').innerHTML = `<div class="row sb"><h2>Laufen</h2><span class="pill acc">${rp.name}</span></div><p class="mute">${esc(rp.text)}</p>
@@ -947,7 +953,7 @@ function lastAny(id) { for (let i = S.wo.length - 1; i >= 0; i--) { const w = S.
 const lastTxt = lp => lp ? lp.sets.map(s => (s.w ? nf(s.w) + '×' : '') + s.r).join(', ') + ' (' + dShort(lp.d) + ')' : '';
 function altOptions(c, e) {
   const o = e.orig || e;
-  if (c.circuit) return (FIT.ALT_HX[o.hx] || []).map(k => ({ key: k, n: FIT.HX[k].n, anim: FIT.HX[k].anim, kind: FIT.HX[k].kind === 't' ? 't' : 'bw', hx: 1 }));
+  if (c.circuit) return (FIT.ALT_HX[o.hx] || []).filter(k => c.hc !== 'U' || !FIT.HX_EQUIP.includes(k)).map(k => ({ key: k, n: FIT.HX[k].n, anim: FIT.HX[k].anim, kind: FIT.HX[k].kind === 't' ? 't' : 'bw', hx: 1 }));
   return ((c.home ? FIT.ALT_H : FIT.ALT)[o.id] || []).map(a => ({ key: a.id, n: a.n, anim: a.anim, kind: a.kind || 'bw', a }));
 }
 function altStart(c, e, opt) {
@@ -1151,7 +1157,7 @@ function finishSession() {
     }
     const allDone = c.ex.every(e => e.sets.every(s => s.ok)), sec = Math.round((Date.now() - c.start) / 1000);
     if (allDone) { const pb = S.hbest[c.hc]; if (!pb || sec < pb) { S.hbest[c.hc] = sec; best = pb ? `Neue Bestzeit: ${Math.floor(sec / 60)}:${pad2(sec % 60)} 🎉` : `Erste Zeit: ${Math.floor(sec / 60)}:${pad2(sec % 60)}`; } }
-    S.homeIdx = (FIT.HOME.findIndex(x => x.id === c.hc) + 1) % FIT.HOME.length;
+    { const hi = FIT.HOME.findIndex(x => x.id === c.hc); if (hi >= 0) S.homeIdx = (hi + 1) % FIT.HOME.length; }
   }
   S.wo.push(w);
   if (!c.home) S.reduceNext = false;
@@ -1217,7 +1223,7 @@ const hKey = (cid, b, id) => `h:${cid}:${b}:${id}`;
 function homeTarget(cid, b, x) { const [id, lo, hi] = x, p = (S.hprog || {})[hKey(cid, b, id)]; return clamp(p || lo, lo, hi); }
 function startHome(id) {
   if (S.cur && !confirmReplace()) return;
-  const c = FIT.HOME.find(x => x.id === id) || FIT.HOME[0], ex = [];
+  const c = [...FIT.HOME, FIT.AWAY].find(x => x.id === id) || FIT.HOME[0], ex = [];
   c.blocks.forEach((bl, bi) => bl.ex.forEach(x => {
     const hx = FIT.HX[x[0]], r = homeTarget(c.id, bi, x), n = bl.t === 'k' ? bl.sets : bl.rounds;
     ex.push({ id: hKey(c.id, bi, x[0]), bi, hx: x[0], tk: 'hx_' + x[0], n: hx.n, kind: hx.kind === 't' ? 't' : 'bw', lo: x[1], hi: x[2], step: x[3] || 1, easy: hx.easy || '',

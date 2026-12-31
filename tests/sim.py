@@ -404,6 +404,16 @@ async def main():
                 await pg.click(f'#psyCheck [data-co="{random.choice([2,3,4,4,5])}"]')
                 ok('Check-out gespeichert (Psyche)', await S(pg, f"!!((S.psy.day||{{}})['{ds}']||{{}}).co"))
             r = random.random()
+            if n in (17, 45, 80):
+                await pg.goto(URL + '#training'); await pg.wait_for_timeout(60)
+                hi0 = await S(pg, "S.homeIdx"); w0 = await S(pg, "S.wo.length")
+                await pg.click('#awayCard [data-home="U"]'); await pg.wait_for_timeout(60)
+                cu = await S(pg, "S.cur")
+                ok('Unterwegs-Workout: nur Körpergewicht (10 Übungen, Kraft + Zirkel)', cu and cu.get('hc') == 'U' and len(cu['ex']) == 10 and not any(e['hx'] in ('swing','goblet','thruster','kbrow','pullup','curl','knee','face','press','ksquat','pullapart','rdl1') for e in cu['ex']))
+                await pg.evaluate("(()=>{const c=window.__fit.S.cur;c.ex.forEach(e=>e.sets.forEach(s=>s.ok=1));})()")
+                await pg.click('#plDone'); await pg.wait_for_timeout(80)
+                if await pg.locator('#sheetX').count(): await pg.click('#sheetX')
+                ok('Unterwegs-Workout gespeichert, Reihe A–D unverändert', await S(pg, "S.wo.length") == w0 + 1 and await S(pg, "S.wo[S.wo.length-1].c") == 'U' and await S(pg, "S.homeIdx") == hi0)
             if n % 9 == 4:
                 await pg.goto(URL + '#psyche'); await pg.click('[data-pt="schlaf"]'); await pg.click('#kvtCard [data-evebridge]')
                 await pg.fill('#ebT', 'Schlaf heute → darf offen bleiben'); await pg.click('#ebN'); await pg.locator('#ebL [data-l]').nth(1).click(); await pg.click('#ebN'); await pg.click('#ebN'); await pg.wait_for_timeout(40)
