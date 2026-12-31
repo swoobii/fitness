@@ -1,7 +1,7 @@
 /* Fitness-Begleiter · App-Logik. Daten liegen nur im localStorage dieses Geräts. */
 (() => {
 'use strict';
-const VERSION = '2026-12-31.4';
+const VERSION = '2026-12-31.5';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -906,7 +906,7 @@ function renderTraining() {
    ${FIT.HOME.map(c => `<details class="sess"><summary><span class="dot" style="background:${c === hc ? 'var(--acc)' : 'var(--line)'}"></span><div style="flex:1"><b>${c.name}</b><div class="tiny">ca. ${c.dur} Min.${hb[c.id] ? ' · Bestzeit ' + mmss(hb[c.id]) : ''}${c === hc ? ' · als Nächstes dran' : ''}</div></div></summary><div style="padding:0 14px 14px"><p class="tiny" style="margin-bottom:8px">${esc(c.note)}</p>${homeBlocksHTML(c)}<button class="btn sm" data-home="${c.id}" style="margin-top:10px">Starten</button></div></details>`).join('')}`;
   { const a = FIT.AWAY, n = S.wo.filter(w => w.type === 'home' && w.c === 'U').length;
     $('#awayCard').innerHTML = `<div class="row sb"><h2>🧳 Unterwegs</h2><span class="pill hot">ohne Equipment</span></div><p class="mute">${esc(a.note)}</p>
-     <div class="ovgrid" style="margin-top:4px"><div class="ovt"><span>Dauer</span><b style="font-size:20px">ca. ${a.dur} Min.</b><small>4 Kraftübungen × 4 · 6er-Zirkel × 5</small></div><div class="ovt"><span>${hb.U ? 'Bestzeit' : 'Bisher'}</span><b style="font-size:20px">${hb.U ? mmss(hb.U) : n + '×'}</b><small>${n ? n + '× gemacht' : 'noch nicht gemacht'}</small></div></div>
+     <div class="ovgrid" style="margin-top:4px"><div class="ovt"><span>Dauer</span><b style="font-size:20px">ca. ${a.dur} Min.</b><small>4 Kraftübungen × 3 · 6er-Zirkel × 5</small></div><div class="ovt"><span>${hb.U ? 'Bestzeit' : 'Bisher'}</span><b style="font-size:20px">${hb.U ? mmss(hb.U) : n + '×'}</b><small>${n ? n + '× gemacht' : 'noch nicht gemacht'}</small></div></div>
      <details class="fold" style="margin-top:12px"><summary><h3 style="font-size:15px">Übungen ansehen</h3></summary><div style="padding-top:8px">${homeBlocksHTML(a)}</div></details>
      <button class="btn" data-home="U" style="margin-top:12px">Unterwegs-Workout starten</button>
      <p class="tiny" style="margin-top:8px">Zählt wie ein Home-Workout (Kalorien, Wasser, Woche), schiebt aber die Reihe A–D nicht weiter.</p>`; }

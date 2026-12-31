@@ -1867,3 +1867,10 @@ FIT.HX_EQUIP.push('pushup', 'lunge');
 FIT.AWAY.dur = 35;
 FIT.AWAY.blocks[0] = { t: 'k', sets: 4, rest: 45, ex: [['tempsquat', 12, 25, 1], ['pushfloor', 12, 30, 1], ['bridge1', 12, 25, 1], ['snowangel', 10, 20, 1]] };
 FIT.AWAY.blocks[1] = { t: 'z', rounds: 5, rest: 45, ex: [['burpee', 10, 20, 1], ['squatjump', 12, 25, 1], ['pikepush', 8, 18, 1], ['lunge2', 20, 40, 2], ['climber', 30, 60, 4], ['hollow', 30, 60, 5]] };
+/* Unterwegs: gleiche Satzzahl wie vorher, dafür schwerere Übungen und mehr Wiederholungen */
+FIT.HX.jumplunge = { n: 'Sprung-Ausfallschritte (je Bein)', anim: 'lunge', how: ['Aus der Ausfallschritt-Position, hinteres Knie knapp über dem Boden.', 'Explosiv hochspringen und in der Luft die Beine wechseln.', 'Weich und leise landen, sofort wieder tief gehen. Gezählt werden beide Beine zusammen.'], err: ['Harte Landung auf der Ferse', 'Knie fällt nach innen', 'Zu klein, nicht tief genug'], easy: 'Leiser: Ausfallschritte im Wechsel ohne Sprung.' };
+FIT.TECH.hx_jumplunge = FIT.HX.jumplunge;
+FIT.ALT_HX.jumplunge = ['lunge2', 'squatjump', 'tempsquat'];
+FIT.AWAY.dur = 30;
+FIT.AWAY.blocks[0] = { t: 'k', sets: 3, rest: 60, ex: [['tempsquat', 15, 30, 1], ['pushfloor', 15, 35, 1], ['bridge1', 15, 30, 1], ['snowangel', 12, 25, 1]] };
+FIT.AWAY.blocks[1] = { t: 'z', rounds: 5, rest: 60, ex: [['burpee', 12, 20, 1], ['squatjump', 15, 25, 1], ['pikepush', 10, 20, 1], ['jumplunge', 16, 30, 2], ['climber', 30, 60, 4], ['hollow', 30, 60, 5]] };
